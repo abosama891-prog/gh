@@ -1,0 +1,23 @@
+{
+  "name": "Abou Ghaly - Muraqabat",
+  "short_name": "Abou Ghaly",
+  "description": "نظام إدارة أسطول السيارات - أبو غالي",
+  "lang": "ar",
+  "dir": "rtl",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f1ed",
+  "theme_color": "#f25d2d",
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "/car-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

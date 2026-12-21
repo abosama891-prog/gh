@@ -1,0 +1,12 @@
+{
+  "projects": {
+    "default": "firebase-tools-instant-win"
+  },
+  "targets": {
+    "firebase-tools-instant-win": {
+      "hosting": {
+        "company": ["aboughaly"]
+      }
+    }
+  }
+}

@@ -1,0 +1,37 @@
+body {
+    margin: 0;
+    font-family: var(--font-body, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+    background-color: var(--bg, #f8fafc);
+    color: var(--ink, #0f172a);
+}
+
+h1, h2, h3, h4, h5, h6 {
+    color: var(--heading, var(--ink, #0f172a));
+}
+
+a {
+    color: var(--accent, #059669);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+button {
+    font-family: inherit;
+    cursor: pointer;
+}
+
+input, select {
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 10px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+input:focus, select:focus {
+    border-color: var(--accent, #059669);
+    outline: none;
+}

@@ -1,0 +1,564 @@
+:root {
+    --bg: #130f0d;
+    --surface: #1b1817;
+    --surface-soft: #2a231f;
+    --ink: #f5efe9;
+    --ink-soft: #e3d7ce;
+    --ink-muted: #b9a89d;
+    --line: rgba(214, 176, 106, 0.26);
+    --accent: #f25d2d;
+    --accent-dark: #d8441a;
+    --accent-soft: rgba(242, 93, 45, 0.12);
+    --gold: #d6b06a;
+    --gold-dark: #b98a43;
+    --heading: #f7f0e8;
+    --font-heading: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-body: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --primary-color: var(--accent);
+    --secondary-color: var(--accent-dark);
+    --accent-color: var(--accent);
+    --background-color: var(--bg);
+    --text-color: var(--ink);
+    --border-color: var(--line);
+    --font-family: var(--font-body);
+}
+
+[data-theme="dark-premium"] {
+    color-scheme: dark;
+    --bg: #0a0f1c;
+    --surface: #111827;
+    --surface-soft: #1f2937;
+    --ink: #f9fafb;
+    --ink-soft: #d1d5db;
+    --ink-muted: #9ca3af;
+    --line: #1f2937;
+    --accent: #fbbf24;
+    --accent-dark: #f59e0b;
+    --accent-soft: rgba(251, 191, 36, 0.12);
+    --heading: #fbbf24;
+    --font-heading: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+[data-theme="emerald-light"] {
+    color-scheme: light;
+    --bg: #fdfbf7;
+    --surface: #fffbf0;
+    --surface-soft: #f5ead5;
+    --ink: #44403c;
+    --ink-soft: #57534e;
+    --ink-muted: #78716c;
+    --line: #e7e5e4;
+    --accent: #b45309;
+    --accent-dark: #92400e;
+    --accent-soft: rgba(180, 83, 9, 0.12);
+    --heading: #78350f;
+    --font-heading: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+[data-theme="warm-luxury"] {
+    color-scheme: light;
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-soft: #fff7ed;
+    --ink: #1e293b;
+    --ink-soft: #334155;
+    --ink-muted: #64748b;
+    --line: #ffedd5;
+    --accent: #ea580c;
+    --accent-dark: #c2410c;
+    --accent-soft: rgba(234, 88, 12, 0.12);
+    --heading: #9a3412;
+    --font-heading: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.6;
+    background-color: var(--bg);
+    color: var(--ink);
+}
+
+h1, h2, h3, h4, h5, h6 {
+    margin: 0;
+    padding: 0;
+    line-height: 1.35;
+    text-wrap: balance;
+}
+
+button, input, select, textarea {
+    font-family: inherit;
+}
+
+a {
+    text-decoration: none;
+    color: var(--primary-color);
+}
+
+a:hover {
+    color: var(--accent-color);
+}
+
+.cars-login {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background:
+        radial-gradient(circle at top, rgba(214, 176, 106, 0.28), transparent 28%),
+        radial-gradient(circle at bottom left, rgba(242, 93, 45, 0.2), transparent 24%),
+        linear-gradient(135deg, #110f0d 0%, #1c1917 40%, #151210 100%);
+    color: #f8f2ec;
+    font-family: var(--font-family);
+}
+
+.cars-login-form {
+    width: min(100%, 430px);
+    padding: 28px;
+    border: 1px solid #dce5df;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 12px 32px #203c3010;
+}
+
+.cars-login-brand { display: flex; align-items: center; gap: 12px; }
+.cars-login-brand img { width: 44px; height: 44px; border-radius: 8px; }
+.cars-login-brand p { margin: 0 0 4px; color: #176b64; font-size: 12px; font-weight: 700; }
+.cars-login-brand h1 { margin: 0; color: #263b36; font-size: 24px; font-weight: 750; }
+.cars-login-description { margin: 18px 0 22px; color: #66766e; font-size: 13px; }
+.cars-login-form label { display: grid; gap: 7px; margin-top: 14px; color: #40554b; font-size: 12px; font-weight: 650; }
+.cars-login-form input { width: 100%; min-height: 43px; padding: 0 11px; border: 1px solid #d6e0d9; border-radius: 5px; color: #263b36; background: #fcfdfc; font: inherit; }
+.cars-login-form input:focus { border-color: #5c9a82; outline: 2px solid #5c9a8228; }
+.cars-login-error { margin: 14px 0 0; color: #a6443c; font-size: 12px; font-weight: 650; }
+.cars-login-submit { width: 100%; min-height: 44px; margin-top: 20px; border: 1px solid #176b64; border-radius: 5px; color: #fff; background: #176b64; font: inherit; font-weight: 700; cursor: pointer; }
+.cars-login-submit:hover { background: #12594f; }
+.cars-login-hint { display: block; margin-top: 13px; color: #748279; font-size: 10px; }
+.cars-login-guest { width: 100%; min-height: 42px; margin-top: 10px; border: 1px solid #176b64; border-radius: 5px; color: #176b64; background: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.cars-login-guest:hover, .cars-guest-cancel:hover { background: #edf7f4; }
+.cars-guest-overlay { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 20px; background: #14231e99; }
+.cars-guest-modal { width: min(100%, 390px); padding: 24px; border: 1px solid #dce5df; border-radius: 9px; background: #fff; box-shadow: 0 18px 50px #10241d40; }
+.cars-guest-modal h2 { margin: 0; color: #263b36; font-size: 21px; }
+.cars-guest-modal p { margin: 10px 0 18px; color: #66766e; font-size: 13px; }
+.cars-guest-modal label { display: block; margin-bottom: 7px; color: #40554b; font-size: 12px; font-weight: 650; }
+.cars-guest-modal input { width: 100%; min-height: 43px; padding: 0 11px; border: 1px solid #d6e0d9; border-radius: 5px; color: #263b36; background: #fcfdfc; font: inherit; }
+.cars-guest-actions { display: flex; gap: 10px; }
+.cars-guest-actions .cars-login-submit { flex: 1; }
+.cars-guest-cancel { flex: 1; min-height: 44px; margin-top: 20px; border: 1px solid #d6e0d9; border-radius: 5px; color: #40554b; background: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+
+.cars-portal {
+    --portal-teal: #f25d2d;
+    --portal-gold: #d6b06a;
+    position: relative;
+    isolation: isolate;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    padding: 32px 20px;
+    color: #f8faf9;
+    background:
+        radial-gradient(circle at 20% 10%, rgba(242, 93, 45, 0.28), transparent 20%),
+        radial-gradient(circle at 80% 15%, rgba(214, 176, 106, 0.18), transparent 18%),
+        linear-gradient(135deg, #120f0d 0%, #1d1a18 28%, #090909 100%);
+    font-family: var(--font-family);
+}
+
+.cars-portal::before, .cars-portal::after {
+    position: absolute;
+    z-index: -1;
+    content: "";
+    pointer-events: none;
+}
+
+.cars-portal::before {
+    inset: -18%;
+    background: radial-gradient(ellipse at 50% 12%, rgba(214, 176, 106, 0.18), transparent 32%), radial-gradient(ellipse at 12% 78%, rgba(242, 93, 45, 0.14), transparent 38%);
+}
+
+.cars-portal::after {
+    width: min(72vw, 720px);
+    aspect-ratio: 1;
+    inset-inline-start: -28vw;
+    bottom: -44vw;
+    border: 1px solid rgba(214, 176, 106, 0.16);
+    border-radius: 50%;
+    box-shadow: 0 0 0 44px rgba(255,255,255,0.03), 0 0 0 90px rgba(255,255,255,0.015);
+}
+
+.cars-landing-panel, .cars-auth-panel {
+    width: min(100%, 590px);
+    border: 1px solid rgba(214, 176, 106, 0.28);
+    border-radius: 26px;
+    background: linear-gradient(180deg, rgba(20, 18, 17, 0.9), rgba(14, 11, 10, 0.82));
+    box-shadow: 0 22px 80px rgba(0, 0, 0, 0.42), inset 0 1px rgba(255,255,255,0.06);
+    backdrop-filter: blur(14px);
+}
+
+.cars-landing-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: clamp(28px, 6vw, 54px);
+    text-align: center;
+    animation: carsPortalAppear 500ms ease both;
+    border-color: rgba(214, 176, 106, 0.38);
+    background: linear-gradient(180deg, rgba(23, 20, 18, 0.96), rgba(12, 11, 10, 0.9));
+}
+
+.cars-landing-emblem {
+    display: grid;
+    width: clamp(130px, 25vw, 190px);
+    aspect-ratio: 1;
+    place-items: center;
+    margin-bottom: 20px;
+    border: 1px solid rgba(214, 176, 106, 0.6);
+    border-radius: 50%;
+    background: linear-gradient(145deg, #f5efe9, #e2d2b3);
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.3), 0 0 0 12px rgba(214, 176, 106, 0.12);
+}
+
+.cars-landing-emblem img {
+    display: block;
+    width: 82%;
+    height: 82%;
+    object-fit: contain;
+}
+
+.cars-portal-eyebrow {
+    margin: 0 0 8px;
+    color: #f4d59c;
+    font-size: 13px;
+    font-weight: 750;
+    letter-spacing: .08em;
+}
+
+.cars-landing-panel h1 {
+    color: #fff;
+    font-size: clamp(25px, 5vw, 37px);
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    text-shadow: 0 10px 20px rgba(0,0,0,0.25);
+}
+
+.cars-landing-panel h1 span { color: #f7cf8d; }
+.cars-landing-description { margin: 10px 0 28px; color: #f3e6dc; font-size: 14px; }
+
+.cars-landing-actions {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.cars-portal-action {
+    display: flex;
+    min-height: 104px;
+    align-items: center;
+    gap: 12px;
+    padding: 18px;
+    border: 1px solid rgba(214, 176, 106, 0.34);
+    border-radius: 18px;
+    color: #fff;
+    text-align: right;
+    cursor: pointer;
+    transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
+    box-shadow: inset 0 1px rgba(255,255,255,0.1), 0 12px 25px rgba(0,0,0,0.18);
+}
+
+.cars-portal-action:hover { transform: translateY(-4px); filter: brightness(1.08); box-shadow: inset 0 1px rgba(255,255,255,0.14), 0 18px 30px rgba(0,0,0,0.25); }
+.cars-portal-action > svg:first-child { width: 27px; height: 27px; flex: 0 0 auto; }
+.cars-portal-action > svg:last-child { width: 17px; height: 17px; flex: 0 0 auto; margin-inline-start: auto; opacity: .78; }
+.cars-portal-action span { display: grid; gap: 4px; }
+.cars-portal-action strong { font-size: 15px; }
+.cars-portal-action small { color: #f0f6f3d9; font-size: 11px; }
+.cars-portal-admin-action { background: linear-gradient(135deg, #f25d2d, #d8441a 58%, #8a2a12); }
+.cars-portal-guest-action { background: linear-gradient(135deg, #f7b76d, #d6702a 58%, #8f3a16); }
+.cars-landing-footer { margin-top: 34px; color: rgba(255,255,255,0.72); font-size: 11px; letter-spacing: 0.04em; }
+
+.cars-auth-panel {
+    position: relative;
+    width: min(100%, 440px);
+    padding: 34px clamp(23px, 6vw, 42px) 38px;
+    background: linear-gradient(180deg, rgba(22, 19, 17, 0.94), rgba(11, 10, 10, 0.9));
+    border-color: rgba(214,176,106,0.35);
+    animation: carsPortalAppear 350ms ease both;
+}
+
+.cars-auth-background {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    overflow: hidden;
+    background: #062623;
+}
+
+.cars-auth-background::after {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, #062623a8 0%, #062623bf 48%, #062623e8 100%);
+    content: "";
+}
+
+.cars-auth-background img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 55%;
+    opacity: 0;
+    animation: carsTruckSlideshow 16s ease-in-out infinite;
+}
+
+.cars-auth-background-front { animation-delay: 0s !important; }
+.cars-auth-background-rear { animation-delay: -8s !important; }
+
+.cars-portal-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 11px;
+    border: 1px solid rgba(214, 176, 106, 0.28);
+    border-radius: 9px;
+    color: #f5f8f6;
+    background: rgba(255,255,255,0.04);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 150ms ease, border-color 150ms ease;
+}
+
+.cars-portal-back:hover { background: rgba(214, 176, 106, 0.08); border-color: rgba(214, 176, 106, 0.36); }
+.cars-portal-back svg { width: 16px; height: 16px; }
+.cars-auth-brand { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 15px 0 25px; color: #e8f2ef; font-size: 12px; font-weight: 700; }
+.cars-brand-mark-auth { width: 46px; height: 46px; border-radius: 12px; }
+.cars-brand-copy strong { color: #fbe4bd; }
+.cars-brand-copy small { color: #f6b66d; }
+.cars-auth-icon { display: grid; width: 64px; height: 64px; place-items: center; margin: 0 auto 13px; border: 1px solid rgba(214,176,106,0.38); border-radius: 20px; background: linear-gradient(135deg, rgba(242,93,45,0.18), rgba(214,176,106,0.08)); }
+.cars-auth-icon svg { width: 30px; height: 30px; }
+.cars-auth-admin-icon { color: #ffb776; }
+.cars-auth-guest-icon { color: #ffd296; }
+.cars-auth-panel > h1 { color: #fff; font-size: 25px; text-align: center; }
+.cars-auth-description { margin: 8px 0 23px; color: #d5e5e0; font-size: 13px; text-align: center; }
+.cars-auth-form { display: grid; gap: 9px; }
+.cars-auth-form label { margin-top: 5px; color: #f0f6f3; font-size: 12px; font-weight: 700; }
+.cars-auth-form input { width: 100%; min-height: 47px; padding: 0 13px; border: 1px solid #ffffff45; border-radius: 9px; color: #fff; background: #ffffff10; font: inherit; }
+.cars-auth-form input::placeholder { color: #ffffff80; }
+.cars-auth-form input:focus { border-color: #efcf91; outline: 2px solid #efcf9140; }
+.cars-auth-form .cars-login-error { color: #ffc3b9; }
+.cars-auth-submit { min-height: 48px; margin-top: 12px; border: 0; border-radius: 12px; color: white; font: inherit; font-weight: 750; cursor: pointer; transition: transform 150ms ease, filter 150ms ease, box-shadow 150ms ease; box-shadow: 0 12px 24px rgba(242, 93, 45, 0.16); }
+.cars-auth-submit:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.1); box-shadow: 0 16px 28px rgba(242, 93, 45, 0.22); }
+.cars-auth-submit:disabled { opacity: .65; cursor: wait; }
+.cars-auth-submit-admin { background: linear-gradient(120deg, #f25d2d, #d8441a 58%, #8a2a12); }
+.cars-auth-submit-guest { background: linear-gradient(120deg, #ef8f4d, #c94b20 58%, #8f3a16); }
+
+@keyframes carsPortalAppear {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 560px) {
+    .cars-portal { min-height: 100svh; padding: 18px 14px; }
+    .cars-landing-panel { padding: 30px 20px; border-radius: 19px; }
+    .cars-landing-actions { grid-template-columns: 1fr; gap: 10px; }
+    .cars-portal-action { min-height: 82px; padding: 14px 17px; }
+    .cars-landing-description { margin-bottom: 22px; }
+    .cars-landing-footer { margin-top: 25px; }
+    .cars-auth-panel { padding: 25px 21px 30px; border-radius: 19px; }
+    .cars-auth-background img { object-position: 57% center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cars-portal *, .cars-portal *::before, .cars-portal *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    .cars-landing-background-front { opacity: 1 !important; }
+    .cars-landing-background-rear { display: none !important; }
+    .cars-auth-background-front { opacity: 1 !important; }
+    .cars-auth-background-rear { display: none !important; }
+}
+
+option {
+    color: var(--ink);
+    background-color: var(--surface);
+}
+
+.cars-portal-landing {
+    background: radial-gradient(ellipse at 0% 100%, #a66e2d52, transparent 42%), linear-gradient(125deg, #073b39, #0f766e 63%, #174e4c);
+}
+
+.cars-landing-panel {
+    position: relative;
+    display: flex;
+    width: min(1180px, 100%);
+    min-height: min(720px, calc(100svh - 64px));
+    align-items: center;
+    padding: clamp(26px, 5vw, 58px);
+    overflow: hidden;
+    isolation: isolate;
+    border-color: #ffffff28;
+    background: #082d2b;
+    background-size: cover;
+    box-shadow: 0 26px 80px #06221f40;
+}
+
+.cars-landing-background { position: absolute; z-index: -1; inset: 0; overflow: hidden; }
+.cars-landing-background::after { position: absolute; inset: 0; background: linear-gradient(90deg, #062623f2 0%, #082d2bd9 39%, #082d2b9c 75%, #082d2b75 100%), linear-gradient(0deg, #062623a8, transparent 60%); content: ""; }
+.cars-landing-background img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 55%; opacity: 0; animation: carsTruckSlideshow 16s ease-in-out infinite; }
+.cars-landing-background-front { animation-delay: 0s !important; }
+.cars-landing-background-rear { animation-delay: -8s !important; }
+.cars-landing-copy { position: relative; z-index: 1; width: min(510px, 58%); margin-inline-start: auto; }
+.cars-landing-brand { display: flex; align-items: center; gap: 12px; margin-bottom: clamp(28px, 5vh, 48px); color: #e5f2ee; font-size: 13px; font-weight: 750; }
+.cars-brand-mark {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 54px;
+    height: 54px;
+    flex: 0 0 auto;
+    border-radius: 16px;
+    background: linear-gradient(145deg, #f9f1ea 0%, #e8b472 40%, #d7642c 100%);
+    box-shadow: 0 12px 28px rgba(242, 93, 45, 0.28);
+    border: 1px solid rgba(255,255,255,0.3);
+}
+.cars-brand-mark::before {
+    position: absolute;
+    inset: 7px;
+    border: 2px solid rgba(17, 15, 14, 0.9);
+    border-radius: 50%;
+    content: "";
+}
+.cars-brand-ring {
+    position: relative;
+    display: block;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #1a1b1d 0%, #3d372f 100%);
+    box-shadow: 0 0 0 4px rgba(255,255,255,0.14), 0 0 0 8px rgba(17,15,14,0.12);
+}
+.cars-brand-ring::before,
+.cars-brand-ring::after {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    content: "";
+}
+.cars-brand-ring::before {
+    top: 2px;
+    width: 2px;
+    height: 8px;
+    border-radius: 999px;
+    background: #f5f1ed;
+    box-shadow: 0 0 0 1px rgba(0,0,0,0.2);
+}
+.cars-brand-ring::after {
+    bottom: 2px;
+    width: 10px;
+    height: 2px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.85);
+}
+.cars-brand-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    line-height: 1.1;
+}
+.cars-brand-copy strong {
+    display: block;
+    color: #fdf7f3;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+}
+.cars-brand-copy small {
+    display: block;
+    color: #f6b66d;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+.cars-landing-thumb { position: relative; display: block; width: 72px; height: 52px; flex: 0 0 auto; overflow: hidden; border-radius: 15px; background: #0d514c; box-shadow: 0 5px 15px #041d1c35; }
+.cars-landing-thumb::after { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(135deg, rgba(242,93,45,0.3) 0%, transparent 45%, rgba(0,0,0,0.35) 100%); content: ""; pointer-events: none; }
+.cars-landing-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 56%; opacity: .9; -webkit-mask-image: radial-gradient(ellipse at center, #000 53%, #000b 77%, transparent 100%); mask-image: radial-gradient(ellipse at center, #000 53%, #000b 77%, transparent 100%); }.cars-portal-eyebrow { margin-bottom: 12px; color: #f2d091; font-size: 14px; letter-spacing: .03em; }
+.cars-landing-panel h1 { max-width: 540px; font-size: clamp(35px, 5.6vw, 60px); line-height: 1.17; }
+.cars-landing-panel h1 span { color: #f2d091; }
+.cars-landing-description { max-width: 470px; margin: 18px 0 30px; color: #d4e5df; font-size: clamp(14px, 1.6vw, 17px); line-height: 1.9; }
+.cars-landing-actions { grid-template-columns: 1fr; max-width: 480px; gap: 12px; }
+.cars-portal-action { min-height: 78px; padding: 15px 18px; }
+.cars-portal-action strong { font-size: 15px; }
+.cars-portal-action small { font-size: 12px; }
+.cars-landing-footer { margin-top: 30px; }
+
+@keyframes carsTruckSlideshow {
+    0%, 43% { opacity: 1; }
+    50%, 93% { opacity: 0; }
+    100% { opacity: 1; }
+}
+
+@media (max-width: 760px) {
+    .cars-landing-panel {
+        width: 100%;
+        min-height: calc(100svh - 36px);
+        justify-content: center;
+        padding: clamp(22px, 6vw, 38px);
+        background: #082d2b;
+    }
+    .cars-landing-background img { object-position: 57% center; }
+    .cars-landing-background::after { background: linear-gradient(180deg, #062623aa 0%, #062623dc 48%, #062623f0 100%); }
+    .cars-landing-copy { width: min(100%, 510px); margin-inline: auto; }
+    .cars-landing-thumb { width: 64px; height: 47px; border-radius: 14px; }
+    .cars-landing-brand { margin-bottom: 28px; }
+    .cars-landing-panel h1 { font-size: clamp(34px, 8vw, 48px); }
+    .cars-landing-description { margin: 13px 0 22px; }
+    .cars-landing-footer { margin-top: 22px; }
+}
+
+.fleet-app .fleet-button, .fleet-app .fleet-install, .fleet-app .fleet-logout { box-shadow: none; }
+.fleet-app .fleet-button-primary { background: #176b64; }
+.fleet-app .fleet-button-primary:hover { background: #12594f; }
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.button {
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    cursor: pointer;
+    border-radius: 5px;
+}
+
+.button:hover {
+    background-color: var(--secondary-color);
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.table th, .table td {
+    border: 1px solid #ddd;
+    padding: 8px;
+}
+
+.table th {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+.table tr:nth-child(even) {
+    background-color: #f2f2f2;
+}
+
+.table tr:hover {
+    background-color: #ddd;
+}
