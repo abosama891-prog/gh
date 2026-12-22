@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+﻿import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { onAuthStateChanged } from 'firebase/auth';
 import type ExcelJS from 'exceljs';
@@ -23,9 +23,9 @@ import './car-fuel.css';
 type VehicleType = 'dmax' | 'chevrolet' | 'bus';
 type VehicleTypeColors = Record<VehicleType, string>;
 const vehicleTypeOptions: { value: VehicleType; label: string }[] = [
-  { value: 'dmax', label: 'ديمكس' },
-  { value: 'chevrolet', label: 'شفر' },
-  { value: 'bus', label: 'منى باص' },
+  { value: 'dmax', label: 'ط¯ظٹظ…ظƒط³' },
+  { value: 'chevrolet', label: 'ط´ظپط±' },
+  { value: 'bus', label: 'ظ…ظ†ظ‰ ط¨ط§طµ' },
 ];
 const isVehicleType = (value: string): value is VehicleType => vehicleTypeOptions.some((option) => option.value === value);
 const defaultVehicleTypeColors: VehicleTypeColors = {
@@ -40,13 +40,13 @@ const normalizeVehicleTypeColors = (colors?: Partial<VehicleTypeColors>): Vehicl
 });
 const vehicleTypeLabel = (vehicle: Vehicle) => {
   const type = vehicle.vehicleType || inferVehicleType(vehicle.name);
-  return vehicleTypeOptions.find((option) => option.value === type)?.label || 'نوع غير محدد';
+  return vehicleTypeOptions.find((option) => option.value === type)?.label || 'ظ†ظˆط¹ ط؛ظٹط± ظ…ط­ط¯ط¯';
 };
 const inferVehicleType = (name: string): VehicleType | undefined => {
   const normalizedName = name.toLocaleLowerCase('ar');
-  if (/ديمكس|ديماكس|d-?max/.test(normalizedName)) return 'dmax';
-  if (/شفر|شيفر|شفروليه|chevrolet/.test(normalizedName)) return 'chevrolet';
-  if (/باص|أتوبيس|اوتوبيس|bus/.test(normalizedName)) return 'bus';
+  if (/ط¯ظٹظ…ظƒط³|ط¯ظٹظ…ط§ظƒط³|d-?max/.test(normalizedName)) return 'dmax';
+  if (/ط´ظپط±|ط´ظٹظپط±|ط´ظپط±ظˆظ„ظٹظ‡|chevrolet/.test(normalizedName)) return 'chevrolet';
+  if (/ط¨ط§طµ|ط£طھظˆط¨ظٹط³|ط§ظˆطھظˆط¨ظٹط³|bus/.test(normalizedName)) return 'bus';
   return undefined;
 };
 
@@ -144,16 +144,16 @@ type EntryDraft = {
 type EntryColumnKey = 'documentNumber' | 'date' | 'vehicle' | 'startOdometer' | 'currentOdometer' | 'distance' | 'expectedFuel' | 'fuel' | 'deviation' | 'totalCost';
 type DetailColumnKey = 'documentNumber' | 'date' | 'driver' | 'route' | 'startOdometer' | 'currentOdometer' | 'distance' | 'liters' | 'allowance' | 'actual' | 'deviation' | 'rate' | `expense:${keyof ExpenseBreakdown}` | 'totalCost';
 const entryColumns: { key: EntryColumnKey; label: string }[] = [
-  { key: 'documentNumber', label: 'رقم المستند' },
-  { key: 'date', label: 'التاريخ' },
-  { key: 'vehicle', label: 'السيارة' },
-  { key: 'startOdometer', label: 'سابقة' },
-  { key: 'currentOdometer', label: 'حالية' },
-  { key: 'distance', label: 'الفجوة (كم)' },
-  { key: 'expectedFuel', label: 'الوقود المتوقع' },
-  { key: 'fuel', label: 'المصروف' },
-  { key: 'deviation', label: 'انحراف التموين (جنيه)' },
-  { key: 'totalCost', label: 'الإجمالي' },
+  { key: 'documentNumber', label: 'ط±ظ‚ظ… ط§ظ„ظ…ط³طھظ†ط¯' },
+  { key: 'date', label: 'ط§ظ„طھط§ط±ظٹط®' },
+  { key: 'vehicle', label: 'ط§ظ„ط³ظٹط§ط±ط©' },
+  { key: 'startOdometer', label: 'ط³ط§ط¨ظ‚ط©' },
+  { key: 'currentOdometer', label: 'ط­ط§ظ„ظٹط©' },
+  { key: 'distance', label: 'ط§ظ„ظپط¬ظˆط© (ظƒظ…)' },
+  { key: 'expectedFuel', label: 'ط§ظ„ظˆظ‚ظˆط¯ ط§ظ„ظ…طھظˆظ‚ط¹' },
+  { key: 'fuel', label: 'ط§ظ„ظ…طµط±ظˆظپ' },
+  { key: 'deviation', label: 'ط§ظ†ط­ط±ط§ظپ ط§ظ„طھظ…ظˆظٹظ† (ط¬ظ†ظٹظ‡)' },
+  { key: 'totalCost', label: 'ط§ظ„ط¥ط¬ظ…ط§ظ„ظٹ' },
 ];
 const defaultEntryColumnVisibility = Object.fromEntries(entryColumns.map(({ key }) => [key, true])) as Record<EntryColumnKey, boolean>;
 const readDetailColumnVisibility = (storageKey: string, legacyStorageKey: string): Partial<Record<DetailColumnKey, boolean>> => {
@@ -181,9 +181,9 @@ const ROUTE_STORAGE_KEY = 'company-fleet-routes-v1';
 const DEFAULT_ALLOWANCE_PRICE = 15.75;
 const themePresets = {
   'dark-premium': {
-    label: 'داكن',
-    emoji: '🌙',
-    description: 'خلفية داكنة + ذهبي',
+    label: 'ط¯ط§ظƒظ†',
+    emoji: 'ًںŒ™',
+    description: 'ط®ظ„ظپظٹط© ط¯ط§ظƒظ†ط© + ط°ظ‡ط¨ظٹ',
     background: '#0a0f1c',
     surface: '#111827',
     soft: '#1f2937',
@@ -198,9 +198,9 @@ const themePresets = {
     fontHeading: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
   },
   'emerald-light': {
-    label: 'دافئ',
-    emoji: '✨',
-    description: 'كريمي + بني ذهبي',
+    label: 'ط¯ط§ظپط¦',
+    emoji: 'âœ¨',
+    description: 'ظƒط±ظٹظ…ظٹ + ط¨ظ†ظٹ ط°ظ‡ط¨ظٹ',
     background: '#fdfbf7',
     surface: '#fffbf0',
     soft: '#f5ead5',
@@ -215,9 +215,9 @@ const themePresets = {
     fontHeading: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
   },
   'warm-luxury': {
-    label: 'برتقالي',
-    emoji: '🚚',
-    description: 'برتقالي حيوي + رمادي ثلجي',
+    label: 'ط¨ط±طھظ‚ط§ظ„ظٹ',
+    emoji: 'ًںڑڑ',
+    description: 'ط¨ط±طھظ‚ط§ظ„ظٹ ط­ظٹظˆظٹ + ط±ظ…ط§ط¯ظٹ ط«ظ„ط¬ظٹ',
     background: '#f8fafc',
     surface: '#ffffff',
     soft: '#fff7ed',
@@ -240,7 +240,7 @@ const resolveTheme = (storedTheme: string | null): ThemeKey => {
   return 'warm-luxury';
 };
 const themeOptions: ThemeKey[] = ['dark-premium', 'emerald-light', 'warm-luxury'];
-const fontSizePresets = { small: 'صغير', medium: 'متوسط', large: 'كبير' } as const;
+const fontSizePresets = { small: 'طµط؛ظٹط±', medium: 'ظ…طھظˆط³ط·', large: 'ظƒط¨ظٹط±' } as const;
 type FontSizeKey = keyof typeof fontSizePresets;
 const today = () => new Date().toISOString().slice(0, 10);
 const vehicleToneStyle = (vehicleId: string, vehicles: Vehicle[], vehicleTypeColors: VehicleTypeColors = defaultVehicleTypeColors): React.CSSProperties => {
@@ -272,13 +272,13 @@ const vehicleToneStyle = (vehicleId: string, vehicles: Vehicle[], vehicleTypeCol
 const initialData: FleetData = {
   vehicleTypeColors: defaultVehicleTypeColors,
   vehicles: [
-    { id: 'v1', name: 'تويوتا هايلوكس', plate: 'ر س د 4821', driver: 'أحمد العتيبي', openingOdometer: 42800, kmPerLiter: 8.5, fuelLitersPer105Km: 20 },
-    { id: 'v2', name: 'نيسان باترول', plate: 'ر س د 1936', driver: 'خالد الحربي', openingOdometer: 71650, kmPerLiter: 6.8, fuelLitersPer105Km: 20 },
-    { id: 'v3', name: 'فورد ترانزيت', plate: 'ر س د 7054', driver: 'سالم القحطاني', openingOdometer: 25400, kmPerLiter: 9.2, fuelLitersPer105Km: 20 },
+    { id: 'v1', name: 'طھظˆظٹظˆطھط§ ظ‡ط§ظٹظ„ظˆظƒط³', plate: 'ط± ط³ ط¯ 4821', driver: 'ط£ط­ظ…ط¯ ط§ظ„ط¹طھظٹط¨ظٹ', openingOdometer: 42800, kmPerLiter: 8.5, fuelLitersPer105Km: 20 },
+    { id: 'v2', name: 'ظ†ظٹط³ط§ظ† ط¨ط§طھط±ظˆظ„', plate: 'ط± ط³ ط¯ 1936', driver: 'ط®ط§ظ„ط¯ ط§ظ„ط­ط±ط¨ظٹ', openingOdometer: 71650, kmPerLiter: 6.8, fuelLitersPer105Km: 20 },
+    { id: 'v3', name: 'ظپظˆط±ط¯ طھط±ط§ظ†ط²ظٹطھ', plate: 'ط± ط³ ط¯ 7054', driver: 'ط³ط§ظ„ظ… ط§ظ„ظ‚ط­ط·ط§ظ†ظٹ', openingOdometer: 25400, kmPerLiter: 9.2, fuelLitersPer105Km: 20 },
   ],
   entries: [
-    { id: 'e1', vehicleId: 'v1', date: '2026-09-24', startOdometer: 42800, currentOdometer: 43120, liters: 43, pricePerLiter: 2.18, note: 'محطة طريق المطار' },
-    { id: 'e2', vehicleId: 'v2', date: '2026-09-25', startOdometer: 71650, currentOdometer: 72058, liters: 68, pricePerLiter: 2.18, note: 'مهمة ميدانية' },
+    { id: 'e1', vehicleId: 'v1', date: '2026-09-24', startOdometer: 42800, currentOdometer: 43120, liters: 43, pricePerLiter: 2.18, note: 'ظ…ط­ط·ط© ط·ط±ظٹظ‚ ط§ظ„ظ…ط·ط§ط±' },
+    { id: 'e2', vehicleId: 'v2', date: '2026-09-25', startOdometer: 71650, currentOdometer: 72058, liters: 68, pricePerLiter: 2.18, note: 'ظ…ظ‡ظ…ط© ظ…ظٹط¯ط§ظ†ظٹط©' },
     { id: 'e3', vehicleId: 'v3', date: '2026-09-26', startOdometer: 25400, currentOdometer: 25720, liters: 32, pricePerLiter: 2.18, note: '' },
   ],
 };
@@ -318,14 +318,14 @@ const isFleetUpdateNotification = (notification: FleetNotification): notificatio
 const normalizeVehicleSearchText = (value: string) => value
   .toLocaleLowerCase('ar')
   .normalize('NFKC')
-  .replace(/[أإآٱ]/g, 'ا')
-  .replace(/ؤ/g, 'و')
-  .replace(/ئ/g, 'ي')
-  .replace(/ء/g, '')
+  .replace(/[ط£ط¥ط¢ظ±]/g, 'ط§')
+  .replace(/ط¤/g, 'ظˆ')
+  .replace(/ط¦/g, 'ظٹ')
+  .replace(/ط،/g, '')
   .normalize('NFKD')
   .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '')
-  .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))
-  .replace(/[۰-۹]/g, (digit) => String(digit.charCodeAt(0) - 0x06f0))
+  .replace(/[ظ -ظ©]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))
+  .replace(/[غ°-غ¹]/g, (digit) => String(digit.charCodeAt(0) - 0x06f0))
   .replace(/\s+/g, ' ')
   .trim();
 const normalizeVehicleSearchKey = (value: string) => normalizeVehicleSearchText(value).replace(/\s/g, '');
@@ -416,59 +416,59 @@ const vehicleDistanceBase = (vehicle: Vehicle) => vehicle.fuelDistanceBaseKm ?? 
 const litersForDistance = (vehicle: Vehicle, distance: number) => Math.max(0, distance) / vehicleDistanceBase(vehicle) * vehicleFuelRate(vehicle);
 const litersForEntry = (entry: FuelEntry, vehicle?: Vehicle) => vehicle ? litersForDistance(vehicle, entry.currentOdometer - entry.startOdometer) : entry.liters;
 const expenseFields: Array<{ key: keyof ExpenseBreakdown; label: string }> = [
-  { key: 'mealAllowance', label: 'بدل وجبات' },
-  { key: 'extra', label: 'إضافي' },
-  { key: 'maintenance', label: 'صيانة' },
-  { key: 'tolls', label: 'كارتة' },
-  { key: 'traffic', label: 'مرور' },
-  { key: 'violations', label: 'مخالفات' },
-  { key: 'carWash', label: 'غسيل سيارة' },
-  { key: 'tireExpenses', label: 'مصاريف كاوتش' },
-  { key: 'oilChange', label: 'غيار زيت' },
-  { key: 'transport', label: 'نقل وانتقال' },
-  { key: 'other', label: 'أخرى' },
+  { key: 'mealAllowance', label: 'ط¨ط¯ظ„ ظˆط¬ط¨ط§طھ' },
+  { key: 'extra', label: 'ط¥ط¶ط§ظپظٹ' },
+  { key: 'maintenance', label: 'طµظٹط§ظ†ط©' },
+  { key: 'tolls', label: 'ظƒط§ط±طھط©' },
+  { key: 'traffic', label: 'ظ…ط±ظˆط±' },
+  { key: 'violations', label: 'ظ…ط®ط§ظ„ظپط§طھ' },
+  { key: 'carWash', label: 'ط؛ط³ظٹظ„ ط³ظٹط§ط±ط©' },
+  { key: 'tireExpenses', label: 'ظ…طµط§ط±ظٹظپ ظƒط§ظˆطھط´' },
+  { key: 'oilChange', label: 'ط؛ظٹط§ط± ط²ظٹطھ' },
+  { key: 'transport', label: 'ظ†ظ‚ظ„ ظˆط§ظ†طھظ‚ط§ظ„' },
+  { key: 'other', label: 'ط£ط®ط±ظ‰' },
 ];
 const compactExpenseHeaders: Record<keyof ExpenseBreakdown, string> = {
-  mealAllowance: 'وجبات',
-  extra: 'إضافي',
-  maintenance: 'صيانة',
-  tolls: 'كارتة',
-  traffic: 'مرور',
-  violations: 'مخالفات',
-  carWash: 'غسيل',
-  tireExpenses: 'كاوتش',
-  oilChange: 'زيت',
-  transport: 'نقل',
-  other: 'أخرى',
+  mealAllowance: 'ظˆط¬ط¨ط§طھ',
+  extra: 'ط¥ط¶ط§ظپظٹ',
+  maintenance: 'طµظٹط§ظ†ط©',
+  tolls: 'ظƒط§ط±طھط©',
+  traffic: 'ظ…ط±ظˆط±',
+  violations: 'ظ…ط®ط§ظ„ظپط§طھ',
+  carWash: 'ط؛ط³ظٹظ„',
+  tireExpenses: 'ظƒط§ظˆطھط´',
+  oilChange: 'ط²ظٹطھ',
+  transport: 'ظ†ظ‚ظ„',
+  other: 'ط£ط®ط±ظ‰',
 };
 const templateHeaderAliases: Record<string, string> = {
-  'اللوحة': 'رقم اللوحة',
-  'السيارة': 'اسم السيارة',
-  'السائق': 'اسم السائق',
-  'خط سير': 'خط السير',
-  'المسار': 'خط السير',
-  'سابقة': 'القراءة السابقة',
-  'حالية': 'القراءة الحالية',
-  'قراءة سابقة': 'القراءة السابقة',
-  'قراءة حالية': 'القراءة الحالية',
-  'تموين فعلي': 'مصروف الوقود الفعلي (جنيه)',
-  'التموين الفعلي': 'مصروف الوقود الفعلي (جنيه)',
-  'مصروف الوقود': 'مصروف الوقود الفعلي (جنيه)',
-  'مصروف الوقود الفعلي': 'مصروف الوقود الفعلي (جنيه)',
-  'قيمة التموين الفعلية': 'مصروف الوقود الفعلي (جنيه)',
-  'قيمة التموين الفعلية (جنيه)': 'مصروف الوقود الفعلي (جنيه)',
-  'اللترات': 'التموين الفعلي (لتر - محسوب)',
-  'عدد اللترات': 'التموين الفعلي (لتر - محسوب)',
-  'تموين قراءة': 'قيمة التموين المقررة (جنيه - محسوبة)',
-  'التموين المقرر': 'قيمة التموين المقررة (جنيه - محسوبة)',
-  'قيمة التموين المقررة': 'قيمة التموين المقررة (جنيه - محسوبة)',
-  'الانحراف': 'الانحراف (جنيه - محسوب)',
-  'الإجمالي': 'إجمالي مصاريف السيارة (جنيه - محسوب)',
-  'إجمالي المصروف': 'إجمالي مصاريف السيارة (جنيه - محسوب)',
-  'ملاحظات': 'التفصيل',
+  'ط§ظ„ظ„ظˆط­ط©': 'ط±ظ‚ظ… ط§ظ„ظ„ظˆط­ط©',
+  'ط§ظ„ط³ظٹط§ط±ط©': 'ط§ط³ظ… ط§ظ„ط³ظٹط§ط±ط©',
+  'ط§ظ„ط³ط§ط¦ظ‚': 'ط§ط³ظ… ط§ظ„ط³ط§ط¦ظ‚',
+  'ط®ط· ط³ظٹط±': 'ط®ط· ط§ظ„ط³ظٹط±',
+  'ط§ظ„ظ…ط³ط§ط±': 'ط®ط· ط§ظ„ط³ظٹط±',
+  'ط³ط§ط¨ظ‚ط©': 'ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط³ط§ط¨ظ‚ط©',
+  'ط­ط§ظ„ظٹط©': 'ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط­ط§ظ„ظٹط©',
+  'ظ‚ط±ط§ط،ط© ط³ط§ط¨ظ‚ط©': 'ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط³ط§ط¨ظ‚ط©',
+  'ظ‚ط±ط§ط،ط© ط­ط§ظ„ظٹط©': 'ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط­ط§ظ„ظٹط©',
+  'طھظ…ظˆظٹظ† ظپط¹ظ„ظٹ': 'ظ…طµط±ظˆظپ ط§ظ„ظˆظ‚ظˆط¯ ط§ظ„ظپط¹ظ„ظٹ (ط¬ظ†ظٹظ‡)',
+  'ط§ظ„طھظ…ظˆظٹظ† ط§ظ„ظپط¹ظ„ظٹ': 'ظ…طµط±ظˆظپ ط§ظ„ظˆظ‚ظˆط¯ ط§ظ„ظپط¹ظ„ظٹ (ط¬ظ†ظٹظ‡)',
+  'ظ…طµط±ظˆظپ ط§ظ„ظˆظ‚ظˆط¯': 'ظ…طµط±ظˆظپ ط§ظ„ظˆظ‚ظˆط¯ ط§ظ„ظپط¹ظ„ظٹ (ط¬ظ†ظٹظ‡)',
+  'ظ…طµط±ظˆظپ ط§ظ„ظˆظ‚ظˆط¯ ط§ظ„ظپط¹ظ„ظٹ': 'ظ…طµط±ظˆظپ ط§ظ„ظˆظ‚ظˆط¯ ط§ظ„ظپط¹ظ„ظٹ (ط¬ظ†ظٹظ‡)',
+  'ظ‚ظٹظ…ط© ط§ظ„طھظ…ظˆظٹظ† ط§ظ„ظپط¹ظ„ظٹط©': 'ظ…طµط±ظˆظپ ط§ظ„ظˆظ‚ظˆط¯ ط§ظ„ظپط¹ظ„ظٹ (ط¬ظ†ظٹظ‡)',
+  'ظ‚ظٹظ…ط© ط§ظ„طھظ…ظˆظٹظ† ط§ظ„ظپط¹ظ„ظٹط© (ط¬ظ†ظٹظ‡)': 'ظ…طµط±ظˆظپ ط§ظ„ظˆظ‚ظˆط¯ ط§ظ„ظپط¹ظ„ظٹ (ط¬ظ†ظٹظ‡)',
+  'ط§ظ„ظ„طھط±ط§طھ': 'ط§ظ„طھظ…ظˆظٹظ† ط§ظ„ظپط¹ظ„ظٹ (ظ„طھط± - ظ…ط­ط³ظˆط¨)',
+  'ط¹ط¯ط¯ ط§ظ„ظ„طھط±ط§طھ': 'ط§ظ„طھظ…ظˆظٹظ† ط§ظ„ظپط¹ظ„ظٹ (ظ„طھط± - ظ…ط­ط³ظˆط¨)',
+  'طھظ…ظˆظٹظ† ظ‚ط±ط§ط،ط©': 'ظ‚ظٹظ…ط© ط§ظ„طھظ…ظˆظٹظ† ط§ظ„ظ…ظ‚ط±ط±ط© (ط¬ظ†ظٹظ‡ - ظ…ط­ط³ظˆط¨ط©)',
+  'ط§ظ„طھظ…ظˆظٹظ† ط§ظ„ظ…ظ‚ط±ط±': 'ظ‚ظٹظ…ط© ط§ظ„طھظ…ظˆظٹظ† ط§ظ„ظ…ظ‚ط±ط±ط© (ط¬ظ†ظٹظ‡ - ظ…ط­ط³ظˆط¨ط©)',
+  'ظ‚ظٹظ…ط© ط§ظ„طھظ…ظˆظٹظ† ط§ظ„ظ…ظ‚ط±ط±ط©': 'ظ‚ظٹظ…ط© ط§ظ„طھظ…ظˆظٹظ† ط§ظ„ظ…ظ‚ط±ط±ط© (ط¬ظ†ظٹظ‡ - ظ…ط­ط³ظˆط¨ط©)',
+  'ط§ظ„ط§ظ†ط­ط±ط§ظپ': 'ط§ظ„ط§ظ†ط­ط±ط§ظپ (ط¬ظ†ظٹظ‡ - ظ…ط­ط³ظˆط¨)',
+  'ط§ظ„ط¥ط¬ظ…ط§ظ„ظٹ': 'ط¥ط¬ظ…ط§ظ„ظٹ ظ…طµط§ط±ظٹظپ ط§ظ„ط³ظٹط§ط±ط© (ط¬ظ†ظٹظ‡ - ظ…ط­ط³ظˆط¨)',
+  'ط¥ط¬ظ…ط§ظ„ظٹ ط§ظ„ظ…طµط±ظˆظپ': 'ط¥ط¬ظ…ط§ظ„ظٹ ظ…طµط§ط±ظٹظپ ط§ظ„ط³ظٹط§ط±ط© (ط¬ظ†ظٹظ‡ - ظ…ط­ط³ظˆط¨)',
+  'ظ…ظ„ط§ط­ط¸ط§طھ': 'ط§ظ„طھظپطµظٹظ„',
   ...Object.fromEntries(expenseFields.map(({ key, label }) => [
     compactExpenseHeaders[key],
-    `${label} (جنيه)`,
+    `${label} (ط¬ظ†ظٹظ‡)`,
   ])),
 };
 const normalizeTemplateHeader = (header: string) => {
@@ -485,8 +485,8 @@ const normalizeTemplateHeaders = (headers: string[]) => {
     const header = normalizeTemplateHeader((headerValue ?? '').trim());
     if (!header) return;
     const trimmed = header.trim();
-    const isWorksheetTitle = /^(سجل السيارة|قالب مصروفات السيارة|كشف الحركة|قالب|بيانات السيارة)/i.test(trimmed)
-      && /[-–—]/.test(trimmed);
+    const isWorksheetTitle = /^(ط³ط¬ظ„ ط§ظ„ط³ظٹط§ط±ط©|ظ‚ط§ظ„ط¨ ظ…طµط±ظˆظپط§طھ ط§ظ„ط³ظٹط§ط±ط©|ظƒط´ظپ ط§ظ„ط­ط±ظƒط©|ظ‚ط§ظ„ط¨|ط¨ظٹط§ظ†ط§طھ ط§ظ„ط³ظٹط§ط±ط©)/i.test(trimmed)
+      && /[-â€“â€”]/.test(trimmed);
     if (isWorksheetTitle) return;
     if (seenHeaders.has(trimmed)) return;
     seenHeaders.add(trimmed);
@@ -496,20 +496,20 @@ const normalizeTemplateHeaders = (headers: string[]) => {
   return normalizedHeaders;
 };
 const detailColumns: { key: DetailColumnKey; label: string }[] = [
-  { key: 'documentNumber', label: 'رقم المستند' },
-  { key: 'date', label: 'التاريخ' },
-  { key: 'driver', label: 'السائق' },
-  { key: 'route', label: 'خط سير' },
-  { key: 'startOdometer', label: 'سابقة' },
-  { key: 'currentOdometer', label: 'حالية' },
-  { key: 'distance', label: 'الفجوة (كم)' },
-  { key: 'liters', label: 'عدد اللترات' },
-  { key: 'allowance', label: 'تموين قراءة' },
-  { key: 'actual', label: 'تموين فعلي' },
-  { key: 'deviation', label: 'الانحراف' },
-  { key: 'rate', label: 'كم/لتر' },
+  { key: 'documentNumber', label: 'ط±ظ‚ظ… ط§ظ„ظ…ط³طھظ†ط¯' },
+  { key: 'date', label: 'ط§ظ„طھط§ط±ظٹط®' },
+  { key: 'driver', label: 'ط§ظ„ط³ط§ط¦ظ‚' },
+  { key: 'route', label: 'ط®ط· ط³ظٹط±' },
+  { key: 'startOdometer', label: 'ط³ط§ط¨ظ‚ط©' },
+  { key: 'currentOdometer', label: 'ط­ط§ظ„ظٹط©' },
+  { key: 'distance', label: 'ط§ظ„ظپط¬ظˆط© (ظƒظ…)' },
+  { key: 'liters', label: 'ط¹ط¯ط¯ ط§ظ„ظ„طھط±ط§طھ' },
+  { key: 'allowance', label: 'طھظ…ظˆظٹظ† ظ‚ط±ط§ط،ط©' },
+  { key: 'actual', label: 'طھظ…ظˆظٹظ† ظپط¹ظ„ظٹ' },
+  { key: 'deviation', label: 'ط§ظ„ط§ظ†ط­ط±ط§ظپ' },
+  { key: 'rate', label: 'ظƒظ…/ظ„طھط±' },
   ...expenseFields.map(({ key }) => ({ key: `expense:${key}` as const, label: compactExpenseHeaders[key] })),
-  { key: 'totalCost', label: 'الإجمالي' },
+  { key: 'totalCost', label: 'ط§ظ„ط¥ط¬ظ…ط§ظ„ظٹ' },
 ];
 const defaultDetailColumnVisibility = Object.fromEntries(detailColumns.map(({ key }) => [key, true])) as Record<DetailColumnKey, boolean>;
 const emptyExpenses = (): ExpenseBreakdown => ({ mealAllowance: 0, tolls: 0, traffic: 0, violations: 0, maintenance: 0, extra: 0, carWash: 0, tireExpenses: 0, oilChange: 0, transport: 0, other: 0 });
@@ -533,7 +533,7 @@ const createVehicleWorksheetName = (plate: string, usedNames: Set<string>): stri
     .replace(/^'+|'+$/g, '')
     .replace(/-+/g, '-')
     .slice(0, 31)
-    .replace(/'+$/g, '') || 'سيارة';
+    .replace(/'+$/g, '') || 'ط³ظٹط§ط±ط©';
   let worksheetName = baseName;
   let suffix = 2;
   while (usedNames.has(worksheetName.toLocaleLowerCase('ar-EG'))) {
@@ -632,7 +632,7 @@ const parseCsvRows = (content: string): string[][] => {
     } else field += character;
   }
 
-  if (quoted) throw new Error('يوجد حقل نصي بعلامة اقتباس غير مكتملة في الملف.');
+  if (quoted) throw new Error('ظٹظˆط¬ط¯ ط­ظ‚ظ„ ظ†طµظٹ ط¨ط¹ظ„ط§ظ…ط© ط§ظ‚طھط¨ط§ط³ ط؛ظٹط± ظ…ظƒطھظ…ظ„ط© ظپظٹ ط§ظ„ظ…ظ„ظپ.');
   row.push(field);
   if (row.some((value) => value.trim() !== '')) rows.push(row);
   return rows;
@@ -640,18 +640,18 @@ const parseCsvRows = (content: string): string[][] => {
 
 const parseTemplateNumber = (value: string) => {
   const westernDigits = value
-    .replace(/[٠-٩]/g, (digit) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
-    .replace(/[۰-۹]/g, (digit) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)))
-    .replace(/[٬,،\s]/g, '')
-    .replace(/٫/g, '.');
+    .replace(/[ظ -ظ©]/g, (digit) => String('ظ ظ،ظ¢ظ£ظ¤ظ¥ظ¦ظ§ظ¨ظ©'.indexOf(digit)))
+    .replace(/[غ°-غ¹]/g, (digit) => String('غ°غ±غ²غ³غ´غµغ¶غ·غ¸غ¹'.indexOf(digit)))
+    .replace(/[ظ¬,طŒ\s]/g, '')
+    .replace(/ظ«/g, '.');
   return Number(westernDigits);
 };
 
 const normalizeTemplateDate = (value: string): string | null => {
   const normalized = value
     .trim()
-    .replace(/[٠-٩]/g, (digit) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
-    .replace(/[۰-۹]/g, (digit) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)));
+    .replace(/[ظ -ظ©]/g, (digit) => String('ظ ظ،ظ¢ظ£ظ¤ظ¥ظ¦ظ§ظ¨ظ©'.indexOf(digit)))
+    .replace(/[غ°-غ¹]/g, (digit) => String('غ°غ±غ²غ³غ´غµغ¶غ·غ¸غ¹'.indexOf(digit)));
   const isoDate = normalized.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?:[T\s].*)?$/);
   let year: number;
   let month: number;
@@ -686,10 +686,10 @@ const normalizeTemplateDate = (value: string): string | null => {
 
 const parseAmountExpression = (value: string): number | null => {
   const normalized = value
-    .replace(/[٠-٩]/g, (digit) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
-    .replace(/[۰-۹]/g, (digit) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)))
-    .replace(/٫/g, '.')
-    .replace(/[٬,،\s]/g, '');
+    .replace(/[ظ -ظ©]/g, (digit) => String('ظ ظ،ظ¢ظ£ظ¤ظ¥ظ¦ظ§ظ¨ظ©'.indexOf(digit)))
+    .replace(/[غ°-غ¹]/g, (digit) => String('غ°غ±غ²غ³غ´غµغ¶غ·غ¸غ¹'.indexOf(digit)))
+    .replace(/ظ«/g, '.')
+    .replace(/[ظ¬,طŒ\s]/g, '');
   if (!normalized) return 0;
   const amounts = normalized.split('+');
   if (amounts.some((amount) => !/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(amount))) return null;
@@ -720,14 +720,14 @@ const worksheetToRows = (worksheet: ExcelJS.Worksheet) => {
 };
 
 const fleetSections = [
-  { key: 'overview', label: 'نظرة عامة', description: 'ملخص الأداء والحركات', Icon: LayoutDashboard },
-  { key: 'vehicles', label: 'منظومة سيارات الشركة', description: 'بيانات ومصروفات المركبات', Icon: CarFront },
-  { key: 'entries', label: 'سجل التعبئة', description: 'حركات الوقود المسجلة', Icon: Fuel },
-  { key: 'routes', label: 'GPS', description: 'تسجيل ومتابعة تحركات السيارات', Icon: MapPinned },
-  { key: 'audit', label: 'سجل العمليات', description: 'تعديلات وحذف البيانات', Icon: ClipboardList },
+  { key: 'overview', label: 'ظ†ط¸ط±ط© ط¹ط§ظ…ط©', description: 'ظ…ظ„ط®طµ ط§ظ„ط£ط¯ط§ط، ظˆط§ظ„ط­ط±ظƒط§طھ', Icon: LayoutDashboard },
+  { key: 'vehicles', label: 'ظ…ظ†ط¸ظˆظ…ط© ط³ظٹط§ط±ط§طھ ط§ظ„ط´ط±ظƒط©', description: 'ط¨ظٹط§ظ†ط§طھ ظˆظ…طµط±ظˆظپط§طھ ط§ظ„ظ…ط±ظƒط¨ط§طھ', Icon: CarFront },
+  { key: 'entries', label: 'ط³ط¬ظ„ ط§ظ„طھط¹ط¨ط¦ط©', description: 'ط­ط±ظƒط§طھ ط§ظ„ظˆظ‚ظˆط¯ ط§ظ„ظ…ط³ط¬ظ„ط©', Icon: Fuel },
+  { key: 'routes', label: 'GPS', description: 'طھط³ط¬ظٹظ„ ظˆظ…طھط§ط¨ط¹ط© طھط­ط±ظƒط§طھ ط§ظ„ط³ظٹط§ط±ط§طھ', Icon: MapPinned },
+  { key: 'audit', label: 'ط³ط¬ظ„ ط§ظ„ط¹ظ…ظ„ظٹط§طھ', description: 'طھط¹ط¯ظٹظ„ط§طھ ظˆط­ط°ظپ ط§ظ„ط¨ظٹط§ظ†ط§طھ', Icon: ClipboardList },
 ] as const;
 const fleetHomeActions = [
-  { key: 'users', label: 'إدارة الزوار', description: 'إضافة الزوار وتحديث صلاحيات مشاهدتهم', Icon: Settings },
+  { key: 'users', label: 'ط¥ط¯ط§ط±ط© ط§ظ„ط²ظˆط§ط±', description: 'ط¥ط¶ط§ظپط© ط§ظ„ط²ظˆط§ط± ظˆطھط­ط¯ظٹط« طµظ„ط§ط­ظٹط§طھ ظ…ط´ط§ظ‡ط¯طھظ‡ظ…', Icon: Settings },
 ] as const;
 type CarFuelPageProps = { onLogout?: () => void; currentUser: FleetUser };
 type LedgerPeriod = 'all' | 'month' | 'custom';
@@ -741,7 +741,7 @@ const formatEntryDateInput = (value: string) => {
 };
 const parseEntryDateInput = (value: string): string | null => {
   const trimmed = value.trim();
-  // صيغة DD/MM/YYYY أو DD/MM
+  // طµظٹط؛ط© DD/MM/YYYY ط£ظˆ DD/MM
   let match = /^(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?$/.exec(trimmed);
   if (match) {
     const day = Number(match[1]);
@@ -753,7 +753,7 @@ const parseEntryDateInput = (value: string): string | null => {
     if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
     return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
   }
-  // صيغة YYYY-MM-DD
+  // طµظٹط؛ط© YYYY-MM-DD
   match = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(trimmed);
   if (match) {
     const year = Number(match[1]);
@@ -768,8 +768,8 @@ const parseEntryDateInput = (value: string): string | null => {
   return null;
 };
 const parseDriverSettlementDate = (value: string) => parseEntryDateInput(value
-  .replace(/[٠-٩]/g, (digit) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
-  .replace(/[۰-۹]/g, (digit) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit))));
+  .replace(/[ظ -ظ©]/g, (digit) => String('ظ ظ،ظ¢ظ£ظ¤ظ¥ظ¦ظ§ظ¨ظ©'.indexOf(digit)))
+  .replace(/[غ°-غ¹]/g, (digit) => String('غ°غ±غ²غ³غ´غµغ¶غ·غ¸غ¹'.indexOf(digit))));
 const deviationClass = (value: number) => value < 0 ? 'ledger-ok' : value > 250 ? 'ledger-warning' : 'ledger-neutral';
 const CLEAR_ENTRIES_CONFIRMATION_PASSWORD = '1020350';
 const monthNames = Array.from({ length: 12 }, (_, index) => new Intl.DateTimeFormat('ar-EG', { month: 'long' }).format(new Date(2020, index, 1)));
@@ -796,7 +796,7 @@ const MonthYearPicker: React.FC<MonthYearPickerProps> = ({
   ariaLabel,
   isOpen,
   onOpenChange,
-  placeholder = 'اختر الشهر والسنة',
+  placeholder = 'ط§ط®طھط± ط§ظ„ط´ظ‡ط± ظˆط§ظ„ط³ظ†ط©',
   isActive = true,
   className = '',
   includeAllMonths = false,
@@ -838,12 +838,12 @@ const MonthYearPicker: React.FC<MonthYearPickerProps> = ({
             onOpenChange(false);
           }}
         >
-          كل الأشهر
+          ظƒظ„ ط§ظ„ط£ط´ظ‡ط±
         </button>}
         <div className="ledger-month-picker-header">
-          <button type="button" aria-label="السنة السابقة" onClick={() => setYear((currentYear) => currentYear - 1)}>‹</button>
+          <button type="button" aria-label="ط§ظ„ط³ظ†ط© ط§ظ„ط³ط§ط¨ظ‚ط©" onClick={() => setYear((currentYear) => currentYear - 1)}>â€¹</button>
           <strong>{year}</strong>
-          <button type="button" aria-label="السنة التالية" onClick={() => setYear((currentYear) => currentYear + 1)}>›</button>
+          <button type="button" aria-label="ط§ظ„ط³ظ†ط© ط§ظ„طھط§ظ„ظٹط©" onClick={() => setYear((currentYear) => currentYear + 1)}>â€؛</button>
         </div>
         <div className="ledger-month-picker-months">
           {monthNames.map((month, index) => {
@@ -873,14 +873,14 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
   const latestFleetDataRef = useRef(data);
   latestFleetDataRef.current = data;
   const lastSyncedFleetFingerprintRef = useRef<string | null>(null);
-  // --- حالة المزامنة السحابية ---
-  // pending: لم يتم التحميل السحابي بعد → الحفظ السحابي محظور
-  // ready: تم التحميل، الحفظ مسموح
-  // load-failed: فشل التحميل → الحفظ محظور حتى إعادة التحميل (refresh)
-  // conflict: تعارض مع نسخة أحدث على السحابة → الحفظ محظور حتى refresh
+  // --- ط­ط§ظ„ط© ط§ظ„ظ…ط²ط§ظ…ظ†ط© ط§ظ„ط³ط­ط§ط¨ظٹط© ---
+  // pending: ظ„ظ… ظٹطھظ… ط§ظ„طھط­ظ…ظٹظ„ ط§ظ„ط³ط­ط§ط¨ظٹ ط¨ط¹ط¯ â†’ ط§ظ„ط­ظپط¸ ط§ظ„ط³ط­ط§ط¨ظٹ ظ…ط­ط¸ظˆط±
+  // ready: طھظ… ط§ظ„طھط­ظ…ظٹظ„طŒ ط§ظ„ط­ظپط¸ ظ…ط³ظ…ظˆط­
+  // load-failed: ظپط´ظ„ ط§ظ„طھط­ظ…ظٹظ„ â†’ ط§ظ„ط­ظپط¸ ظ…ط­ط¸ظˆط± ط­طھظ‰ ط¥ط¹ط§ط¯ط© ط§ظ„طھط­ظ…ظٹظ„ (refresh)
+  // conflict: طھط¹ط§ط±ط¶ ظ…ط¹ ظ†ط³ط®ط© ط£ط­ط¯ط« ط¹ظ„ظ‰ ط§ظ„ط³ط­ط§ط¨ط© â†’ ط§ظ„ط­ظپط¸ ظ…ط­ط¸ظˆط± ط­طھظ‰ refresh
   const [cloudSyncState, setCloudSyncState] = useState<CloudSyncState>(isFirebaseConfigured ? 'pending' : 'ready');
   const [routesSyncState, setRoutesSyncState] = useState<CloudSyncState>(isFirebaseConfigured ? 'pending' : 'ready');
-  // بصمة آخر نسخة تم تحميلها أو حفظها بنجاح من/إلى السحابة (مرجع للفحص)
+  // ط¨طµظ…ط© ط¢ط®ط± ظ†ط³ط®ط© طھظ… طھط­ظ…ظٹظ„ظ‡ط§ ط£ظˆ ط­ظپط¸ظ‡ط§ ط¨ظ†ط¬ط§ط­ ظ…ظ†/ط¥ظ„ظ‰ ط§ظ„ط³ط­ط§ط¨ط© (ظ…ط±ط¬ط¹ ظ„ظ„ظپط­طµ)
   const cloudFleetFingerprintRef = useRef<string | null>(null);
   const cloudRoutesFingerprintRef = useRef<string | null>(null);
   const [routeEntries, setRouteEntries] = useState<RouteEntry[]>(readRouteEntries);
@@ -1060,29 +1060,29 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
   const amountFlashTokenRef = useRef(0);
   const amountFlashTimeoutRef = useRef<number | null>(null);
   const [expandedExpenseKey, setExpandedExpenseKey] = useState<keyof ExpenseBreakdown | null>(null);
-  // --- حالة تعديل القراءة السابقة يدويًا ---
+  // --- ط­ط§ظ„ط© طھط¹ط¯ظٹظ„ ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط³ط§ط¨ظ‚ط© ظٹط¯ظˆظٹظ‹ط§ ---
   const [startOdometerEditMode, setStartOdometerEditMode] = useState(false);
   const [startOdometerEditDraft, setStartOdometerEditDraft] = useState('');
   const [startOdometerManuallySet, setStartOdometerManuallySet] = useState(false);
   const [startOdometerEditError, setStartOdometerEditError] = useState('');
-  // القيمة قبل فتح وضع التعديل (للإلغاء)
+  // ط§ظ„ظ‚ظٹظ…ط© ظ‚ط¨ظ„ ظپطھط­ ظˆط¶ط¹ ط§ظ„طھط¹ط¯ظٹظ„ (ظ„ظ„ط¥ظ„ط؛ط§ط،)
   const startOdometerBeforeEditRef = useRef('');
   // -----------------------------------------
   const canManageUsers = currentUser.role === 'admin' && Boolean(firebaseAuth?.currentUser);
   const canEditFleet = currentUser.role === 'admin' && Boolean(firebaseAuth?.currentUser);
   const canAccessEntries = currentUser.role !== 'viewer';
   const isClearEntriesPasswordValid = clearEntriesConfirmationPassword.trim().toLowerCase() === CLEAR_ENTRIES_CONFIRMATION_PASSWORD;
-  const isClearAuditLogPasswordValid = clearAuditLogConfirmationPassword.trim() === 'موافق';
+  const isClearAuditLogPasswordValid = clearAuditLogConfirmationPassword.trim() === 'ظ…ظˆط§ظپظ‚';
 
   const handleClearAuditLog = async () => {
     if (!canEditFleet || !isClearAuditLogPasswordValid || !cloudLoaded || isClearingAuditLog) return;
     setIsClearingAuditLog(true);
     try {
       await clearFleetAuditLog();
-      setNotice('تم مسح سجل العمليات بالكامل');
+      setNotice('طھظ… ظ…ط³ط­ ط³ط¬ظ„ ط§ظ„ط¹ظ…ظ„ظٹط§طھ ط¨ط§ظ„ظƒط§ظ…ظ„');
     } catch (error) {
       setNoticeIsError(true);
-      setNotice(`تعذر مسح سجل العمليات: ${error instanceof Error ? error.message : 'خطأ غير معروف'}`);
+      setNotice(`طھط¹ط°ط± ظ…ط³ط­ ط³ط¬ظ„ ط§ظ„ط¹ظ…ظ„ظٹط§طھ: ${error instanceof Error ? error.message : 'ط®ط·ط£ ط؛ظٹط± ظ…ط¹ط±ظˆظپ'}`);
     } finally {
       setIsClearingAuditLog(false);
       setIsClearAuditLogConfirmOpen(false);
@@ -1090,22 +1090,22 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     }
   };
 
-  // --- حالة التعارض: تصدير JSON قبل الاستبدال ---
+  // --- ط­ط§ظ„ط© ط§ظ„طھط¹ط§ط±ط¶: طھطµط¯ظٹط± JSON ظ‚ط¨ظ„ ط§ظ„ط§ط³طھط¨ط¯ط§ظ„ ---
   const [conflictPendingExport, setConflictPendingExport] = useState(false);
 
-  // --- وضع الإدخال: quick (جدول) أو full (نموذج كامل) ---
+  // --- ظˆط¶ط¹ ط§ظ„ط¥ط¯ط®ط§ظ„: quick (ط¬ط¯ظˆظ„) ط£ظˆ full (ظ†ظ…ظˆط°ط¬ ظƒط§ظ…ظ„) ---
   const [entryMode, setEntryMode] = useState<'quick' | 'full'>('quick');
 
-  // --- مسودات محلية للخلايا أثناء الكتابة ---
+  // --- ظ…ط³ظˆط¯ط§طھ ظ…ط­ظ„ظٹط© ظ„ظ„ط®ظ„ط§ظٹط§ ط£ط«ظ†ط§ط، ط§ظ„ظƒطھط§ط¨ط© ---
   const [quickDateDraft, setQuickDateDraft] = useState('');
   const [quickCurrentOdometerDraft, setQuickCurrentOdometerDraft] = useState('');
   const [quickCellError, setQuickCellError] = useState('');
   
-  // --- بحث السيارة في الجدول (state منفصل عن بحث النموذج الكامل) ---
+  // --- ط¨ط­ط« ط§ظ„ط³ظٹط§ط±ط© ظپظٹ ط§ظ„ط¬ط¯ظˆظ„ (state ظ…ظ†ظپطµظ„ ط¹ظ† ط¨ط­ط« ط§ظ„ظ†ظ…ظˆط°ط¬ ط§ظ„ظƒط§ظ…ظ„) ---
   const [quickVehicleSearch, setQuickVehicleSearch] = useState('');
   const [quickVehicleHighlight, setQuickVehicleHighlight] = useState(-1);
   
-  // --- قائمة المصاريف ومبلغ الوقود ---
+  // --- ظ‚ط§ط¦ظ…ط© ط§ظ„ظ…طµط§ط±ظٹظپ ظˆظ…ط¨ظ„ط؛ ط§ظ„ظˆظ‚ظˆط¯ ---
   const [quickExpensesMenuOpen, setQuickExpensesMenuOpen] = useState(false);
   const [quickExpenseType, setQuickExpenseType] = useState<keyof ExpenseBreakdown | null>(null);
   const [quickExpenseAmountDraft, setQuickExpenseAmountDraft] = useState('');
@@ -1113,7 +1113,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
   const [quickExpenseMenuAbove, setQuickExpenseMenuAbove] = useState(false);
   const [quickFuelAmountDraft, setQuickFuelAmountDraft] = useState('');
   
-  // --- مراجع الخلايا للتنقل ---
+  // --- ظ…ط±ط§ط¬ط¹ ط§ظ„ط®ظ„ط§ظٹط§ ظ„ظ„طھظ†ظ‚ظ„ ---
   const quickVehicleInputRef = useRef<HTMLInputElement>(null);
   const quickDocumentInputRef = useRef<HTMLInputElement>(null);
   const quickDateInputRef = useRef<HTMLInputElement>(null);
@@ -1137,13 +1137,13 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
       anchor.click();
       URL.revokeObjectURL(url);
     } catch {
-      setNotice('تعذر تصدير البيانات المحلية.');
+      setNotice('طھط¹ط°ط± طھطµط¯ظٹط± ط§ظ„ط¨ظٹط§ظ†ط§طھ ط§ظ„ظ…ط­ظ„ظٹط©.');
       setNoticeIsError(true);
     }
   };
   // -----------------------------------------------
 
-  // إعادة حساب liters عند تغيير currentOdometer (functional update)
+  // ط¥ط¹ط§ط¯ط© ط­ط³ط§ط¨ liters ط¹ظ†ط¯ طھط؛ظٹظٹط± currentOdometer (functional update)
   const updateCurrentOdometer = useCallback((value: string) => {
     setEntryForm((current) => {
       const currentOdometer = value;
@@ -1156,7 +1156,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     });
   }, []);
 
-  // إضافة مبلغ وقود مباشرة (بدون الاعتماد على draft state)
+  // ط¥ط¶ط§ظپط© ظ…ط¨ظ„ط؛ ظˆظ‚ظˆط¯ ظ…ط¨ط§ط´ط±ط© (ط¨ط¯ظˆظ† ط§ظ„ط§ط¹طھظ…ط§ط¯ ط¹ظ„ظ‰ draft state)
   const appendFuelAmountDirect = useCallback((amountValue: string): boolean => {
     const amount = parseSingleAmount(amountValue.trim());
     if (amount === null || !amountValue.trim()) return false;
@@ -1169,7 +1169,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     return true;
   }, [entryForm.fuelActualValue]);
 
-  // إضافة مبلغ مصروف مباشرة (بدون الاعتماد على draft state)
+  // ط¥ط¶ط§ظپط© ظ…ط¨ظ„ط؛ ظ…طµط±ظˆظپ ظ…ط¨ط§ط´ط±ط© (ط¨ط¯ظˆظ† ط§ظ„ط§ط¹طھظ…ط§ط¯ ط¹ظ„ظ‰ draft state)
   const appendExpenseAmountDirect = useCallback((key: keyof ExpenseBreakdown, amountValue: string): boolean => {
     const amount = parseSingleAmount(amountValue.trim());
     if (amount === null || !amountValue.trim()) return false;
@@ -1182,9 +1182,9 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     return true;
   }, [entryForm.expenses]);
 
-  // --- دوال جدول الإدخال السريع ---
+  // --- ط¯ظˆط§ظ„ ط¬ط¯ظˆظ„ ط§ظ„ط¥ط¯ط®ط§ظ„ ط§ظ„ط³ط±ظٹط¹ ---
   
-  // التنقل للخلية التالية/السابقة
+  // ط§ظ„طھظ†ظ‚ظ„ ظ„ظ„ط®ظ„ظٹط© ط§ظ„طھط§ظ„ظٹط©/ط§ظ„ط³ط§ط¨ظ‚ط©
   const quickNavNext = useCallback(() => {
     if (quickFuelInputRef.current === document.activeElement) {
       quickExpensesBtnRef.current?.focus();
@@ -1221,7 +1221,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     }
   }, []);
 
-  // تثبيت مسودة التاريخ
+  // طھط«ط¨ظٹطھ ظ…ط³ظˆط¯ط© ط§ظ„طھط§ط±ظٹط®
   const commitQuickDate = useCallback((): boolean => {
     if (!quickDateDraft.trim()) {
       setQuickDateDraft('');
@@ -1234,11 +1234,11 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
       setQuickCellError('');
       return true;
     }
-    setQuickCellError('صيغة التاريخ غير صحيحة');
+    setQuickCellError('طµظٹط؛ط© ط§ظ„طھط§ط±ظٹط® ط؛ظٹط± طµط­ظٹط­ط©');
     return false;
   }, [quickDateDraft]);
 
-  // تثبيت مسودة القراءة الحالية
+  // طھط«ط¨ظٹطھ ظ…ط³ظˆط¯ط© ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط­ط§ظ„ظٹط©
   const commitQuickCurrentOdometer = useCallback((): boolean => {
     const val = quickCurrentOdometerDraft.trim();
     if (!val) {
@@ -1248,11 +1248,11 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     const curr = Number(val);
     const start = Number(entryForm.startOdometer);
     if (!Number.isFinite(curr) || curr < 0) {
-      setQuickCellError('أدخل قراءة صحيحة');
+      setQuickCellError('ط£ط¯ط®ظ„ ظ‚ط±ط§ط،ط© طµط­ظٹط­ط©');
       return false;
     }
     if (curr < start) {
-      setQuickCellError('القراءة الحالية لا يمكن أن تكون أقل من السابقة');
+      setQuickCellError('ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط­ط§ظ„ظٹط© ظ„ط§ ظٹظ…ظƒظ† ط£ظ† طھظƒظˆظ† ط£ظ‚ظ„ ظ…ظ† ط§ظ„ط³ط§ط¨ظ‚ط©');
       return false;
     }
     updateCurrentOdometer(val);
@@ -1261,12 +1261,12 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     return true;
   }, [quickCurrentOdometerDraft, entryForm.startOdometer, updateCurrentOdometer]);
 
-  // تثبيت مبلغ الوقود
+  // طھط«ط¨ظٹطھ ظ…ط¨ظ„ط؛ ط§ظ„ظˆظ‚ظˆط¯
   const commitQuickFuelAmount = useCallback((): boolean => {
     const val = quickFuelAmountDraft.trim();
     if (!val) return true;
     if (!appendFuelAmountDirect(val)) {
-      setQuickCellError('أدخل مبلغًا صحيحًا');
+      setQuickCellError('ط£ط¯ط®ظ„ ظ…ط¨ظ„ط؛ظ‹ط§ طµط­ظٹط­ظ‹ط§');
       return false;
     }
     setQuickFuelAmountDraft('');
@@ -1274,12 +1274,12 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     return true;
   }, [quickFuelAmountDraft, appendFuelAmountDirect]);
 
-  // تثبيت مبلغ المصروف
+  // طھط«ط¨ظٹطھ ظ…ط¨ظ„ط؛ ط§ظ„ظ…طµط±ظˆظپ
   const commitQuickExpenseAmount = useCallback((): boolean => {
     const val = quickExpenseAmountDraft.trim();
     if (!val || !quickExpenseType) return true;
     if (!appendExpenseAmountDirect(quickExpenseType, val)) {
-      setQuickCellError('أدخل مبلغًا صحيحًا');
+      setQuickCellError('ط£ط¯ط®ظ„ ظ…ط¨ظ„ط؛ظ‹ط§ طµط­ظٹط­ظ‹ط§');
       return false;
     }
     setQuickExpenseAmountDraft('');
@@ -1287,9 +1287,9 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     return true;
   }, [quickExpenseAmountDraft, quickExpenseType, appendExpenseAmountDirect]);
 
-  // حفظ من جدول الإدخال السريع (Ctrl+Enter)
+  // ط­ظپط¸ ظ…ظ† ط¬ط¯ظˆظ„ ط§ظ„ط¥ط¯ط®ط§ظ„ ط§ظ„ط³ط±ظٹط¹ (Ctrl+Enter)
   const saveFromQuickTable = useCallback((event: React.KeyboardEvent) => {
-    // تثبيت المسودات الأول
+    // طھط«ط¨ظٹطھ ط§ظ„ظ…ط³ظˆط¯ط§طھ ط§ظ„ط£ظˆظ„
     if (!commitQuickDate()) {
       quickDateInputRef.current?.focus();
       return;
@@ -1304,29 +1304,29 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     }
     if (!commitQuickExpenseAmount()) {
       quickExpenseAmountInputRef.current?.focus();
-      return; // التركيز يفضل في خانة المبلغ
+      return; // ط§ظ„طھط±ظƒظٹط² ظٹظپط¶ظ„ ظپظٹ ط®ط§ظ†ط© ط§ظ„ظ…ط¨ظ„ط؛
     }
     setQuickExpensesMenuOpen(false);
     setQuickExpenseType(null);
     
-    // استدعاء الحفظ الحالي
+    // ط§ط³طھط¯ط¹ط§ط، ط§ظ„ط­ظپط¸ ط§ظ„ط­ط§ظ„ظٹ
     const form = event.currentTarget.closest('form');
     if (form) {
       form.requestSubmit();
     }
     
-    // بعد الحفظ الناجح، التركيز يرجع لخلية السيارة (useEffect منفصل يتابع editingEntryId)
+    // ط¨ط¹ط¯ ط§ظ„ط­ظپط¸ ط§ظ„ظ†ط§ط¬ط­طŒ ط§ظ„طھط±ظƒظٹط² ظٹط±ط¬ط¹ ظ„ط®ظ„ظٹط© ط§ظ„ط³ظٹط§ط±ط© (useEffect ظ…ظ†ظپطµظ„ ظٹطھط§ط¨ط¹ editingEntryId)
   }, [commitQuickDate, commitQuickCurrentOdometer, commitQuickFuelAmount, commitQuickExpenseAmount]);
 
-  // إرجاع التركيز لخلية السيارة بعد حفظ تعبئة جديدة
+  // ط¥ط±ط¬ط§ط¹ ط§ظ„طھط±ظƒظٹط² ظ„ط®ظ„ظٹط© ط§ظ„ط³ظٹط§ط±ط© ط¨ط¹ط¯ ط­ظپط¸ طھط¹ط¨ط¦ط© ط¬ط¯ظٹط¯ط©
   useEffect(() => {
     if (entryDialog && !editingEntryId && entryMode === 'quick') {
-      // بعد حفظ تعبئة جديدة، النموذج يفضل مفتوحًا والتركيز يرجع للسيارة
+      // ط¨ط¹ط¯ ط­ظپط¸ طھط¹ط¨ط¦ط© ط¬ط¯ظٹط¯ط©طŒ ط§ظ„ظ†ظ…ظˆط°ط¬ ظٹظپط¶ظ„ ظ…ظپطھظˆط­ظ‹ط§ ظˆط§ظ„طھط±ظƒظٹط² ظٹط±ط¬ط¹ ظ„ظ„ط³ظٹط§ط±ط©
       setTimeout(() => quickVehicleInputRef.current?.focus(), 100);
     }
   }, [entryDialog, editingEntryId, entryMode]);
 
-  // رفع قائمة المصاريف فوق الخلية لو قريبة من آخر الجدول
+  // ط±ظپط¹ ظ‚ط§ط¦ظ…ط© ط§ظ„ظ…طµط§ط±ظٹظپ ظپظˆظ‚ ط§ظ„ط®ظ„ظٹط© ظ„ظˆ ظ‚ط±ظٹط¨ط© ظ…ظ† ط¢ط®ط± ط§ظ„ط¬ط¯ظˆظ„
   useEffect(() => {
     if (!quickExpensesMenuOpen) {
       setQuickExpenseMenuAbove(false);
@@ -1341,10 +1341,10 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     return () => window.clearTimeout(timer);
   }, [quickExpensesMenuOpen]);
 
-  // ضبط وضع الإدخال عند فتح النموذج
+  // ط¶ط¨ط· ظˆط¶ط¹ ط§ظ„ط¥ط¯ط®ط§ظ„ ط¹ظ†ط¯ ظپطھط­ ط§ظ„ظ†ظ…ظˆط°ط¬
   useEffect(() => {
     if (entryDialog) {
-      // تعبئة جديدة -> quick، تعديل تعبئة موجودة -> full
+      // طھط¹ط¨ط¦ط© ط¬ط¯ظٹط¯ط© -> quickطŒ طھط¹ط¯ظٹظ„ طھط¹ط¨ط¦ط© ظ…ظˆط¬ظˆط¯ط© -> full
       setEntryMode(editingEntryId ? 'full' : 'quick');
       setQuickDateDraft('');
       setQuickCurrentOdometerDraft('');
@@ -1357,9 +1357,9 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     }
   }, [entryDialog, editingEntryId]);
 
-  // مزامنة المسودات مع entryForm عند تغيير السيارة أو التبديل بين الوضعين
+  // ظ…ط²ط§ظ…ظ†ط© ط§ظ„ظ…ط³ظˆط¯ط§طھ ظ…ط¹ entryForm ط¹ظ†ط¯ طھط؛ظٹظٹط± ط§ظ„ط³ظٹط§ط±ط© ط£ظˆ ط§ظ„طھط¨ط¯ظٹظ„ ط¨ظٹظ† ط§ظ„ظˆط¶ط¹ظٹظ†
   useEffect(() => {
-    // تغيير السيارة يمسح القراءة الحالية، فمسودتها تتمسح
+    // طھط؛ظٹظٹط± ط§ظ„ط³ظٹط§ط±ط© ظٹظ…ط³ط­ ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط­ط§ظ„ظٹط©طŒ ظپظ…ط³ظˆط¯طھظ‡ط§ طھطھظ…ط³ط­
     setQuickDateDraft('');
     setQuickCurrentOdometerDraft('');
     setQuickCellError('');
@@ -1370,11 +1370,11 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     void recordFleetAuditEntry(currentUser, action, itemName).catch((error: unknown) => {
       console.error('Could not record fleet audit entry', error);
       setNoticeIsError(true);
-      setNotice(`تم تنفيذ العملية، لكن تعذر تسجيلها في سجل العمليات: ${error instanceof Error ? error.message : 'خطأ غير معروف'}`);
+      setNotice(`طھظ… طھظ†ظپظٹط° ط§ظ„ط¹ظ…ظ„ظٹط©طŒ ظ„ظƒظ† طھط¹ط°ط± طھط³ط¬ظٹظ„ظ‡ط§ ظپظٹ ط³ط¬ظ„ ط§ظ„ط¹ظ…ظ„ظٹط§طھ: ${error instanceof Error ? error.message : 'ط®ط·ط£ ط؛ظٹط± ظ…ط¹ط±ظˆظپ'}`);
     });
   };
   const notifyAccessDenied = () => {
-    setNotice('هذا القسم مخصص للمسؤولين فقط. ليس لديك صلاحية للوصول');
+    setNotice('ظ‡ط°ط§ ط§ظ„ظ‚ط³ظ… ظ…ط®طµطµ ظ„ظ„ظ…ط³ط¤ظˆظ„ظٹظ† ظپظ‚ط·. ظ„ظٹط³ ظ„ط¯ظٹظƒ طµظ„ط§ط­ظٹط© ظ„ظ„ظˆطµظˆظ„');
     setNoticeIsError(true);
   };
 
@@ -1435,7 +1435,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
       localStorage.setItem(entryDraftStorageKey, JSON.stringify(draft));
     } catch (error) {
       console.error('Failed to save the unsaved entry draft', error);
-      setNotice('تعذر حفظ مسودة الحركة على هذا الجهاز');
+      setNotice('طھط¹ط°ط± ط­ظپط¸ ظ…ط³ظˆط¯ط© ط§ظ„ط­ط±ظƒط© ط¹ظ„ظ‰ ظ‡ط°ط§ ط§ظ„ط¬ظ‡ط§ط²');
       setNoticeIsError(true);
     }
   }, [entryDialog, editingEntryId, entryDraftStorageKey, entryForm, entryPlateSearch, expenseAmountDrafts, fuelAmountDraft]);
@@ -1503,7 +1503,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
       }
 
       if (currentTabRef.current === 'home' && window.matchMedia('(max-width: 768px)').matches) {
-        const shouldExit = window.confirm('هل تريد الخروج من التطبيق؟');
+        const shouldExit = window.confirm('ظ‡ظ„ طھط±ظٹط¯ ط§ظ„ط®ط±ظˆط¬ ظ…ظ† ط§ظ„طھط·ط¨ظٹظ‚طں');
         if (!shouldExit) {
           const currentRoute = routeHistoryRef.current;
           if (currentRoute) window.history.pushState({ fleetRoute: currentRoute }, '');
@@ -1545,7 +1545,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     } catch (error) {
       console.error('Failed to save entry table column preferences', error);
       setNoticeIsError(true);
-      setNotice('تعذر حفظ إعدادات أعمدة سجل التعبئة على هذا الجهاز.');
+      setNotice('طھط¹ط°ط± ط­ظپط¸ ط¥ط¹ط¯ط§ط¯ط§طھ ط£ط¹ظ…ط¯ط© ط³ط¬ظ„ ط§ظ„طھط¹ط¨ط¦ط© ط¹ظ„ظ‰ ظ‡ط°ط§ ط§ظ„ط¬ظ‡ط§ط².');
     }
   }, [entryColumnVisibility, entryColumnVisibilityKey]);
 
@@ -1555,7 +1555,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     } catch (error) {
       console.error('Failed to save vehicle detail column preferences', error);
       setNoticeIsError(true);
-      setNotice('تعذر حفظ إعدادات أعمدة تفاصيل السيارات على هذا الجهاز.');
+      setNotice('طھط¹ط°ط± ط­ظپط¸ ط¥ط¹ط¯ط§ط¯ط§طھ ط£ط¹ظ…ط¯ط© طھظپط§طµظٹظ„ ط§ظ„ط³ظٹط§ط±ط§طھ ط¹ظ„ظ‰ ظ‡ط°ط§ ط§ظ„ط¬ظ‡ط§ط².');
     }
   }, [detailColumnVisibility, detailColumnVisibilityKey]);
 
@@ -1608,7 +1608,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
   });
 
   const renderFontSizePicker = () => <div className="fleet-font-picker">
-    <strong>حجم الخط</strong>
+    <strong>ط­ط¬ظ… ط§ظ„ط®ط·</strong>
     <div className="fleet-font-options">{(Object.keys(fontSizePresets) as FontSizeKey[]).map((key) => <button
       key={key}
       type="button"
@@ -1633,7 +1633,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
       setHasMoreGpsLogs(page.hasMore);
     } catch (error) {
       console.error('Could not load older GPS logs', error);
-      setGpsLogsError(error instanceof Error ? error.message : 'تعذر تحميل سجلات GPS الأقدم');
+      setGpsLogsError(error instanceof Error ? error.message : 'طھط¹ط°ط± طھط­ظ…ظٹظ„ ط³ط¬ظ„ط§طھ GPS ط§ظ„ط£ظ‚ط¯ظ…');
     } finally {
       setIsLoadingMoreGpsLogs(false);
     }
@@ -1665,7 +1665,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     const plate = routeVehicleDialog.plate.trim();
     const name = routeVehicleDialog.name.trim();
     if (!plate || !name) {
-      setRouteVehicleDialogError('أدخل رقم السيارة والوصف.');
+      setRouteVehicleDialogError('ط£ط¯ط®ظ„ ط±ظ‚ظ… ط§ظ„ط³ظٹط§ط±ط© ظˆط§ظ„ظˆطµظپ.');
       return;
     }
     const duplicateVehicle = routeBoardVehicles.some((vehicle) => (
@@ -1673,7 +1673,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
       && vehicle.plate.trim().toLocaleLowerCase('ar-EG') === plate.toLocaleLowerCase('ar-EG')
     ));
     if (duplicateVehicle) {
-      setRouteVehicleDialogError('رقم السيارة موجود بالفعل في بيان الحركة.');
+      setRouteVehicleDialogError('ط±ظ‚ظ… ط§ظ„ط³ظٹط§ط±ط© ظ…ظˆط¬ظˆط¯ ط¨ط§ظ„ظپط¹ظ„ ظپظٹ ط¨ظٹط§ظ† ط§ظ„ط­ط±ظƒط©.');
       return;
     }
 
@@ -1704,7 +1704,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     setRouteVehicleDialog(null);
     setRouteVehicleDialogError('');
     setNoticeIsError(false);
-    setNotice(dailyOnly ? 'تمت إضافة السيارة إلى بيان الحركة فقط.' : 'تم تحديث وصف السيارة في بيان الحركة فقط.');
+    setNotice(dailyOnly ? 'طھظ…طھ ط¥ط¶ط§ظپط© ط§ظ„ط³ظٹط§ط±ط© ط¥ظ„ظ‰ ط¨ظٹط§ظ† ط§ظ„ط­ط±ظƒط© ظپظ‚ط·.' : 'طھظ… طھط­ط¯ظٹط« ظˆطµظپ ط§ظ„ط³ظٹط§ط±ط© ظپظٹ ط¨ظٹط§ظ† ط§ظ„ط­ط±ظƒط© ظپظ‚ط·.');
   };
 
   const saveRouteVehicle = async (vehicle: RouteBoardVehicle) => {
@@ -1740,12 +1740,12 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     try {
       localStorage.setItem(ROUTE_STORAGE_KEY, JSON.stringify(nextEntries));
       if (isFirebaseConfigured) {
-        if (!routesCloudAvailable) throw new Error('لا يتوفر اتصال Firestore حاليًا');
+        if (!routesCloudAvailable) throw new Error('ظ„ط§ ظٹطھظˆظپط± ط§طھطµط§ظ„ Firestore ط­ط§ظ„ظٹظ‹ط§');
         const result = await saveRouteEntriesWithConflictCheck(nextEntries, cloudRoutesFingerprintRef.current);
         if (result.status === 'conflict') {
           setRoutesSyncState('conflict');
           setNoticeIsError(true);
-          setNotice(`⚠️ يوجد نسخة أحدث لخطوط السير على السحابة من جهاز آخر. لم يتم الحفظ. أعد تحميل الصفحة لاسترجاع النسخة الأحدث.`);
+          setNotice(`âڑ ï¸ڈ ظٹظˆط¬ط¯ ظ†ط³ط®ط© ط£ط­ط¯ط« ظ„ط®ط·ظˆط· ط§ظ„ط³ظٹط± ط¹ظ„ظ‰ ط§ظ„ط³ط­ط§ط¨ط© ظ…ظ† ط¬ظ‡ط§ط² ط¢ط®ط±. ظ„ظ… ظٹطھظ… ط§ظ„ط­ظپط¸. ط£ط¹ط¯ طھط­ظ…ظٹظ„ ط§ظ„طµظپط­ط© ظ„ط§ط³طھط±ط¬ط§ط¹ ط§ظ„ظ†ط³ط®ط© ط§ظ„ط£ط­ط¯ط«.`);
           return;
         }
         if (result.status === 'network-error') {
@@ -1753,11 +1753,11 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
         }
         cloudRoutesFingerprintRef.current = result.newFingerprint;
       }
-      setNotice(`${isFirebaseConfigured ? 'تم حفظ' : 'تم حفظ محليًا'} بيان حركة سيارة ${vehicle.plate} بتاريخ ${formatDateArabic(routeDateFilter)}`);
+      setNotice(`${isFirebaseConfigured ? 'طھظ… ط­ظپط¸' : 'طھظ… ط­ظپط¸ ظ…ط­ظ„ظٹظ‹ط§'} ط¨ظٹط§ظ† ط­ط±ظƒط© ط³ظٹط§ط±ط© ${vehicle.plate} ط¨طھط§ط±ظٹط® ${formatDateArabic(routeDateFilter)}`);
     } catch (error) {
       console.error('Could not save daily vehicle route to Firestore', error);
       setNoticeIsError(true);
-      setNotice(`تعذر حفظ بيان حركة السيارة في Firestore: ${error instanceof Error ? error.message : 'خطأ غير معروف'}`);
+      setNotice(`طھط¹ط°ط± ط­ظپط¸ ط¨ظٹط§ظ† ط­ط±ظƒط© ط§ظ„ط³ظٹط§ط±ط© ظپظٹ Firestore: ${error instanceof Error ? error.message : 'ط®ط·ط£ ط؛ظٹط± ظ…ط¹ط±ظˆظپ'}`);
     } finally {
       setSavingRouteVehicleIds((current) => {
         const next = new Set(current);
@@ -1772,20 +1772,20 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     try {
       const ExcelJS = (await import('exceljs')).default;
       const workbook = new ExcelJS.Workbook();
-      workbook.creator = 'مراقبة سيارات شركة أبو غالي';
-      workbook.subject = 'خط سير السيارات اليومي';
+      workbook.creator = 'ظ…ط±ط§ظ‚ط¨ط© ط³ظٹط§ط±ط§طھ ط´ط±ظƒط© ط£ط¨ظˆ ط؛ط§ظ„ظٹ';
+      workbook.subject = 'ط®ط· ط³ظٹط± ط§ظ„ط³ظٹط§ط±ط§طھ ط§ظ„ظٹظˆظ…ظٹ';
       const worksheet = workbook.addWorksheet(routeDateFilter, { views: [{ rightToLeft: true, showGridLines: false, state: 'frozen', ySplit: 2 }] });
       worksheet.columns = [
         { width: 8 }, { width: 16 }, { width: 19 }, { width: 34 },
         { width: 36 }, { width: 24 }, { width: 24 },
       ];
       worksheet.mergeCells('A1:G1');
-      worksheet.getCell('A1').value = `خط سير السيارات اليومي - ${formatDateArabic(routeDateFilter)}`;
+      worksheet.getCell('A1').value = `ط®ط· ط³ظٹط± ط§ظ„ط³ظٹط§ط±ط§طھ ط§ظ„ظٹظˆظ…ظٹ - ${formatDateArabic(routeDateFilter)}`;
       worksheet.getCell('A1').font = { name: 'Arial', size: 16, bold: true, color: { argb: 'FFFFFFFF' } };
       worksheet.getCell('A1').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF9A682C' } };
       worksheet.getCell('A1').alignment = { horizontal: 'center', vertical: 'middle' };
       worksheet.getRow(1).height = 32;
-      const header = ['م', 'الوصف', 'رقم السيارة', 'نقطة الإنطلاق', 'خط السير', 'المندوب', 'السائق'];
+      const header = ['ظ…', 'ط§ظ„ظˆطµظپ', 'ط±ظ‚ظ… ط§ظ„ط³ظٹط§ط±ط©', 'ظ†ظ‚ط·ط© ط§ظ„ط¥ظ†ط·ظ„ط§ظ‚', 'ط®ط· ط§ظ„ط³ظٹط±', 'ط§ظ„ظ…ظ†ط¯ظˆط¨', 'ط§ظ„ط³ط§ط¦ظ‚'];
       const headerRow = worksheet.addRow(header);
       headerRow.height = 26;
       headerRow.eachCell((cell) => {
@@ -1808,15 +1808,15 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
       const url = URL.createObjectURL(new Blob([buffer as BlobPart], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
       const link = document.createElement('a');
       link.href = url;
-      link.download = `خط-سير-السيارات-${routeDateFilter}.xlsx`;
+      link.download = `ط®ط·-ط³ظٹط±-ط§ظ„ط³ظٹط§ط±ط§طھ-${routeDateFilter}.xlsx`;
       link.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       setNoticeIsError(false);
-      setNotice('تم تصدير كشف خط السير إلى Excel');
+      setNotice('طھظ… طھطµط¯ظٹط± ظƒط´ظپ ط®ط· ط§ظ„ط³ظٹط± ط¥ظ„ظ‰ Excel');
     } catch (error) {
       console.error('Failed to export daily route sheet', error);
       setNoticeIsError(true);
-      setNotice('تعذر تصدير ملف خط السير. أعد المحاولة.');
+      setNotice('طھط¹ط°ط± طھطµط¯ظٹط± ظ…ظ„ظپ ط®ط· ط§ظ„ط³ظٹط±. ط£ط¹ط¯ ط§ظ„ظ…ط­ط§ظˆظ„ط©.');
     } finally {
       setIsExportingRoutes(false);
     }
@@ -1836,13 +1836,13 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     if (!canEditFleet) return;
     const value = Number(openingOdometerDrafts[vehicle.id] ?? vehicle.openingOdometer);
     if (!Number.isFinite(value) || value < 0) {
-      setNotice('أدخل قراءة سابقة صحيحة');
+      setNotice('ط£ط¯ط®ظ„ ظ‚ط±ط§ط،ط© ط³ط§ط¨ظ‚ط© طµط­ظٹط­ط©');
       return;
     }
     setData((current) => ({ ...current, vehicles: current.vehicles.map((item) => item.id === vehicle.id ? { ...item, openingOdometer: value } : item) }));
     setOpeningOdometerDrafts((current) => ({ ...current, [vehicle.id]: String(value) }));
-    recordAudit('edit', `القراءة السابقة لسيارة ${vehicle.plate}`);
-    setNotice(entriesCount ? `تم حفظ القراءة السابقة لسيارة ${vehicle.name} وتطبيقها كقراءة بداية لاحقة` : `تم حفظ القراءة السابقة وتطبيقها على سيارة ${vehicle.name}`);
+    recordAudit('edit', `ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط³ط§ط¨ظ‚ط© ظ„ط³ظٹط§ط±ط© ${vehicle.plate}`);
+    setNotice(entriesCount ? `طھظ… ط­ظپط¸ ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط³ط§ط¨ظ‚ط© ظ„ط³ظٹط§ط±ط© ${vehicle.name} ظˆطھط·ط¨ظٹظ‚ظ‡ط§ ظƒظ‚ط±ط§ط،ط© ط¨ط¯ط§ظٹط© ظ„ط§ط­ظ‚ط©` : `طھظ… ط­ظپط¸ ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط³ط§ط¨ظ‚ط© ظˆطھط·ط¨ظٹظ‚ظ‡ط§ ط¹ظ„ظ‰ ط³ظٹط§ط±ط© ${vehicle.name}`);
   };
 
   const saveGuest = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -1852,18 +1852,18 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     try {
       if (editingGuest) {
         await updateGuest(editingGuest.id, guestDraft);
-        setNotice('تم تحديث بيانات الزائر');
-        recordAudit('edit', `بيانات الزائر ${guestDraft.employeeName.trim()}`);
+        setNotice('طھظ… طھط­ط¯ظٹط« ط¨ظٹط§ظ†ط§طھ ط§ظ„ط²ط§ط¦ط±');
+        recordAudit('edit', `ط¨ظٹط§ظ†ط§طھ ط§ظ„ط²ط§ط¦ط± ${guestDraft.employeeName.trim()}`);
       } else {
         await addGuest(guestDraft);
-        setNotice('تمت إضافة الزائر');
+        setNotice('طھظ…طھ ط¥ط¶ط§ظپط© ط§ظ„ط²ط§ط¦ط±');
       }
       setGuestDraft({ password: '', employeeName: '' });
       setEditingGuest(null);
       setShowGuestDialog(false);
       setNoticeIsError(false);
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : 'تعذر إضافة الزائر');
+      setNotice(error instanceof Error ? error.message : 'طھط¹ط°ط± ط¥ط¶ط§ظپط© ط§ظ„ط²ط§ط¦ط±');
       setNoticeIsError(true);
     }
     finally {
@@ -1875,32 +1875,32 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     if (!canManageUsers) return;
     try {
       await setGuestActive(guest.id, !guest.active);
-      recordAudit('edit', `حالة الزائر ${guest.employeeName}`);
-      setNotice(guest.active ? 'تم إيقاف الزائر' : 'تم تفعيل الزائر');
+      recordAudit('edit', `ط­ط§ظ„ط© ط§ظ„ط²ط§ط¦ط± ${guest.employeeName}`);
+      setNotice(guest.active ? 'طھظ… ط¥ظٹظ‚ط§ظپ ط§ظ„ط²ط§ط¦ط±' : 'طھظ… طھظپط¹ظٹظ„ ط§ظ„ط²ط§ط¦ط±');
       setNoticeIsError(false);
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : 'تعذر تحديث حالة الزائر');
+      setNotice(error instanceof Error ? error.message : 'طھط¹ط°ط± طھط­ط¯ظٹط« ط­ط§ظ„ط© ط§ظ„ط²ط§ط¦ط±');
       setNoticeIsError(true);
     }
   };
 
   const deleteGuest = async (guest: FleetGuest) => {
     if (!canManageUsers) return;
-    if (!window.confirm(`هل تريد حذف الزائر ${guest.employeeName}؟`)) return;
+    if (!window.confirm(`ظ‡ظ„ طھط±ظٹط¯ ط­ط°ظپ ط§ظ„ط²ط§ط¦ط± ${guest.employeeName}طں`)) return;
     try {
       await deleteGuestFromCloud(guest.id);
-      recordAudit('delete', `الزائر ${guest.employeeName}`);
-      setNotice('تم حذف الزائر');
+      recordAudit('delete', `ط§ظ„ط²ط§ط¦ط± ${guest.employeeName}`);
+      setNotice('طھظ… ط­ط°ظپ ط§ظ„ط²ط§ط¦ط±');
       setNoticeIsError(false);
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : 'تعذر حذف الزائر');
+      setNotice(error instanceof Error ? error.message : 'طھط¹ط°ط± ط­ط°ظپ ط§ظ„ط²ط§ط¦ط±');
       setNoticeIsError(true);
     }
   };
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-    // لا نرسل لـ Firestore إلا لو المزامنة جاهزة (ready) وليس في حالة pending أو فشل أو تعارض
+    // ظ„ط§ ظ†ط±ط³ظ„ ظ„ظ€ Firestore ط¥ظ„ط§ ظ„ظˆ ط§ظ„ظ…ط²ط§ظ…ظ†ط© ط¬ط§ظ‡ط²ط© (ready) ظˆظ„ظٹط³ ظپظٹ ط­ط§ظ„ط© pending ط£ظˆ ظپط´ظ„ ط£ظˆ طھط¹ط§ط±ط¶
     if (cloudSyncState !== 'ready' || !canEditFleet) return;
     const nextFingerprint = fleetDataFingerprint(data);
     const previousFingerprint = lastSyncedFleetFingerprintRef.current;
@@ -1910,14 +1910,14 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
         lastSyncedFleetFingerprintRef.current = nextFingerprint;
         cloudFleetFingerprintRef.current = result.newFingerprint;
       } else if (result.status === 'conflict') {
-        // وقف كل حفظ سحابي لاحق — البيانات المحلية سليمة
+        // ظˆظ‚ظپ ظƒظ„ ط­ظپط¸ ط³ط­ط§ط¨ظٹ ظ„ط§ط­ظ‚ â€” ط§ظ„ط¨ظٹط§ظ†ط§طھ ط§ظ„ظ…ط­ظ„ظٹط© ط³ظ„ظٹظ…ط©
         setCloudSyncState('conflict');
         setNoticeIsError(true);
-        setNotice('⚠️ يوجد نسخة أحدث للبيانات على السحابة من جهاز آخر. تم إيقاف الحفظ السحابي حمايةً لبياناتك. أعد تحميل الصفحة لاسترجاع النسخة الأحدث.');
+        setNotice('âڑ ï¸ڈ ظٹظˆط¬ط¯ ظ†ط³ط®ط© ط£ط­ط¯ط« ظ„ظ„ط¨ظٹط§ظ†ط§طھ ط¹ظ„ظ‰ ط§ظ„ط³ط­ط§ط¨ط© ظ…ظ† ط¬ظ‡ط§ط² ط¢ط®ط±. طھظ… ط¥ظٹظ‚ط§ظپ ط§ظ„ط­ظپط¸ ط§ظ„ط³ط­ط§ط¨ظٹ ط­ظ…ط§ظٹط©ظ‹ ظ„ط¨ظٹط§ظ†ط§طھظƒ. ط£ط¹ط¯ طھط­ظ…ظٹظ„ ط§ظ„طµظپط­ط© ظ„ط§ط³طھط±ط¬ط§ط¹ ط§ظ„ظ†ط³ط®ط© ط§ظ„ط£ط­ط¯ط«.');
       } else {
         console.error('Could not save fleet data to the cloud', result.error);
         setNoticeIsError(true);
-        setNotice('تم حفظ البيانات محليًا، لكن تعذرت مزامنتها.');
+        setNotice('طھظ… ط­ظپط¸ ط§ظ„ط¨ظٹط§ظ†ط§طھ ظ…ط­ظ„ظٹظ‹ط§طŒ ظ„ظƒظ† طھط¹ط°ط±طھ ظ…ط²ط§ظ…ظ†طھظ‡ط§.');
       }
     });
   }, [canEditFleet, cloudSyncState, data]);
@@ -1928,7 +1928,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     } catch (error) {
       console.error('Failed to save daily route records locally', error);
       setNoticeIsError(true);
-      setNotice('تعذر حفظ سجلات خط السير على هذا الجهاز');
+      setNotice('طھط¹ط°ط± ط­ظپط¸ ط³ط¬ظ„ط§طھ ط®ط· ط§ظ„ط³ظٹط± ط¹ظ„ظ‰ ظ‡ط°ط§ ط§ظ„ط¬ظ‡ط§ط²');
     }
     if (isFirebaseConfigured && routesSyncState === 'ready' && canEditFleet) {
       void saveRouteEntriesWithConflictCheck(routeEntries, cloudRoutesFingerprintRef.current).then((result) => {
@@ -1937,11 +1937,11 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
         } else if (result.status === 'conflict') {
           setRoutesSyncState('conflict');
           setNoticeIsError(true);
-          setNotice('⚠️ يوجد نسخة أحدث لخطوط السير على السحابة من جهاز آخر. تم إيقاف الحفظ السحابي لخطوط السير. أعد تحميل الصفحة لاسترجاع النسخة الأحدث.');
+          setNotice('âڑ ï¸ڈ ظٹظˆط¬ط¯ ظ†ط³ط®ط© ط£ط­ط¯ط« ظ„ط®ط·ظˆط· ط§ظ„ط³ظٹط± ط¹ظ„ظ‰ ط§ظ„ط³ط­ط§ط¨ط© ظ…ظ† ط¬ظ‡ط§ط² ط¢ط®ط±. طھظ… ط¥ظٹظ‚ط§ظپ ط§ظ„ط­ظپط¸ ط§ظ„ط³ط­ط§ط¨ظٹ ظ„ط®ط·ظˆط· ط§ظ„ط³ظٹط±. ط£ط¹ط¯ طھط­ظ…ظٹظ„ ط§ظ„طµظپط­ط© ظ„ط§ط³طھط±ط¬ط§ط¹ ط§ظ„ظ†ط³ط®ط© ط§ظ„ط£ط­ط¯ط«.');
         } else {
           setRoutesCloudAvailable(false);
           setNoticeIsError(true);
-          setNotice('تعذر حفظ خطوط السير في السحابة. ستظل محفوظة على هذا الجهاز.');
+          setNotice('طھط¹ط°ط± ط­ظپط¸ ط®ط·ظˆط· ط§ظ„ط³ظٹط± ظپظٹ ط§ظ„ط³ط­ط§ط¨ط©. ط³طھط¸ظ„ ظ…ط­ظپظˆط¸ط© ط¹ظ„ظ‰ ظ‡ط°ط§ ط§ظ„ط¬ظ‡ط§ط².');
         }
       });
     }
@@ -1954,7 +1954,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
       if (cancelled) return;
       const resolvedData = cloudData ? normalizeFleetData(cloudData) : latestFleetDataRef.current;
       lastSyncedFleetFingerprintRef.current = fleetDataFingerprint(cloudData ?? resolvedData);
-      // البصمة المرجعية للتعارض = بصمة ما وصل فعلياً من السحابة
+      // ط§ظ„ط¨طµظ…ط© ط§ظ„ظ…ط±ط¬ط¹ظٹط© ظ„ظ„طھط¹ط§ط±ط¶ = ط¨طµظ…ط© ظ…ط§ ظˆطµظ„ ظپط¹ظ„ظٹط§ظ‹ ظ…ظ† ط§ظ„ط³ط­ط§ط¨ط©
       cloudFleetFingerprintRef.current = cloudDocFingerprint(cloudData ?? null);
       if (cloudData) setData(resolvedData);
       setCloudLoaded(true);
@@ -1962,10 +1962,10 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     }).catch((error) => {
       if (cancelled) return;
       console.error('Could not load fleet data from Firestore', error);
-      setCloudLoaded(true); // يتيح للتطبيق الاستمرار محلياً
+      setCloudLoaded(true); // ظٹطھظٹط­ ظ„ظ„طھط·ط¨ظٹظ‚ ط§ظ„ط§ط³طھظ…ط±ط§ط± ظ…ط­ظ„ظٹط§ظ‹
       setCloudSyncState('load-failed');
       setNoticeIsError(true);
-      setNotice('تعذر تحميل البيانات من السحابة. التطبيق يعمل محلياً والحفظ السحابي متوقف. أعد تحميل الصفحة للمحاولة مجدداً.');
+      setNotice('طھط¹ط°ط± طھط­ظ…ظٹظ„ ط§ظ„ط¨ظٹط§ظ†ط§طھ ظ…ظ† ط§ظ„ط³ط­ط§ط¨ط©. ط§ظ„طھط·ط¨ظٹظ‚ ظٹط¹ظ…ظ„ ظ…ط­ظ„ظٹط§ظ‹ ظˆط§ظ„ط­ظپط¸ ط§ظ„ط³ط­ط§ط¨ظٹ ظ…طھظˆظ‚ظپ. ط£ط¹ط¯ طھط­ظ…ظٹظ„ ط§ظ„طµظپط­ط© ظ„ظ„ظ…ط­ط§ظˆظ„ط© ظ…ط¬ط¯ط¯ط§ظ‹.');
     });
     return () => { cancelled = true; };
   }, []);
@@ -1981,7 +1981,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
       (error) => {
         setAuditLogError(error.message);
         setNoticeIsError(true);
-        setNotice(`تعذر تحميل سجل العمليات: ${error.message}`);
+        setNotice(`طھط¹ط°ط± طھط­ظ…ظٹظ„ ط³ط¬ظ„ ط§ظ„ط¹ظ…ظ„ظٹط§طھ: ${error.message}`);
       },
     );
   }, [canManageUsers]);
@@ -2010,7 +2010,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     } catch (error) {
       console.error('Failed to read dismissed deviation notifications', error);
       setNoticeIsError(true);
-      setNotice('تعذر تحميل حالة إشعارات الانحرافات المحفوظة على هذا الجهاز.');
+      setNotice('طھط¹ط°ط± طھط­ظ…ظٹظ„ ط­ط§ظ„ط© ط¥ط´ط¹ط§ط±ط§طھ ط§ظ„ط§ظ†ط­ط±ط§ظپط§طھ ط§ظ„ظ…ط­ظپظˆط¸ط© ط¹ظ„ظ‰ ظ‡ط°ط§ ط§ظ„ط¬ظ‡ط§ط².');
     }
     if (!isFirebaseConfigured) return undefined;
     return subscribeToDeviationNotifications((notifications) => {
@@ -2052,7 +2052,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
       if (severity === 'danger' && typeof navigator.vibrate === 'function') navigator.vibrate([250, 120, 250]);
     }, (error) => {
       setNoticeIsError(true);
-      setNotice(`تعذر الاتصال بإشعارات الانحرافات للمستخدمين: ${error.message}`);
+      setNotice(`طھط¹ط°ط± ط§ظ„ط§طھطµط§ظ„ ط¨ط¥ط´ط¹ط§ط±ط§طھ ط§ظ„ط§ظ†ط­ط±ط§ظپط§طھ ظ„ظ„ظ…ط³طھط®ط¯ظ…ظٹظ†: ${error.message}`);
     });
   }, [dismissedDeviationNotificationsKey]);
 
@@ -2073,7 +2073,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
       setRoutesCloudLoaded(true);
       setRoutesSyncState('load-failed');
       setNoticeIsError(true);
-      setNotice('تعذر الاتصال بسجل خط السير السحابي. ستظهر السجلات المحفوظة على هذا الجهاز فقط.');
+      setNotice('طھط¹ط°ط± ط§ظ„ط§طھطµط§ظ„ ط¨ط³ط¬ظ„ ط®ط· ط§ظ„ط³ظٹط± ط§ظ„ط³ط­ط§ط¨ظٹ. ط³طھط¸ظ‡ط± ط§ظ„ط³ط¬ظ„ط§طھ ط§ظ„ظ…ط­ظپظˆط¸ط© ط¹ظ„ظ‰ ظ‡ط°ط§ ط§ظ„ط¬ظ‡ط§ط² ظپظ‚ط·.');
     });
     return () => { cancelled = true; };
   }, []);
@@ -2081,7 +2081,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
   useEffect(() => {
     if (tab !== 'routes') return undefined;
     if (!isFirebaseConfigured || !firebaseAuth) {
-      setGpsLogsError('خدمة Firebase غير مهيأة لتحميل سجلات GPS');
+      setGpsLogsError('ط®ط¯ظ…ط© Firebase ط؛ظٹط± ظ…ظ‡ظٹط£ط© ظ„طھط­ظ…ظٹظ„ ط³ط¬ظ„ط§طھ GPS');
       setIsLoadingGpsLogs(false);
       return undefined;
     }
@@ -2096,7 +2096,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
       unsubscribeLogs?.();
       if (!user) {
         setIsLoadingGpsLogs(false);
-        setGpsLogsError('سجّل الدخول إلى Firebase لعرض سجلات GPS');
+        setGpsLogsError('ط³ط¬ظ‘ظ„ ط§ظ„ط¯ط®ظˆظ„ ط¥ظ„ظ‰ Firebase ظ„ط¹ط±ط¶ ط³ط¬ظ„ط§طھ GPS');
         return;
       }
       unsubscribeLogs = subscribeToGpsLogs(
@@ -2115,7 +2115,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
         (error) => {
           console.error('Could not subscribe to GPS logs', error);
           setIsLoadingGpsLogs(false);
-          setGpsLogsError(error.message || 'تعذر تحميل سجلات GPS');
+          setGpsLogsError(error.message || 'طھط¹ط°ط± طھط­ظ…ظٹظ„ ط³ط¬ظ„ط§طھ GPS');
         },
       );
     });
@@ -2460,10 +2460,10 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
   );
   const availableDeviationMonths = [...new Set(data.entries.map((entry) => entry.date.slice(0, 7)).filter((month) => /^\d{4}-\d{2}$/.test(month)))].sort((left, right) => right.localeCompare(left));
   const deviationMonthLabel = selectedDeviationMonths.length === 0
-    ? 'كل الأشهر'
+    ? 'ظƒظ„ ط§ظ„ط£ط´ظ‡ط±'
     : selectedDeviationMonths.length === 1
       ? deviationMonthDisplayName(selectedDeviationMonths[0])
-      : `${selectedDeviationMonths.length} أشهر محددة`;
+      : `${selectedDeviationMonths.length} ط£ط´ظ‡ط± ظ…ط­ط¯ط¯ط©`;
   const editingDeviationVehicle = editingDeviationNote
     ? data.vehicles.find((vehicle) => vehicle.id === editingDeviationNote.vehicleId)
     : undefined;
@@ -2550,7 +2550,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     } catch (error) {
       console.error('Failed to save dismissed deviation notification', error);
       setNoticeIsError(true);
-      setNotice('تعذر حفظ حالة الإشعار؛ قد يظهر مجددًا عند إعادة فتح التطبيق.');
+      setNotice('طھط¹ط°ط± ط­ظپط¸ ط­ط§ظ„ط© ط§ظ„ط¥ط´ط¹ط§ط±ط› ظ‚ط¯ ظٹط¸ظ‡ط± ظ…ط¬ط¯ط¯ظ‹ط§ ط¹ظ†ط¯ ط¥ط¹ط§ط¯ط© ظپطھط­ ط§ظ„طھط·ط¨ظٹظ‚.');
     }
   };
 
@@ -2561,16 +2561,16 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
       const unreadNotifications = deviationNotifications.filter(({ id }) => !dismissedDeviationNotificationsRef.current.has(id));
       const dataUpdate = unreadNotifications.find(isFleetUpdateNotification);
       if (dataUpdate) {
-        // لو الحالة conflict أو load-failed، أو فيه تعديلات محلية لم تُزامَن بعد → رفض الاستبدال
+        // ظ„ظˆ ط§ظ„ط­ط§ظ„ط© conflict ط£ظˆ load-failedطŒ ط£ظˆ ظپظٹظ‡ طھط¹ط¯ظٹظ„ط§طھ ظ…ط­ظ„ظٹط© ظ„ظ… طھظڈط²ط§ظ…ظژظ† ط¨ط¹ط¯ â†’ ط±ظپط¶ ط§ظ„ط§ط³طھط¨ط¯ط§ظ„
         const hasPendingLocalChanges = lastSyncedFleetFingerprintRef.current !== null
           && fleetDataFingerprint(latestFleetDataRef.current) !== lastSyncedFleetFingerprintRef.current;
         if (cloudSyncState === 'conflict' || cloudSyncState === 'load-failed' || hasPendingLocalChanges) {
-          setNotice('⚠️ لديك تعديلات محلية لم تُزامَن بعد. لا يمكن استبدال البيانات الآن. صدّر نسخة احتياطية JSON أولاً ثم أعد تحميل الصفحة.');
+          setNotice('âڑ ï¸ڈ ظ„ط¯ظٹظƒ طھط¹ط¯ظٹظ„ط§طھ ظ…ط­ظ„ظٹط© ظ„ظ… طھظڈط²ط§ظ…ظژظ† ط¨ط¹ط¯. ظ„ط§ ظٹظ…ظƒظ† ط§ط³طھط¨ط¯ط§ظ„ ط§ظ„ط¨ظٹط§ظ†ط§طھ ط§ظ„ط¢ظ†. طµط¯ظ‘ط± ظ†ط³ط®ط© ط§ط­طھظٹط§ط·ظٹط© JSON ط£ظˆظ„ط§ظ‹ ط«ظ… ط£ط¹ط¯ طھط­ظ…ظٹظ„ ط§ظ„طµظپط­ط©.');
           setNoticeIsError(true);
           return;
         }
         const cloudData = await readCloudFleetDataStrict<FleetData>();
-        if (!cloudData) throw new Error('لم يتم العثور على نسخة حديثة من البيانات في السحابة.');
+        if (!cloudData) throw new Error('ظ„ظ… ظٹطھظ… ط§ظ„ط¹ط«ظˆط± ط¹ظ„ظ‰ ظ†ط³ط®ط© ط­ط¯ظٹط«ط© ظ…ظ† ط§ظ„ط¨ظٹط§ظ†ط§طھ ظپظٹ ط§ظ„ط³ط­ط§ط¨ط©.');
         const refreshedData = normalizeFleetData(cloudData);
         lastSyncedFleetFingerprintRef.current = fleetDataFingerprint(cloudData);
         cloudFleetFingerprintRef.current = cloudDocFingerprint(cloudData);
@@ -2582,11 +2582,11 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
       unreadNotifications.forEach(({ id }) => dismissedIds.add(id));
       localStorage.setItem(dismissedDeviationNotificationsKey, JSON.stringify([...dismissedIds]));
       dismissedDeviationNotificationsRef.current = dismissedIds;
-      setNotice(dataUpdate ? 'تم تحديث البيانات وقراءة كل الإشعارات.' : 'تمت قراءة كل الإشعارات.');
+      setNotice(dataUpdate ? 'طھظ… طھط­ط¯ظٹط« ط§ظ„ط¨ظٹط§ظ†ط§طھ ظˆظ‚ط±ط§ط،ط© ظƒظ„ ط§ظ„ط¥ط´ط¹ط§ط±ط§طھ.' : 'طھظ…طھ ظ‚ط±ط§ط،ط© ظƒظ„ ط§ظ„ط¥ط´ط¹ط§ط±ط§طھ.');
       setNoticeIsError(false);
     } catch (error) {
       console.error('Failed to mark all notifications as read', error);
-      setNotice(error instanceof Error ? `تعذر قراءة كل الإشعارات: ${error.message}` : 'تعذر قراءة كل الإشعارات. أعد المحاولة.');
+      setNotice(error instanceof Error ? `طھط¹ط°ط± ظ‚ط±ط§ط،ط© ظƒظ„ ط§ظ„ط¥ط´ط¹ط§ط±ط§طھ: ${error.message}` : 'طھط¹ط°ط± ظ‚ط±ط§ط،ط© ظƒظ„ ط§ظ„ط¥ط´ط¹ط§ط±ط§طھ. ط£ط¹ط¯ ط§ظ„ظ…ط­ط§ظˆظ„ط©.');
       setNoticeIsError(true);
     } finally {
       setIsMarkingAllNotificationsRead(false);
@@ -2596,27 +2596,27 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
   const refreshFleetFromNotification = async (notification: FleetUpdateNotification) => {
     setRefreshingNotificationId(notification.id);
     try {
-      // لو الحالة conflict أو load-failed، أو فيه تعديلات محلية لم تُزامَن → رفض الاستبدال
+      // ظ„ظˆ ط§ظ„ط­ط§ظ„ط© conflict ط£ظˆ load-failedطŒ ط£ظˆ ظپظٹظ‡ طھط¹ط¯ظٹظ„ط§طھ ظ…ط­ظ„ظٹط© ظ„ظ… طھظڈط²ط§ظ…ظژظ† â†’ ط±ظپط¶ ط§ظ„ط§ط³طھط¨ط¯ط§ظ„
       const hasPendingLocalChanges = lastSyncedFleetFingerprintRef.current !== null
         && fleetDataFingerprint(latestFleetDataRef.current) !== lastSyncedFleetFingerprintRef.current;
       if (cloudSyncState === 'conflict' || cloudSyncState === 'load-failed' || hasPendingLocalChanges) {
-        setNotice('⚠️ لديك تعديلات محلية لم تُزامَن بعد. لا يمكن استبدال البيانات الآن. صدّر نسخة احتياطية JSON أولاً ثم أعد تحميل الصفحة.');
+        setNotice('âڑ ï¸ڈ ظ„ط¯ظٹظƒ طھط¹ط¯ظٹظ„ط§طھ ظ…ط­ظ„ظٹط© ظ„ظ… طھظڈط²ط§ظ…ظژظ† ط¨ط¹ط¯. ظ„ط§ ظٹظ…ظƒظ† ط§ط³طھط¨ط¯ط§ظ„ ط§ظ„ط¨ظٹط§ظ†ط§طھ ط§ظ„ط¢ظ†. طµط¯ظ‘ط± ظ†ط³ط®ط© ط§ط­طھظٹط§ط·ظٹط© JSON ط£ظˆظ„ط§ظ‹ ط«ظ… ط£ط¹ط¯ طھط­ظ…ظٹظ„ ط§ظ„طµظپط­ط©.');
         setNoticeIsError(true);
         return;
       }
       const cloudData = await readCloudFleetDataStrict<FleetData>();
-      if (!cloudData) throw new Error('لم يتم العثور على نسخة حديثة من البيانات في السحابة.');
+      if (!cloudData) throw new Error('ظ„ظ… ظٹطھظ… ط§ظ„ط¹ط«ظˆط± ط¹ظ„ظ‰ ظ†ط³ط®ط© ط­ط¯ظٹط«ط© ظ…ظ† ط§ظ„ط¨ظٹط§ظ†ط§طھ ظپظٹ ط§ظ„ط³ط­ط§ط¨ط©.');
       const refreshedData = normalizeFleetData(cloudData);
       lastSyncedFleetFingerprintRef.current = fleetDataFingerprint(cloudData);
       cloudFleetFingerprintRef.current = cloudDocFingerprint(cloudData);
       setCloudSyncState('ready');
       setData(refreshedData);
       dismissFleetNotification(notification);
-      setNotice('تم تحديث البيانات بنجاح.');
+      setNotice('طھظ… طھط­ط¯ظٹط« ط§ظ„ط¨ظٹط§ظ†ط§طھ ط¨ظ†ط¬ط§ط­.');
       setNoticeIsError(false);
     } catch (error) {
       console.error('Failed to refresh fleet data from notification', error);
-      setNotice(error instanceof Error ? `تعذر تحديث البيانات: ${error.message}` : 'تعذر تحديث البيانات. أعد المحاولة.');
+      setNotice(error instanceof Error ? `طھط¹ط°ط± طھط­ط¯ظٹط« ط§ظ„ط¨ظٹط§ظ†ط§طھ: ${error.message}` : 'طھط¹ط°ط± طھط­ط¯ظٹط« ط§ظ„ط¨ظٹط§ظ†ط§طھ. ط£ط¹ط¯ ط§ظ„ظ…ط­ط§ظˆظ„ط©.');
       setNoticeIsError(true);
     } finally {
       setRefreshingNotificationId(null);
@@ -2657,7 +2657,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
       setExpenseAmountDrafts(savedDraft.expenseAmountDrafts);
       setEntryFormError('');
       setEntryDialog(true);
-      setNotice('تم استعادة مسودة الحركة السابقة');
+      setNotice('طھظ… ط§ط³طھط¹ط§ط¯ط© ظ…ط³ظˆط¯ط© ط§ظ„ط­ط±ظƒط© ط§ظ„ط³ط§ط¨ظ‚ط©');
       setNoticeIsError(false);
       return;
     }
@@ -2671,7 +2671,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     setIsExpenseSectionExpanded(false);
     setEntryFormError('');
     setEntryForm({ ...createEmptyEntryForm(), vehicleId: '', driver: '', startOdometer: '', liters: '0.0', pricePerLiter: '0' });
-    // إعادة ضبط حالة تعديل القراءة السابقة عند فتح نموذج جديد
+    // ط¥ط¹ط§ط¯ط© ط¶ط¨ط· ط­ط§ظ„ط© طھط¹ط¯ظٹظ„ ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط³ط§ط¨ظ‚ط© ط¹ظ†ط¯ ظپطھط­ ظ†ظ…ظˆط°ط¬ ط¬ط¯ظٹط¯
     setStartOdometerEditMode(false);
     setStartOdometerEditDraft('');
     setStartOdometerManuallySet(false);
@@ -2698,12 +2698,12 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     setExpenseAmountDrafts(emptyExpenseInputs());
     setExpandedExpenseKey(null);
     setIsExpenseSectionExpanded(false);
-    // إعادة ضبط حالة تعديل القراءة السابقة
+    // ط¥ط¹ط§ط¯ط© ط¶ط¨ط· ط­ط§ظ„ط© طھط¹ط¯ظٹظ„ ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط³ط§ط¨ظ‚ط©
     setStartOdometerEditMode(false);
     setStartOdometerEditDraft('');
     setStartOdometerManuallySet(false);
     setStartOdometerEditError('');
-    setNotice('تم مسح البيانات المدخلة');
+    setNotice('طھظ… ظ…ط³ط­ ط§ظ„ط¨ظٹط§ظ†ط§طھ ط§ظ„ظ…ط¯ط®ظ„ط©');
     setNoticeIsError(false);
   };
 
@@ -2718,7 +2718,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
       currentOdometer: '',
       liters: '0.0',
     }));
-    // إعادة ضبط حالة تعديل القراءة السابقة عند تغيير السيارة
+    // ط¥ط¹ط§ط¯ط© ط¶ط¨ط· ط­ط§ظ„ط© طھط¹ط¯ظٹظ„ ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط³ط§ط¨ظ‚ط© ط¹ظ†ط¯ طھط؛ظٹظٹط± ط§ظ„ط³ظٹط§ط±ط©
     setStartOdometerEditMode(false);
     setStartOdometerEditDraft('');
     setStartOdometerManuallySet(false);
@@ -2773,7 +2773,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
   const addMaintenanceAmount = () => {
     const amount = parseSingleAmount(maintenanceForm.amountDraft.trim());
     if (amount === null || amount <= 0) {
-      setNotice('أدخل مبلغ صيانة صحيحًا أكبر من صفر');
+      setNotice('ط£ط¯ط®ظ„ ظ…ط¨ظ„ط؛ طµظٹط§ظ†ط© طµط­ظٹط­ظ‹ط§ ط£ظƒط¨ط± ظ…ظ† طµظپط±');
       setNoticeIsError(true);
       return;
     }
@@ -2799,17 +2799,17 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     const vehicle = data.vehicles.find((item) => item.id === maintenanceForm.vehicleId);
     const amount = parseAmountExpression(maintenanceForm.amount);
     if (!vehicle) {
-      setNotice('اختر سيارة موجودة في قائمة السيارات');
+      setNotice('ط§ط®طھط± ط³ظٹط§ط±ط© ظ…ظˆط¬ظˆط¯ط© ظپظٹ ظ‚ط§ط¦ظ…ط© ط§ظ„ط³ظٹط§ط±ط§طھ');
       setNoticeIsError(true);
       return;
     }
     if (maintenanceForm.amountDraft.trim()) {
-      setNotice('اضغط «إضافة» لإدخال مبلغ الصيانة قبل الحفظ');
+      setNotice('ط§ط¶ط؛ط· آ«ط¥ط¶ط§ظپط©آ» ظ„ط¥ط¯ط®ط§ظ„ ظ…ط¨ظ„ط؛ ط§ظ„طµظٹط§ظ†ط© ظ‚ط¨ظ„ ط§ظ„ط­ظپط¸');
       setNoticeIsError(true);
       return;
     }
     if (amount === null || amount <= 0) {
-      setNotice('أدخل مبلغ صيانة صحيحًا أكبر من صفر');
+      setNotice('ط£ط¯ط®ظ„ ظ…ط¨ظ„ط؛ طµظٹط§ظ†ط© طµط­ظٹط­ظ‹ط§ ط£ظƒط¨ط± ظ…ظ† طµظپط±');
       setNoticeIsError(true);
       return;
     }
@@ -2817,7 +2817,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
       .filter((entry) => entry.vehicleId === vehicle.id)
       .reduce<FuelEntry | null>((latest, entry) => !latest || entry.date > latest.date ? entry : latest, null);
     if (!latestEntry) {
-      setNotice(`لا يوجد سجل سابق لسيارة ${vehicle.name}؛ لم يتم حفظ الصيانة`);
+      setNotice(`ظ„ط§ ظٹظˆط¬ط¯ ط³ط¬ظ„ ط³ط§ط¨ظ‚ ظ„ط³ظٹط§ط±ط© ${vehicle.name}ط› ظ„ظ… ظٹطھظ… ط­ظپط¸ ط§ظ„طµظٹط§ظ†ط©`);
       setNoticeIsError(true);
       setMaintenanceDialog(false);
       return;
@@ -2838,16 +2838,16 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
         }
         : entry),
     }));
-    recordAudit('edit', `صيانة سيارة ${vehicle.plate} - تعبئة ${formatDateArabic(latestEntry.date)}`);
+    recordAudit('edit', `طµظٹط§ظ†ط© ط³ظٹط§ط±ط© ${vehicle.plate} - طھط¹ط¨ط¦ط© ${formatDateArabic(latestEntry.date)}`);
     setMaintenanceDialog(false);
-    setNotice(`تمت إضافة الصيانة إلى آخر سجل لسيارة ${vehicle.name}`);
+    setNotice(`طھظ…طھ ط¥ط¶ط§ظپط© ط§ظ„طµظٹط§ظ†ط© ط¥ظ„ظ‰ ط¢ط®ط± ط³ط¬ظ„ ظ„ط³ظٹط§ط±ط© ${vehicle.name}`);
     setNoticeIsError(false);
   };
 
   const closeEntryPage = () => {
     setEntryFormError('');
     setEditingEntryId(null);
-    // إعادة ضبط حالة تعديل القراءة السابقة عند الإغلاق
+    // ط¥ط¹ط§ط¯ط© ط¶ط¨ط· ط­ط§ظ„ط© طھط¹ط¯ظٹظ„ ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط³ط§ط¨ظ‚ط© ط¹ظ†ط¯ ط§ظ„ط¥ط؛ظ„ط§ظ‚
     setStartOdometerEditMode(false);
     setStartOdometerEditDraft('');
     setStartOdometerManuallySet(false);
@@ -2868,26 +2868,26 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     entryDraftSuppressedRef.current = true;
     setEntryFormError('');
     const vehicle = data.vehicles.find((item) => item.id === entry.vehicleId);
-    // القراءة المتوقعة = آخر currentOdometer لسجل سابق زمنياً لنفس السيارة (باستثناء السجل الحالي)
+    // ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ظ…طھظˆظ‚ط¹ط© = ط¢ط®ط± currentOdometer ظ„ط³ط¬ظ„ ط³ط§ط¨ظ‚ ط²ظ…ظ†ظٹط§ظ‹ ظ„ظ†ظپط³ ط§ظ„ط³ظٹط§ط±ط© (ط¨ط§ط³طھط«ظ†ط§ط، ط§ظ„ط³ط¬ظ„ ط§ظ„ط­ط§ظ„ظٹ)
     const priorEntries = data.entries.filter(
       (item) => item.vehicleId === entry.vehicleId && item.id !== entry.id && item.date <= entry.date,
     );
-    // عند التعادل في التاريخ: نفضّل createdAt الأحدث لو موجود، وإلا أعلى currentOdometer
+    // ط¹ظ†ط¯ ط§ظ„طھط¹ط§ط¯ظ„ ظپظٹ ط§ظ„طھط§ط±ظٹط®: ظ†ظپط¶ظ‘ظ„ createdAt ط§ظ„ط£ط­ط¯ط« ظ„ظˆ ظ…ظˆط¬ظˆط¯طŒ ظˆط¥ظ„ط§ ط£ط¹ظ„ظ‰ currentOdometer
     const priorEntry = priorEntries.length > 0
       ? priorEntries.reduce((best, item) => {
           if (item.date !== best.date) return item.date > best.date ? item : best;
-          // نفس التاريخ — رتّب بـ createdAt لو كلاهما موجود
+          // ظ†ظپط³ ط§ظ„طھط§ط±ظٹط® â€” ط±طھظ‘ط¨ ط¨ظ€ createdAt ظ„ظˆ ظƒظ„ط§ظ‡ظ…ط§ ظ…ظˆط¬ظˆط¯
           if (item.createdAt && best.createdAt) {
             return item.createdAt > best.createdAt ? item : best;
           }
-          // أحدهما بدون createdAt — نفضّل الموجود createdAt لأنه محفوظ بوضوح
+          // ط£ط­ط¯ظ‡ظ…ط§ ط¨ط¯ظˆظ† createdAt â€” ظ†ظپط¶ظ‘ظ„ ط§ظ„ظ…ظˆط¬ظˆط¯ createdAt ظ„ط£ظ†ظ‡ ظ…ط­ظپظˆط¸ ط¨ظˆط¶ظˆط­
           if (item.createdAt && !best.createdAt) return item;
           if (!item.createdAt && best.createdAt) return best;
-          // كلاهما بدون createdAt — أعلى عداد كحد أدنى
+          // ظƒظ„ط§ظ‡ظ…ط§ ط¨ط¯ظˆظ† createdAt â€” ط£ط¹ظ„ظ‰ ط¹ط¯ط§ط¯ ظƒط­ط¯ ط£ط¯ظ†ظ‰
           return item.currentOdometer > best.currentOdometer ? item : best;
         }, priorEntries[0])
       : null;
-    // يظهر المؤشر فقط لو في سجل سابق واضح، والقراءة المحفوظة مختلفة عن currentOdometer ذلك السجل
+    // ظٹط¸ظ‡ط± ط§ظ„ظ…ط¤ط´ط± ظپظ‚ط· ظ„ظˆ ظپظٹ ط³ط¬ظ„ ط³ط§ط¨ظ‚ ظˆط§ط¶ط­طŒ ظˆط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ظ…ط­ظپظˆط¸ط© ظ…ط®طھظ„ظپط© ط¹ظ† currentOdometer ط°ظ„ظƒ ط§ظ„ط³ط¬ظ„
     const expectedStartOdometer = priorEntry !== null
       ? priorEntry.currentOdometer
       : null;
@@ -2898,7 +2898,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     setExpenseAmountDrafts(emptyExpenseInputs());
     setExpandedExpenseKey(null);
     setIsExpenseSectionExpanded(false);
-    // إعادة ضبط حالة تعديل القراءة السابقة
+    // ط¥ط¹ط§ط¯ط© ط¶ط¨ط· ط­ط§ظ„ط© طھط¹ط¯ظٹظ„ ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط³ط§ط¨ظ‚ط©
     setStartOdometerEditMode(false);
     setStartOdometerEditDraft('');
     setStartOdometerManuallySet(isManuallySet);
@@ -2933,7 +2933,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
   const addFuelAmount = () => {
     const amount = parseSingleAmount(fuelAmountDraft.trim());
     if (amount === null || !fuelAmountDraft.trim()) {
-      setNotice('أدخل مبلغًا واحدًا صحيحًا ثم اضغط إضافة');
+      setNotice('ط£ط¯ط®ظ„ ظ…ط¨ظ„ط؛ظ‹ط§ ظˆط§ط­ط¯ظ‹ط§ طµط­ظٹط­ظ‹ط§ ط«ظ… ط§ط¶ط؛ط· ط¥ط¶ط§ظپط©');
       return;
     }
     setEntryForm((current) => ({ ...current, fuelActualValue: [...splitAmountExpression(current.fuelActualValue), String(amount)].join('+') }));
@@ -2950,7 +2950,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     const draft = expenseAmountDrafts[key].trim();
     const amount = parseSingleAmount(draft);
     if (amount === null || !draft) {
-      setNotice('أدخل مبلغًا واحدًا صحيحًا ثم اضغط إضافة');
+      setNotice('ط£ط¯ط®ظ„ ظ…ط¨ظ„ط؛ظ‹ط§ ظˆط§ط­ط¯ظ‹ط§ طµط­ظٹط­ظ‹ط§ ط«ظ… ط§ط¶ط؛ط· ط¥ط¶ط§ظپط©');
       return;
     }
     setEntryForm((current) => ({
@@ -2984,11 +2984,11 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
       fuelDistanceBaseKm: Number(vehicleForm.distanceBaseKm) > 0 ? Number(vehicleForm.distanceBaseKm) : 105,
     };
     setData((current) => ({ ...current, vehicles: editingVehicleId ? current.vehicles.map((item) => item.id === editingVehicleId ? vehicle : item) : [...current.vehicles, vehicle] }));
-    if (editingVehicleId) recordAudit('edit', `السيارة ${vehicle.plate} (${vehicle.name})`);
+    if (editingVehicleId) recordAudit('edit', `ط§ظ„ط³ظٹط§ط±ط© ${vehicle.plate} (${vehicle.name})`);
     setVehicleDialog(false);
     setEditingVehicleId(null);
     setVehicleForm({ name: '', vehicleType: 'dmax', plate: '', driver: '', openingOdometer: '', kmPerLiter: '20', distanceBaseKm: '105' });
-    setNotice(editingVehicleId ? 'تم تحديث بيانات السيارة' : 'تمت إضافة السيارة');
+    setNotice(editingVehicleId ? 'طھظ… طھط­ط¯ظٹط« ط¨ظٹط§ظ†ط§طھ ط§ظ„ط³ظٹط§ط±ط©' : 'طھظ…طھ ط¥ط¶ط§ظپط© ط§ظ„ط³ظٹط§ط±ط©');
   };
 
   const openVehicleEditor = (vehicle: Vehicle) => {
@@ -3003,14 +3003,14 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
 
   const downloadVehicleTemplate = () => {
     const rows = [
-      ['رقم اللوحة', 'اسم السيارة', 'اسم السائق', 'بداية العداد', 'معدل الاستهلاك (كم/لتر)'],
+      ['ط±ظ‚ظ… ط§ظ„ظ„ظˆط­ط©', 'ط§ط³ظ… ط§ظ„ط³ظٹط§ط±ط©', 'ط§ط³ظ… ط§ظ„ط³ط§ط¦ظ‚', 'ط¨ط¯ط§ظٹط© ط§ظ„ط¹ط¯ط§ط¯', 'ظ…ط¹ط¯ظ„ ط§ظ„ط§ط³طھظ‡ظ„ط§ظƒ (ظƒظ…/ظ„طھط±)'],
       ...data.vehicles.map((vehicle) => [vehicle.plate, vehicle.name, vehicle.driver, vehicle.openingOdometer, vehicle.kmPerLiter]),
     ];
     const csv = `\uFEFF${rows.map((row) => row.map((value) => `"${String(value ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n')}`;
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'قالب-سيارات-الشركة.csv';
+    link.download = 'ظ‚ط§ظ„ط¨-ط³ظٹط§ط±ط§طھ-ط§ظ„ط´ط±ظƒط©.csv';
     link.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
@@ -3024,39 +3024,39 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     setIsImportingVehicles(true);
     try {
       const rows = parseCsvRows(await file.text());
-      if (rows.length < 2) throw new Error('القالب لا يحتوي على صفوف سيارات.');
+      if (rows.length < 2) throw new Error('ط§ظ„ظ‚ط§ظ„ط¨ ظ„ط§ ظٹط­طھظˆظٹ ط¹ظ„ظ‰ طµظپظˆظپ ط³ظٹط§ط±ط§طھ.');
 
       const headers = rows[0].map((value) => value.trim());
-      const requiredHeaders = ['رقم اللوحة', 'اسم السيارة', 'اسم السائق', 'بداية العداد', 'معدل الاستهلاك (كم/لتر)'];
+      const requiredHeaders = ['ط±ظ‚ظ… ط§ظ„ظ„ظˆط­ط©', 'ط§ط³ظ… ط§ظ„ط³ظٹط§ط±ط©', 'ط§ط³ظ… ط§ظ„ط³ط§ط¦ظ‚', 'ط¨ط¯ط§ظٹط© ط§ظ„ط¹ط¯ط§ط¯', 'ظ…ط¹ط¯ظ„ ط§ظ„ط§ط³طھظ‡ظ„ط§ظƒ (ظƒظ…/ظ„طھط±)'];
       const missingHeaders = requiredHeaders.filter((header) => !headers.includes(header));
-      if (missingHeaders.length) throw new Error(`القالب غير مطابق. الأعمدة الناقصة: ${missingHeaders.join('، ')}`);
+      if (missingHeaders.length) throw new Error(`ط§ظ„ظ‚ط§ظ„ط¨ ط؛ظٹط± ظ…ط·ط§ط¨ظ‚. ط§ظ„ط£ط¹ظ…ط¯ط© ط§ظ„ظ†ط§ظ‚طµط©: ${missingHeaders.join('طŒ ')}`);
 
       const column = (header: string) => headers.indexOf(header);
       const imported: Array<Omit<Vehicle, 'id'>> = [];
       const seenPlates = new Set<string>();
       const rowErrors: string[] = [];
       rows.slice(1).forEach((row, index) => {
-        const plate = (row[column('رقم اللوحة')] || '').trim();
-        const name = (row[column('اسم السيارة')] || '').trim();
-        const driver = (row[column('اسم السائق')] || '').trim();
-        const openingOdometerText = (row[column('بداية العداد')] || '').trim();
-        const kmPerLiterText = (row[column('معدل الاستهلاك (كم/لتر)')] || '').trim();
+        const plate = (row[column('ط±ظ‚ظ… ط§ظ„ظ„ظˆط­ط©')] || '').trim();
+        const name = (row[column('ط§ط³ظ… ط§ظ„ط³ظٹط§ط±ط©')] || '').trim();
+        const driver = (row[column('ط§ط³ظ… ط§ظ„ط³ط§ط¦ظ‚')] || '').trim();
+        const openingOdometerText = (row[column('ط¨ط¯ط§ظٹط© ط§ظ„ط¹ط¯ط§ط¯')] || '').trim();
+        const kmPerLiterText = (row[column('ظ…ط¹ط¯ظ„ ط§ظ„ط§ط³طھظ‡ظ„ط§ظƒ (ظƒظ…/ظ„طھط±)')] || '').trim();
         const openingOdometer = parseTemplateNumber(openingOdometerText);
         const kmPerLiter = parseTemplateNumber(kmPerLiterText);
         if (!plate && !name && !row.some((value) => value.trim())) return;
 
         const errors: string[] = [];
-        if (!plate) errors.push('رقم اللوحة مطلوب');
-        if (!name) errors.push('اسم السيارة مطلوب');
-        if (!openingOdometerText || !Number.isFinite(openingOdometer) || openingOdometer < 0) errors.push('بداية العداد يجب أن تكون رقمًا غير سالب');
-        if (!kmPerLiterText || !Number.isFinite(kmPerLiter) || kmPerLiter <= 0) errors.push('معدل الاستهلاك يجب أن يكون أكبر من صفر');
+        if (!plate) errors.push('ط±ظ‚ظ… ط§ظ„ظ„ظˆط­ط© ظ…ط·ظ„ظˆط¨');
+        if (!name) errors.push('ط§ط³ظ… ط§ظ„ط³ظٹط§ط±ط© ظ…ط·ظ„ظˆط¨');
+        if (!openingOdometerText || !Number.isFinite(openingOdometer) || openingOdometer < 0) errors.push('ط¨ط¯ط§ظٹط© ط§ظ„ط¹ط¯ط§ط¯ ظٹط¬ط¨ ط£ظ† طھظƒظˆظ† ط±ظ‚ظ…ظ‹ط§ ط؛ظٹط± ط³ط§ظ„ط¨');
+        if (!kmPerLiterText || !Number.isFinite(kmPerLiter) || kmPerLiter <= 0) errors.push('ظ…ط¹ط¯ظ„ ط§ظ„ط§ط³طھظ‡ظ„ط§ظƒ ظٹط¬ط¨ ط£ظ† ظٹظƒظˆظ† ط£ظƒط¨ط± ظ…ظ† طµظپط±');
         if (errors.length) {
-          rowErrors.push(`صف ${index + 2}: ${errors.join('، ')}`);
+          rowErrors.push(`طµظپ ${index + 2}: ${errors.join('طŒ ')}`);
           return;
         }
         const normalizedPlate = plate.toLocaleLowerCase('ar-EG');
         if (seenPlates.has(normalizedPlate)) {
-          rowErrors.push(`صف ${index + 2}: رقم اللوحة مكرر داخل الملف`);
+          rowErrors.push(`طµظپ ${index + 2}: ط±ظ‚ظ… ط§ظ„ظ„ظˆط­ط© ظ…ظƒط±ط± ط¯ط§ط®ظ„ ط§ظ„ظ…ظ„ظپ`);
           return;
         }
         seenPlates.add(normalizedPlate);
@@ -3071,8 +3071,8 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
         });
       });
 
-      if (rowErrors.length) throw new Error(`تعذر استيراد السيارات بسبب الأخطاء التالية:\n${rowErrors.join('\n')}`);
-      if (!imported.length) throw new Error('لا توجد سيارات صالحة للاستيراد.');
+      if (rowErrors.length) throw new Error(`طھط¹ط°ط± ط§ط³طھظٹط±ط§ط¯ ط§ظ„ط³ظٹط§ط±ط§طھ ط¨ط³ط¨ط¨ ط§ظ„ط£ط®ط·ط§ط، ط§ظ„طھط§ظ„ظٹط©:\n${rowErrors.join('\n')}`);
+      if (!imported.length) throw new Error('ظ„ط§ طھظˆط¬ط¯ ط³ظٹط§ط±ط§طھ طµط§ظ„ط­ط© ظ„ظ„ط§ط³طھظٹط±ط§ط¯.');
 
       const existingPlates = new Set(data.vehicles.map((vehicle) => vehicle.plate.trim().toLocaleLowerCase('ar-EG')));
       const addedCount = imported.filter((vehicle) => !existingPlates.has(vehicle.plate.trim().toLocaleLowerCase('ar-EG'))).length;
@@ -3086,9 +3086,9 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
         });
         return { ...current, vehicles };
       });
-      setNotice(`تم استيراد ${imported.length} سيارة: إضافة ${addedCount} وتحديث ${updatedCount}`);
+      setNotice(`طھظ… ط§ط³طھظٹط±ط§ط¯ ${imported.length} ط³ظٹط§ط±ط©: ط¥ط¶ط§ظپط© ${addedCount} ظˆطھط­ط¯ظٹط« ${updatedCount}`);
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : 'تعذر استيراد الملف.');
+      setNotice(error instanceof Error ? error.message : 'طھط¹ط°ط± ط§ط³طھظٹط±ط§ط¯ ط§ظ„ظ…ظ„ظپ.');
     } finally {
       setIsImportingVehicles(false);
       input.value = '';
@@ -3097,22 +3097,22 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
 
   const downloadAllVehicleTemplate = async () => {
     if (data.vehicles.length === 0) {
-      setNotice('أضف سيارة واحدة على الأقل قبل تنزيل القالب.');
+      setNotice('ط£ط¶ظپ ط³ظٹط§ط±ط© ظˆط§ط­ط¯ط© ط¹ظ„ظ‰ ط§ظ„ط£ظ‚ظ„ ظ‚ط¨ظ„ طھظ†ط²ظٹظ„ ط§ظ„ظ‚ط§ظ„ط¨.');
       setNoticeIsError(true);
       return;
     }
     const ExcelJS = (await import('exceljs')).default;
     const normalizedPlates = data.vehicles.map((vehicle) => vehicle.plate.trim().toLocaleLowerCase('ar-EG'));
     if (new Set(normalizedPlates).size !== normalizedPlates.length) {
-      throw new Error('لا يمكن إنشاء القائمة المنسدلة لوجود أرقام لوحات مكررة. صحح أرقام اللوحات أولًا.');
+      throw new Error('ظ„ط§ ظٹظ…ظƒظ† ط¥ظ†ط´ط§ط، ط§ظ„ظ‚ط§ط¦ظ…ط© ط§ظ„ظ…ظ†ط³ط¯ظ„ط© ظ„ظˆط¬ظˆط¯ ط£ط±ظ‚ط§ظ… ظ„ظˆط­ط§طھ ظ…ظƒط±ط±ط©. طµط­ط­ ط£ط±ظ‚ط§ظ… ط§ظ„ظ„ظˆط­ط§طھ ط£ظˆظ„ظ‹ط§.');
     }
     const workbook = new ExcelJS.Workbook();
-    workbook.creator = 'مراقبة سيارات شركة أبو غالي';
-    workbook.subject = 'قالب بيانات ومصروفات جميع السيارات';
+    workbook.creator = 'ظ…ط±ط§ظ‚ط¨ط© ط³ظٹط§ط±ط§طھ ط´ط±ظƒط© ط£ط¨ظˆ ط؛ط§ظ„ظٹ';
+    workbook.subject = 'ظ‚ط§ظ„ط¨ ط¨ظٹط§ظ†ط§طھ ظˆظ…طµط±ظˆظپط§طھ ط¬ظ…ظٹط¹ ط§ظ„ط³ظٹط§ط±ط§طھ';
     workbook.calcProperties.fullCalcOnLoad = true;
 
-    const vehicleSheet = workbook.addWorksheet('بيانات السيارات', { views: [{ rightToLeft: true, showGridLines: false, state: 'frozen', ySplit: 1 }] });
-    const vehicleHeaders = ['معرف السيارة', 'اللوحة', 'اسم السيارة', 'السائق', 'بداية العداد', 'معدل الاستهلاك (كم/لتر)', 'القراءة السابقة الافتراضية'];
+    const vehicleSheet = workbook.addWorksheet('ط¨ظٹط§ظ†ط§طھ ط§ظ„ط³ظٹط§ط±ط§طھ', { views: [{ rightToLeft: true, showGridLines: false, state: 'frozen', ySplit: 1 }] });
+    const vehicleHeaders = ['ظ…ط¹ط±ظپ ط§ظ„ط³ظٹط§ط±ط©', 'ط§ظ„ظ„ظˆط­ط©', 'ط§ط³ظ… ط§ظ„ط³ظٹط§ط±ط©', 'ط§ظ„ط³ط§ط¦ظ‚', 'ط¨ط¯ط§ظٹط© ط§ظ„ط¹ط¯ط§ط¯', 'ظ…ط¹ط¯ظ„ ط§ظ„ط§ط³طھظ‡ظ„ط§ظƒ (ظƒظ…/ظ„طھط±)', 'ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط³ط§ط¨ظ‚ط© ط§ظ„ط§ظپطھط±ط§ط¶ظٹط©'];
     vehicleSheet.columns = [24, 20, 26, 24, 18, 24, 26].map((width) => ({ width }));
     vehicleSheet.addRow(vehicleHeaders);
     data.vehicles.forEach((vehicle) => {
@@ -3141,34 +3141,34 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
       column.width = 0.01;
     });
     vehicleSheet.autoFilter = { from: { row: 1, column: 1 }, to: { row: data.vehicles.length + 1, column: vehicleHeaders.length } };
-    workbook.definedNames.add(`'بيانات السيارات'!$B$2:$B$${data.vehicles.length + 1}`, 'VehiclePlates');
+    workbook.definedNames.add(`'ط¨ظٹط§ظ†ط§طھ ط§ظ„ط³ظٹط§ط±ط§طھ'!$B$2:$B$${data.vehicles.length + 1}`, 'VehiclePlates');
 
     const entryHeaders = [
-      'معرف السيارة', 'اللوحة', 'معرف الحركة', 'رقم المستند', 'التاريخ', 'السائق', 'المسار',
-      'قراءة سابقة', 'قراءة حالية', 'التموين الفعلي',
-      ...expenseFields.map((field) => compactExpenseHeaders[field.key]), 'ملاحظات',
+      'ظ…ط¹ط±ظپ ط§ظ„ط³ظٹط§ط±ط©', 'ط§ظ„ظ„ظˆط­ط©', 'ظ…ط¹ط±ظپ ط§ظ„ط­ط±ظƒط©', 'ط±ظ‚ظ… ط§ظ„ظ…ط³طھظ†ط¯', 'ط§ظ„طھط§ط±ظٹط®', 'ط§ظ„ط³ط§ط¦ظ‚', 'ط§ظ„ظ…ط³ط§ط±',
+      'ظ‚ط±ط§ط،ط© ط³ط§ط¨ظ‚ط©', 'ظ‚ط±ط§ط،ط© ط­ط§ظ„ظٹط©', 'ط§ظ„طھظ…ظˆظٹظ† ط§ظ„ظپط¹ظ„ظٹ',
+      ...expenseFields.map((field) => compactExpenseHeaders[field.key]), 'ظ…ظ„ط§ط­ط¸ط§طھ',
     ];
     const entryInputColumns = new Set([4, 5, 6, 7, 9]);
     for (let columnNumber = 10; columnNumber <= entryHeaders.length; columnNumber += 1) {
       entryInputColumns.add(columnNumber);
     }
     const entryColumnWidths = [24, 20, 25, 18, 16, 22, 24, 18, 18, 24, ...expenseFields.map(() => 18), 28];
-    const usedVehicleSheetNames = new Set(['بيانات السيارات'.toLocaleLowerCase('ar-EG')]);
+    const usedVehicleSheetNames = new Set(['ط¨ظٹط§ظ†ط§طھ ط§ظ„ط³ظٹط§ط±ط§طھ'.toLocaleLowerCase('ar-EG')]);
     data.vehicles.forEach((vehicle) => {
       const entrySheet = workbook.addWorksheet(createVehicleWorksheetName(vehicle.plate, usedVehicleSheetNames), {
         views: [{ rightToLeft: true, showGridLines: false, state: 'frozen', ySplit: 4, xSplit: 3 }],
       });
       entrySheet.columns = entryColumnWidths.map((width) => ({ width }));
       entrySheet.mergeCells(1, 1, 1, entryHeaders.length);
-      entrySheet.getCell(1, 1).value = `سجل السيارة - ${vehicle.plate} - ${vehicle.name}`;
+      entrySheet.getCell(1, 1).value = `ط³ط¬ظ„ ط§ظ„ط³ظٹط§ط±ط© - ${vehicle.plate} - ${vehicle.name}`;
       entrySheet.getCell(1, 1).font = { name: 'Arial', size: 15, bold: true, color: { argb: 'FFFFFFFF' } };
       entrySheet.getCell(1, 1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF176B64' } };
       entrySheet.getCell(1, 1).alignment = { horizontal: 'center', vertical: 'middle' };
       entrySheet.getRow(1).height = 34;
-      entrySheet.addRow(['معرف السيارة', vehicle.id, 'رقم اللوحة', vehicle.plate, 'اسم السيارة', vehicle.name]);
-      entrySheet.addRow(['معدل الاستهلاك (كم/لتر)', vehicle.kmPerLiter, 'بداية العداد', vehicle.openingOdometer, 'القراءة السابقة الافتراضية', summaries.find((summary) => summary.vehicle.id === vehicle.id)?.lastOdometer ?? vehicle.openingOdometer]);
+      entrySheet.addRow(['ظ…ط¹ط±ظپ ط§ظ„ط³ظٹط§ط±ط©', vehicle.id, 'ط±ظ‚ظ… ط§ظ„ظ„ظˆط­ط©', vehicle.plate, 'ط§ط³ظ… ط§ظ„ط³ظٹط§ط±ط©', vehicle.name]);
+      entrySheet.addRow(['ظ…ط¹ط¯ظ„ ط§ظ„ط§ط³طھظ‡ظ„ط§ظƒ (ظƒظ…/ظ„طھط±)', vehicle.kmPerLiter, 'ط¨ط¯ط§ظٹط© ط§ظ„ط¹ط¯ط§ط¯', vehicle.openingOdometer, 'ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط³ط§ط¨ظ‚ط© ط§ظ„ط§ظپطھط±ط§ط¶ظٹط©', summaries.find((summary) => summary.vehicle.id === vehicle.id)?.lastOdometer ?? vehicle.openingOdometer]);
       entrySheet.mergeCells(3, 7, 3, entryHeaders.length);
-      entrySheet.getCell(3, 7).value = 'الورقة خاصة بهذه السيارة. اختر رقم اللوحة في صف جديد، وسيظهر معرّف السيارة والعداد السابق تلقائيًا.';
+      entrySheet.getCell(3, 7).value = 'ط§ظ„ظˆط±ظ‚ط© ط®ط§طµط© ط¨ظ‡ط°ظ‡ ط§ظ„ط³ظٹط§ط±ط©. ط§ط®طھط± ط±ظ‚ظ… ط§ظ„ظ„ظˆط­ط© ظپظٹ طµظپ ط¬ط¯ظٹط¯طŒ ظˆط³ظٹط¸ظ‡ط± ظ…ط¹ط±ظ‘ظپ ط§ظ„ط³ظٹط§ط±ط© ظˆط§ظ„ط¹ط¯ط§ط¯ ط§ظ„ط³ط§ط¨ظ‚ طھظ„ظ‚ط§ط¦ظٹظ‹ط§.';
       entrySheet.getCell(3, 7).font = { name: 'Arial', size: 10, italic: true, color: { argb: 'FF52675E' } };
       entrySheet.getCell(3, 7).alignment = { horizontal: 'right', vertical: 'middle', wrapText: true };
       entrySheet.getRow(3).height = 28;
@@ -3199,20 +3199,20 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
           allowBlank: true,
           formulae: ['=VehiclePlates'],
           showErrorMessage: true,
-          errorTitle: 'رقم لوحة غير موجود',
-          error: 'اختر رقم لوحة من السيارات المسجلة في ورقة بيانات السيارات.',
+          errorTitle: 'ط±ظ‚ظ… ظ„ظˆط­ط© ط؛ظٹط± ظ…ظˆط¬ظˆط¯',
+          error: 'ط§ط®طھط± ط±ظ‚ظ… ظ„ظˆط­ط© ظ…ظ† ط§ظ„ط³ظٹط§ط±ط§طھ ط§ظ„ظ…ط³ط¬ظ„ط© ظپظٹ ظˆط±ظ‚ط© ط¨ظٹط§ظ†ط§طھ ط§ظ„ط³ظٹط§ط±ط§طھ.',
           showInputMessage: true,
-          promptTitle: 'اختيار السيارة',
-          prompt: 'سيظهر معرّف السيارة والعداد السابق تلقائيًا.',
+          promptTitle: 'ط§ط®طھظٹط§ط± ط§ظ„ط³ظٹط§ط±ط©',
+          prompt: 'ط³ظٹط¸ظ‡ط± ظ…ط¹ط±ظ‘ظپ ط§ظ„ط³ظٹط§ط±ط© ظˆط§ظ„ط¹ط¯ط§ط¯ ط§ظ„ط³ط§ط¨ظ‚ طھظ„ظ‚ط§ط¦ظٹظ‹ط§.',
         };
         if (row.getCell(3).value === null || row.getCell(3).value === undefined) {
           row.getCell(1).value = {
-            formula: `IF(B${rowNumber}="","",IFERROR(INDEX('بيانات السيارات'!$A$2:$A$${data.vehicles.length + 1},MATCH(B${rowNumber},'بيانات السيارات'!$B$2:$B$${data.vehicles.length + 1},0)),""))`,
+            formula: `IF(B${rowNumber}="","",IFERROR(INDEX('ط¨ظٹط§ظ†ط§طھ ط§ظ„ط³ظٹط§ط±ط§طھ'!$A$2:$A$${data.vehicles.length + 1},MATCH(B${rowNumber},'ط¨ظٹط§ظ†ط§طھ ط§ظ„ط³ظٹط§ط±ط§طھ'!$B$2:$B$${data.vehicles.length + 1},0)),""))`,
           };
           const previousRowsEnd = rowNumber - 1;
           const previousReadingFormula = previousRowsEnd >= 5
-            ? `IFERROR(LOOKUP(2,1/(($B$5:B${previousRowsEnd}=B${rowNumber})*($I$5:I${previousRowsEnd}<>"")),$I$5:I${previousRowsEnd}),VLOOKUP(B${rowNumber},'بيانات السيارات'!$B$2:$G$${data.vehicles.length + 1},6,FALSE))`
-            : `VLOOKUP(B${rowNumber},'بيانات السيارات'!$B$2:$G$${data.vehicles.length + 1},6,FALSE)`;
+            ? `IFERROR(LOOKUP(2,1/(($B$5:B${previousRowsEnd}=B${rowNumber})*($I$5:I${previousRowsEnd}<>"")),$I$5:I${previousRowsEnd}),VLOOKUP(B${rowNumber},'ط¨ظٹط§ظ†ط§طھ ط§ظ„ط³ظٹط§ط±ط§طھ'!$B$2:$G$${data.vehicles.length + 1},6,FALSE))`
+            : `VLOOKUP(B${rowNumber},'ط¨ظٹط§ظ†ط§طھ ط§ظ„ط³ظٹط§ط±ط§طھ'!$B$2:$G$${data.vehicles.length + 1},6,FALSE)`;
           row.getCell(8).value = { formula: `IF(B${rowNumber}="","",IFERROR(${previousReadingFormula},""))` };
         }
         entryInputColumns.forEach((columnNumber) => {
@@ -3233,7 +3233,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     const url = URL.createObjectURL(new Blob([buffer as BlobPart], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'قالب-جميع-السيارات.xlsx';
+    link.download = 'ظ‚ط§ظ„ط¨-ط¬ظ…ظٹط¹-ط§ظ„ط³ظٹط§ط±ط§طھ.xlsx';
     link.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
@@ -3246,21 +3246,21 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     setIsImportingAllVehicleData(true);
     setNoticeIsError(false);
     try {
-      if (!/\.xlsx$/i.test(file.name)) throw new Error('قالب جميع السيارات يجب أن يكون بصيغة Excel (.xlsx).');
+      if (!/\.xlsx$/i.test(file.name)) throw new Error('ظ‚ط§ظ„ط¨ ط¬ظ…ظٹط¹ ط§ظ„ط³ظٹط§ط±ط§طھ ظٹط¬ط¨ ط£ظ† ظٹظƒظˆظ† ط¨طµظٹط؛ط© Excel (.xlsx).');
       const ExcelJS = (await import('exceljs')).default;
       const workbook = new ExcelJS.Workbook();
       await workbook.xlsx.load(await file.arrayBuffer());
-      const vehicleSheet = workbook.getWorksheet('بيانات السيارات');
-      if (!vehicleSheet) throw new Error('لم أجد ورقة «بيانات السيارات» في الملف.');
+      const vehicleSheet = workbook.getWorksheet('ط¨ظٹط§ظ†ط§طھ ط§ظ„ط³ظٹط§ط±ط§طھ');
+      if (!vehicleSheet) throw new Error('ظ„ظ… ط£ط¬ط¯ ظˆط±ظ‚ط© آ«ط¨ظٹط§ظ†ط§طھ ط§ظ„ط³ظٹط§ط±ط§طھآ» ظپظٹ ط§ظ„ظ…ظ„ظپ.');
       const vehicleRows = worksheetToRows(vehicleSheet);
       const vehicleHeaders = normalizeTemplateHeaders(vehicleRows[0] || []);
-      const requiredVehicleHeaders = ['رقم اللوحة', 'اسم السيارة', 'اسم السائق', 'بداية العداد', 'معدل الاستهلاك (كم/لتر)'];
+      const requiredVehicleHeaders = ['ط±ظ‚ظ… ط§ظ„ظ„ظˆط­ط©', 'ط§ط³ظ… ط§ظ„ط³ظٹط§ط±ط©', 'ط§ط³ظ… ط§ظ„ط³ط§ط¦ظ‚', 'ط¨ط¯ط§ظٹط© ط§ظ„ط¹ط¯ط§ط¯', 'ظ…ط¹ط¯ظ„ ط§ظ„ط§ط³طھظ‡ظ„ط§ظƒ (ظƒظ…/ظ„طھط±)'];
       const missingVehicleHeaders = requiredVehicleHeaders.filter((header) => !vehicleHeaders.includes(header));
-      if (missingVehicleHeaders.length) throw new Error(`أعمدة بيانات السيارات الناقصة: ${missingVehicleHeaders.join('، ')}`);
+      if (missingVehicleHeaders.length) throw new Error(`ط£ط¹ظ…ط¯ط© ط¨ظٹط§ظ†ط§طھ ط§ظ„ط³ظٹط§ط±ط§طھ ط§ظ„ظ†ط§ظ‚طµط©: ${missingVehicleHeaders.join('طŒ ')}`);
       const requiredEntryHeaders = [
-        'رقم اللوحة', 'معرف الحركة', 'التاريخ', 'اسم السائق', 'خط السير',
-        'القراءة السابقة', 'القراءة الحالية', 'مصروف الوقود الفعلي (جنيه)', 'التفصيل',
-        ...expenseFields.map((field) => `${field.label} (جنيه)`),
+        'ط±ظ‚ظ… ط§ظ„ظ„ظˆط­ط©', 'ظ…ط¹ط±ظپ ط§ظ„ط­ط±ظƒط©', 'ط§ظ„طھط§ط±ظٹط®', 'ط§ط³ظ… ط§ظ„ط³ط§ط¦ظ‚', 'ط®ط· ط§ظ„ط³ظٹط±',
+        'ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط³ط§ط¨ظ‚ط©', 'ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط­ط§ظ„ظٹط©', 'ظ…طµط±ظˆظپ ط§ظ„ظˆظ‚ظˆط¯ ط§ظ„ظپط¹ظ„ظٹ (ط¬ظ†ظٹظ‡)', 'ط§ظ„طھظپطµظٹظ„',
+        ...expenseFields.map((field) => `${field.label} (ط¬ظ†ظٹظ‡)`),
       ];
 
       const normalizePlate = (plate: string) => plate.trim().toLocaleLowerCase('ar-EG');
@@ -3269,36 +3269,36 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
       const seenVehicleIds = new Set<string>();
       for (const [index, row] of vehicleRows.slice(1).entries()) {
         const value = (header: string) => (row[vehicleHeaders.indexOf(header)] || '').trim();
-        const plate = value('رقم اللوحة');
+        const plate = value('ط±ظ‚ظ… ط§ظ„ظ„ظˆط­ط©');
         if (!plate && !row.some((cell) => cell.trim())) continue;
         const lineNumber = index + 2;
         const existing = vehiclesByPlate.get(normalizePlate(plate));
         if (!existing) {
-          throw new Error(`ورقة السيارات، صف ${lineNumber}: رقم اللوحة غير موجود`);
+          throw new Error(`ظˆط±ظ‚ط© ط§ظ„ط³ظٹط§ط±ط§طھطŒ طµظپ ${lineNumber}: ط±ظ‚ظ… ط§ظ„ظ„ظˆط­ط© ط؛ظٹط± ظ…ظˆط¬ظˆط¯`);
         }
         if (seenVehicleIds.has(existing.id)) {
-          throw new Error(`ورقة السيارات، صف ${lineNumber}: رقم اللوحة مكرر`);
+          throw new Error(`ظˆط±ظ‚ط© ط§ظ„ط³ظٹط§ط±ط§طھطŒ طµظپ ${lineNumber}: ط±ظ‚ظ… ط§ظ„ظ„ظˆط­ط© ظ…ظƒط±ط±`);
         }
         seenVehicleIds.add(existing.id);
-        const name = value('اسم السيارة');
-        const driver = value('اسم السائق');
-        const openingText = value('بداية العداد');
-        const rateText = value('معدل الاستهلاك (كم/لتر)');
+        const name = value('ط§ط³ظ… ط§ظ„ط³ظٹط§ط±ط©');
+        const driver = value('ط§ط³ظ… ط§ظ„ط³ط§ط¦ظ‚');
+        const openingText = value('ط¨ط¯ط§ظٹط© ط§ظ„ط¹ط¯ط§ط¯');
+        const rateText = value('ظ…ط¹ط¯ظ„ ط§ظ„ط§ط³طھظ‡ظ„ط§ظƒ (ظƒظ…/ظ„طھط±)');
         const openingOdometer = parseTemplateNumber(openingText);
         const kmPerLiter = parseTemplateNumber(rateText);
         const errors: string[] = [];
-        if (!name) errors.push('اسم السيارة مطلوب');
-        if (!openingText || !Number.isFinite(openingOdometer) || openingOdometer < 0) errors.push('بداية العداد غير صحيحة');
-        if (!rateText || !Number.isFinite(kmPerLiter) || kmPerLiter <= 0) errors.push('معدل الاستهلاك يجب أن يكون أكبر من صفر');
+        if (!name) errors.push('ط§ط³ظ… ط§ظ„ط³ظٹط§ط±ط© ظ…ط·ظ„ظˆط¨');
+        if (!openingText || !Number.isFinite(openingOdometer) || openingOdometer < 0) errors.push('ط¨ط¯ط§ظٹط© ط§ظ„ط¹ط¯ط§ط¯ ط؛ظٹط± طµط­ظٹط­ط©');
+        if (!rateText || !Number.isFinite(kmPerLiter) || kmPerLiter <= 0) errors.push('ظ…ط¹ط¯ظ„ ط§ظ„ط§ط³طھظ‡ظ„ط§ظƒ ظٹط¬ط¨ ط£ظ† ظٹظƒظˆظ† ط£ظƒط¨ط± ظ…ظ† طµظپط±');
         if (errors.length) {
-          throw new Error(`ورقة السيارات، صف ${lineNumber}: ${errors.join('، ')}`);
+          throw new Error(`ظˆط±ظ‚ط© ط§ظ„ط³ظٹط§ط±ط§طھطŒ طµظپ ${lineNumber}: ${errors.join('طŒ ')}`);
         }
         importedVehicles.set(existing.id, {
           ...existing, plate, name, driver, openingOdometer, kmPerLiter,
         });
       }
       const missingVehicle = data.vehicles.find((vehicle) => !importedVehicles.has(vehicle.id));
-      if (missingVehicle) throw new Error(`القالب لا يحتوي على بيانات السيارة ذات اللوحة ${missingVehicle.plate}`);
+      if (missingVehicle) throw new Error(`ط§ظ„ظ‚ط§ظ„ط¨ ظ„ط§ ظٹط­طھظˆظٹ ط¹ظ„ظ‰ ط¨ظٹط§ظ†ط§طھ ط§ظ„ط³ظٹط§ط±ط© ط°ط§طھ ط§ظ„ظ„ظˆط­ط© ${missingVehicle.plate}`);
 
       const existingEntriesById = new Map(data.entries.map((entry) => [entry.id, entry]));
       const seenEntryIds = new Set<string>();
@@ -3313,36 +3313,36 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
         const existingVehicle = vehiclesByPlate.get(normalizePlate(plate));
         const vehicleId = existingVehicle?.id || '';
         const vehicle = vehicleId ? importedVehicles.get(vehicleId) : undefined;
-        if (normalizeTemplateHeader(metadata[2] || '') !== 'رقم اللوحة' || !plate || !vehicle || !existingVehicle) {
-          throw new Error(`ورقة «${sheet.name}»: رقم اللوحة غير صحيح أو لا يطابق ورقة بيانات السيارات`);
+        if (normalizeTemplateHeader(metadata[2] || '') !== 'ط±ظ‚ظ… ط§ظ„ظ„ظˆط­ط©' || !plate || !vehicle || !existingVehicle) {
+          throw new Error(`ظˆط±ظ‚ط© آ«${sheet.name}آ»: ط±ظ‚ظ… ط§ظ„ظ„ظˆط­ط© ط؛ظٹط± طµط­ظٹط­ ط£ظˆ ظ„ط§ ظٹط·ط§ط¨ظ‚ ظˆط±ظ‚ط© ط¨ظٹط§ظ†ط§طھ ط§ظ„ط³ظٹط§ط±ط§طھ`);
         }
         if (seenSheetVehicleIds.has(vehicleId)) {
-          throw new Error(`ورقة «${sheet.name}»: يوجد أكثر من ورقة للسيارة نفسها`);
+          throw new Error(`ظˆط±ظ‚ط© آ«${sheet.name}آ»: ظٹظˆط¬ط¯ ط£ظƒط«ط± ظ…ظ† ظˆط±ظ‚ط© ظ„ظ„ط³ظٹط§ط±ط© ظ†ظپط³ظ‡ط§`);
         }
         seenSheetVehicleIds.add(vehicleId);
 
         const entryHeaderIndex = rows.findIndex((row) => {
           const headers = normalizeTemplateHeaders(row);
-          return headers.includes('معرف الحركة') && headers.includes('التاريخ');
+          return headers.includes('ظ…ط¹ط±ظپ ط§ظ„ط­ط±ظƒط©') && headers.includes('ط§ظ„طھط§ط±ظٹط®');
         });
         if (entryHeaderIndex < 0) {
-          throw new Error(`ورقة «${sheet.name}»: لم أجد عناوين سجل الحركات`);
+          throw new Error(`ظˆط±ظ‚ط© آ«${sheet.name}آ»: ظ„ظ… ط£ط¬ط¯ ط¹ظ†ط§ظˆظٹظ† ط³ط¬ظ„ ط§ظ„ط­ط±ظƒط§طھ`);
         }
         const entryHeaders = normalizeTemplateHeaders(rows[entryHeaderIndex]);
         const missingEntryHeaders = requiredEntryHeaders.filter((header) => !entryHeaders.includes(header));
         if (missingEntryHeaders.length) {
-          throw new Error(`ورقة «${sheet.name}»: الأعمدة الناقصة ${missingEntryHeaders.join('، ')}`);
+          throw new Error(`ظˆط±ظ‚ط© آ«${sheet.name}آ»: ط§ظ„ط£ط¹ظ…ط¯ط© ط§ظ„ظ†ط§ظ‚طµط© ${missingEntryHeaders.join('طŒ ')}`);
         }
         const column = (header: string) => entryHeaders.indexOf(header);
         for (const [index, row] of rows.slice(entryHeaderIndex + 1).entries()) {
           const value = (header: string) => (row[column(header)] || '').trim();
-          const dateText = value('التاريخ');
-          const startText = value('القراءة السابقة');
-          const currentText = value('القراءة الحالية');
+          const dateText = value('ط§ظ„طھط§ط±ظٹط®');
+          const startText = value('ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط³ط§ط¨ظ‚ط©');
+          const currentText = value('ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط­ط§ظ„ظٹط©');
           const hasMovementData = [
-            'معرف الحركة', 'رقم المستند', 'التاريخ', 'اسم السائق', 'خط السير', 'القراءة السابقة',
-            'القراءة الحالية', 'مصروف الوقود الفعلي (جنيه)', 'التفصيل',
-            ...expenseFields.map((field) => `${field.label} (جنيه)`),
+            'ظ…ط¹ط±ظپ ط§ظ„ط­ط±ظƒط©', 'ط±ظ‚ظ… ط§ظ„ظ…ط³طھظ†ط¯', 'ط§ظ„طھط§ط±ظٹط®', 'ط§ط³ظ… ط§ظ„ط³ط§ط¦ظ‚', 'ط®ط· ط§ظ„ط³ظٹط±', 'ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط³ط§ط¨ظ‚ط©',
+            'ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط­ط§ظ„ظٹط©', 'ظ…طµط±ظˆظپ ط§ظ„ظˆظ‚ظˆط¯ ط§ظ„ظپط¹ظ„ظٹ (ط¬ظ†ظٹظ‡)', 'ط§ظ„طھظپطµظٹظ„',
+            ...expenseFields.map((field) => `${field.label} (ط¬ظ†ظٹظ‡)`),
           ].some((header) => value(header) !== '');
           if (!hasMovementData) continue;
           if (!dateText || !startText || !currentText) {
@@ -3352,32 +3352,32 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
           const lineNumber = index + entryHeaderIndex + 2;
           const rowVehicleId = vehicleId;
           const rowVehicle = vehicle;
-          const rowPlate = value('رقم اللوحة');
+          const rowPlate = value('ط±ظ‚ظ… ط§ظ„ظ„ظˆط­ط©');
           const errors: string[] = [];
-          if (rowPlate && normalizePlate(rowPlate) !== normalizePlate(rowVehicle.plate)) errors.push('رقم اللوحة لا تطابق هذه الورقة');
+          if (rowPlate && normalizePlate(rowPlate) !== normalizePlate(rowVehicle.plate)) errors.push('ط±ظ‚ظ… ط§ظ„ظ„ظˆط­ط© ظ„ط§ طھط·ط§ط¨ظ‚ ظ‡ط°ظ‡ ط§ظ„ظˆط±ظ‚ط©');
           const date = normalizeTemplateDate(dateText);
-          if (!date) errors.push('التاريخ غير صحيح');
+          if (!date) errors.push('ط§ظ„طھط§ط±ظٹط® ط؛ظٹط± طµط­ظٹط­');
           const start = parseTemplateNumber(startText);
           const current = parseTemplateNumber(currentText);
-          if (!Number.isFinite(start) || start < 0) errors.push('القراءة السابقة غير صحيحة');
-          if (!Number.isFinite(current) || current < 0 || current < start) errors.push('القراءة الحالية يجب أن تكون أكبر من أو تساوي القراءة السابقة');
-          const fuelText = value('مصروف الوقود الفعلي (جنيه)');
+          if (!Number.isFinite(start) || start < 0) errors.push('ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط³ط§ط¨ظ‚ط© ط؛ظٹط± طµط­ظٹط­ط©');
+          if (!Number.isFinite(current) || current < 0 || current < start) errors.push('ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط­ط§ظ„ظٹط© ظٹط¬ط¨ ط£ظ† طھظƒظˆظ† ط£ظƒط¨ط± ظ…ظ† ط£ظˆ طھط³ط§ظˆظٹ ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط³ط§ط¨ظ‚ط©');
+          const fuelText = value('ظ…طµط±ظˆظپ ط§ظ„ظˆظ‚ظˆط¯ ط§ظ„ظپط¹ظ„ظٹ (ط¬ظ†ظٹظ‡)');
           const actualFuelValue = fuelText ? parseTemplateNumber(fuelText) : 0;
-          if (!Number.isFinite(actualFuelValue) || actualFuelValue < 0) errors.push('مصروف الوقود غير صحيح');
+          if (!Number.isFinite(actualFuelValue) || actualFuelValue < 0) errors.push('ظ…طµط±ظˆظپ ط§ظ„ظˆظ‚ظˆط¯ ط؛ظٹط± طµط­ظٹط­');
           const expenses = {} as ExpenseBreakdown;
           expenseFields.forEach((field) => {
-            const rawAmount = value(`${field.label} (جنيه)`);
+            const rawAmount = value(`${field.label} (ط¬ظ†ظٹظ‡)`);
             const amount = rawAmount ? parseTemplateNumber(rawAmount) : 0;
-            if (!Number.isFinite(amount) || amount < 0) errors.push(`${field.label} غير صحيح`);
+            if (!Number.isFinite(amount) || amount < 0) errors.push(`${field.label} ط؛ظٹط± طµط­ظٹط­`);
             else expenses[field.key] = Math.round(amount);
           });
-          const suppliedId = value('معرف الحركة');
+          const suppliedId = value('ظ…ط¹ط±ظپ ط§ظ„ط­ط±ظƒط©');
           const oldEntry = suppliedId ? existingEntriesById.get(suppliedId) : undefined;
-          if (oldEntry && oldEntry.vehicleId !== rowVehicleId) errors.push('معرف الحركة تابع لسيارة أخرى');
-          if (!value('رقم المستند') && !oldEntry?.documentNumber) errors.push('رقم المستند مطلوب');
-          if (suppliedId && seenEntryIds.has(suppliedId)) errors.push('معرف الحركة مكرر داخل الملف');
+          if (oldEntry && oldEntry.vehicleId !== rowVehicleId) errors.push('ظ…ط¹ط±ظپ ط§ظ„ط­ط±ظƒط© طھط§ط¨ط¹ ظ„ط³ظٹط§ط±ط© ط£ط®ط±ظ‰');
+          if (!value('ط±ظ‚ظ… ط§ظ„ظ…ط³طھظ†ط¯') && !oldEntry?.documentNumber) errors.push('ط±ظ‚ظ… ط§ظ„ظ…ط³طھظ†ط¯ ظ…ط·ظ„ظˆط¨');
+          if (suppliedId && seenEntryIds.has(suppliedId)) errors.push('ظ…ط¹ط±ظپ ط§ظ„ط­ط±ظƒط© ظ…ظƒط±ط± ط¯ط§ط®ظ„ ط§ظ„ظ…ظ„ظپ');
           if (errors.length) {
-            throw new Error(`ورقة «${sheet.name}»، صف ${lineNumber}: ${errors.join('، ')}`);
+            throw new Error(`ظˆط±ظ‚ط© آ«${sheet.name}آ»طŒ طµظپ ${lineNumber}: ${errors.join('طŒ ')}`);
           }
           if (suppliedId) seenEntryIds.add(suppliedId);
           const id = oldEntry ? suppliedId : `e${Date.now()}-${lineNumber}-${rowVehicleId}`;
@@ -3387,14 +3387,14 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
             id, vehicleId: rowVehicleId, date: date || '', startOdometer: start, currentOdometer: current, liters,
             allowancePricePerLiter,
             pricePerLiter: liters > 0 ? actualFuelValue / liters : 0, fuelActualValue: actualFuelValue,
-            driver: value('اسم السائق'), route: value('خط السير'),
-            allowanceValue: allowanceCost(liters, allowancePricePerLiter), expenses, note: value('التفصيل'),
-            documentNumber: value('رقم المستند') || oldEntry?.documentNumber || '',
+            driver: value('ط§ط³ظ… ط§ظ„ط³ط§ط¦ظ‚'), route: value('ط®ط· ط§ظ„ط³ظٹط±'),
+            allowanceValue: allowanceCost(liters, allowancePricePerLiter), expenses, note: value('ط§ظ„طھظپطµظٹظ„'),
+            documentNumber: value('ط±ظ‚ظ… ط§ظ„ظ…ط³طھظ†ط¯') || oldEntry?.documentNumber || '',
           });
         }
       }
       const missingVehicleSheet = data.vehicles.find((vehicle) => !seenSheetVehicleIds.has(vehicle.id));
-      if (missingVehicleSheet) throw new Error(`القالب لا يحتوي على ورقة مستقلة للسيارة ذات اللوحة ${missingVehicleSheet.plate}`);
+      if (missingVehicleSheet) throw new Error(`ط§ظ„ظ‚ط§ظ„ط¨ ظ„ط§ ظٹط­طھظˆظٹ ط¹ظ„ظ‰ ظˆط±ظ‚ط© ظ…ط³طھظ‚ظ„ط© ظ„ظ„ط³ظٹط§ط±ط© ط°ط§طھ ط§ظ„ظ„ظˆط­ط© ${missingVehicleSheet.plate}`);
 
       const importedById = new Map(importedEntries.map((entry) => [entry.id, entry]));
       const currentEntryIds = new Set(data.entries.map((entry) => entry.id));
@@ -3413,17 +3413,17 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
           if (previousLocalData === null) localStorage.removeItem(STORAGE_KEY);
           else localStorage.setItem(STORAGE_KEY, previousLocalData);
           setCloudSyncState('conflict');
-          throw new Error('يوجد نسخة أحدث للبيانات على السحابة من جهاز آخر. لم يتم الاستيراد. أعد تحميل الصفحة لاسترجاع النسخة الأحدث ثم حاول مجدداً.');
+          throw new Error('ظٹظˆط¬ط¯ ظ†ط³ط®ط© ط£ط­ط¯ط« ظ„ظ„ط¨ظٹط§ظ†ط§طھ ط¹ظ„ظ‰ ط§ظ„ط³ط­ط§ط¨ط© ظ…ظ† ط¬ظ‡ط§ط² ط¢ط®ط±. ظ„ظ… ظٹطھظ… ط§ظ„ط§ط³طھظٹط±ط§ط¯. ط£ط¹ط¯ طھط­ظ…ظٹظ„ ط§ظ„طµظپط­ط© ظ„ط§ط³طھط±ط¬ط§ط¹ ط§ظ„ظ†ط³ط®ط© ط§ظ„ط£ط­ط¯ط« ط«ظ… ط­ط§ظˆظ„ ظ…ط¬ط¯ط¯ط§ظ‹.');
         }
         if (result.status === 'network-error') {
           if (previousLocalData === null) localStorage.removeItem(STORAGE_KEY);
           else localStorage.setItem(STORAGE_KEY, previousLocalData);
-          throw new Error(`فشل حفظ الاستيراد في السحابة ولم تُعتمد التغييرات: ${result.error instanceof Error ? result.error.message : 'خطأ غير معروف'}`);
+          throw new Error(`ظپط´ظ„ ط­ظپط¸ ط§ظ„ط§ط³طھظٹط±ط§ط¯ ظپظٹ ط§ظ„ط³ط­ط§ط¨ط© ظˆظ„ظ… طھظڈط¹طھظ…ط¯ ط§ظ„طھط؛ظٹظٹط±ط§طھ: ${result.error instanceof Error ? result.error.message : 'ط®ط·ط£ ط؛ظٹط± ظ…ط¹ط±ظˆظپ'}`);
         }
         cloudFleetFingerprintRef.current = result.newFingerprint;
         lastSyncedFleetFingerprintRef.current = fleetDataFingerprint(nextData);
       } catch (error) {
-        if (!(error instanceof Error && error.message.startsWith('يوجد نسخة أحدث'))) {
+        if (!(error instanceof Error && error.message.startsWith('ظٹظˆط¬ط¯ ظ†ط³ط®ط© ط£ط­ط¯ط«'))) {
           if (previousLocalData === null) localStorage.removeItem(STORAGE_KEY);
           else localStorage.setItem(STORAGE_KEY, previousLocalData);
         }
@@ -3431,10 +3431,10 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
       }
       setData(nextData);
       setNoticeIsError(false);
-      setNotice(`تم استيراد ${importedVehicles.size} سيارة و${importedEntries.length} حركة. تم تخطي ${skippedRows} صفوف غير مكتملة. تم ربط كل حركة بمعرف السيارة ورقم لوحتها.`);
+      setNotice(`طھظ… ط§ط³طھظٹط±ط§ط¯ ${importedVehicles.size} ط³ظٹط§ط±ط© ظˆ${importedEntries.length} ط­ط±ظƒط©. طھظ… طھط®ط·ظٹ ${skippedRows} طµظپظˆظپ ط؛ظٹط± ظ…ظƒطھظ…ظ„ط©. طھظ… ط±ط¨ط· ظƒظ„ ط­ط±ظƒط© ط¨ظ…ط¹ط±ظپ ط§ظ„ط³ظٹط§ط±ط© ظˆط±ظ‚ظ… ظ„ظˆط­طھظ‡ط§.`);
     } catch (error) {
       setNoticeIsError(true);
-      setNotice(error instanceof Error ? error.message : 'تعذر استيراد ملف جميع السيارات.');
+      setNotice(error instanceof Error ? error.message : 'طھط¹ط°ط± ط§ط³طھظٹط±ط§ط¯ ظ…ظ„ظپ ط¬ظ…ظٹط¹ ط§ظ„ط³ظٹط§ط±ط§طھ.');
     } finally {
       setIsImportingAllVehicleData(false);
       input.value = '';
@@ -3446,20 +3446,20 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     console.info('Exporting Single Vehicle Template');
     const ExcelJS = (await import('exceljs')).default;
     const workbook = new ExcelJS.Workbook();
-    workbook.creator = 'مراقبة سيارات شركة أبو غالي';
-    workbook.subject = `قالب مصروفات السيارة ${selectedSummary.vehicle.plate}`;
+    workbook.creator = 'ظ…ط±ط§ظ‚ط¨ط© ط³ظٹط§ط±ط§طھ ط´ط±ظƒط© ط£ط¨ظˆ ط؛ط§ظ„ظٹ';
+    workbook.subject = `ظ‚ط§ظ„ط¨ ظ…طµط±ظˆظپط§طھ ط§ظ„ط³ظٹط§ط±ط© ${selectedSummary.vehicle.plate}`;
     workbook.calcProperties.fullCalcOnLoad = true;
-    const info = workbook.addWorksheet('بيانات السيارة', { views: [{ rightToLeft: true, showGridLines: false }] });
+    const info = workbook.addWorksheet('ط¨ظٹط§ظ†ط§طھ ط§ظ„ط³ظٹط§ط±ط©', { views: [{ rightToLeft: true, showGridLines: false }] });
     info.columns = Array.from({ length: 6 }, () => ({ width: 22 }));
     info.mergeCells('A1:F1');
-    info.getCell('A1').value = `قالب مصروفات السيارة - ${selectedSummary.vehicle.plate}`;
+    info.getCell('A1').value = `ظ‚ط§ظ„ط¨ ظ…طµط±ظˆظپط§طھ ط§ظ„ط³ظٹط§ط±ط© - ${selectedSummary.vehicle.plate}`;
     info.getCell('A1').font = { name: 'Arial', size: 16, bold: true, color: { argb: 'FFFFFFFF' } };
     info.getCell('A1').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF176B64' } };
     info.getCell('A1').alignment = { horizontal: 'center', vertical: 'middle' };
     info.getRow(1).height = 34;
     const infoRows: Array<[string, string | number, string, string | number, string, string | number]> = [
-      ['اللوحة', selectedSummary.vehicle.plate, 'اسم السيارة', selectedSummary.vehicle.name, 'السائق', selectedSummary.vehicle.driver],
-      ['بداية العداد', selectedSummary.vehicle.openingOdometer, 'معدل الاستهلاك (كم/لتر)', selectedSummary.vehicle.kmPerLiter, 'سعر التموين (جنيه/لتر)', fuelAllowanceRate(data)],
+      ['ط§ظ„ظ„ظˆط­ط©', selectedSummary.vehicle.plate, 'ط§ط³ظ… ط§ظ„ط³ظٹط§ط±ط©', selectedSummary.vehicle.name, 'ط§ظ„ط³ط§ط¦ظ‚', selectedSummary.vehicle.driver],
+      ['ط¨ط¯ط§ظٹط© ط§ظ„ط¹ط¯ط§ط¯', selectedSummary.vehicle.openingOdometer, 'ظ…ط¹ط¯ظ„ ط§ظ„ط§ط³طھظ‡ظ„ط§ظƒ (ظƒظ…/ظ„طھط±)', selectedSummary.vehicle.kmPerLiter, 'ط³ط¹ط± ط§ظ„طھظ…ظˆظٹظ† (ط¬ظ†ظٹظ‡/ظ„طھط±)', fuelAllowanceRate(data)],
     ];
     infoRows.forEach((values, rowIndex) => {
       const row = info.getRow(rowIndex + 3);
@@ -3479,16 +3479,16 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
       row.height = 25;
     });
     info.mergeCells('A6:F6');
-    info.getCell('A6').value = 'أدخل البيانات في الخانات الملونة بصفحة سجل السيارة. الأعمدة المحسوبة تتحدث تلقائيًا عند فتح الملف في Excel.';
+    info.getCell('A6').value = 'ط£ط¯ط®ظ„ ط§ظ„ط¨ظٹط§ظ†ط§طھ ظپظٹ ط§ظ„ط®ط§ظ†ط§طھ ط§ظ„ظ…ظ„ظˆظ†ط© ط¨طµظپط­ط© ط³ط¬ظ„ ط§ظ„ط³ظٹط§ط±ط©. ط§ظ„ط£ط¹ظ…ط¯ط© ط§ظ„ظ…ط­ط³ظˆط¨ط© طھطھط­ط¯ط« طھظ„ظ‚ط§ط¦ظٹظ‹ط§ ط¹ظ†ط¯ ظپطھط­ ط§ظ„ظ…ظ„ظپ ظپظٹ Excel.';
     info.getCell('A6').font = { name: 'Arial', size: 10, italic: true, color: { argb: 'FF64766D' } };
     info.getCell('A6').alignment = { horizontal: 'right', vertical: 'middle', wrapText: true };
     info.getRow(6).height = 30;
 
-    const sheet = workbook.addWorksheet('سجل السيارة', { views: [{ rightToLeft: true, showGridLines: false, state: 'frozen', ySplit: 4, xSplit: 3 }] });
+    const sheet = workbook.addWorksheet('ط³ط¬ظ„ ط§ظ„ط³ظٹط§ط±ط©', { views: [{ rightToLeft: true, showGridLines: false, state: 'frozen', ySplit: 4, xSplit: 3 }] });
     const headers = [
-      'معرف الحركة', 'رقم اللوحة', 'اسم السيارة', 'رقم المستند', 'التاريخ', 'اسم السائق', 'خط السير',
-      'القراءة السابقة', 'القراءة الحالية', 'مصروف الوقود الفعلي (جنيه)',
-      ...expenseFields.map((field) => `${field.label} (جنيه)`), 'التفصيل',
+      'ظ…ط¹ط±ظپ ط§ظ„ط­ط±ظƒط©', 'ط±ظ‚ظ… ط§ظ„ظ„ظˆط­ط©', 'ط§ط³ظ… ط§ظ„ط³ظٹط§ط±ط©', 'ط±ظ‚ظ… ط§ظ„ظ…ط³طھظ†ط¯', 'ط§ظ„طھط§ط±ظٹط®', 'ط§ط³ظ… ط§ظ„ط³ط§ط¦ظ‚', 'ط®ط· ط§ظ„ط³ظٹط±',
+      'ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط³ط§ط¨ظ‚ط©', 'ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط­ط§ظ„ظٹط©', 'ظ…طµط±ظˆظپ ط§ظ„ظˆظ‚ظˆط¯ ط§ظ„ظپط¹ظ„ظٹ (ط¬ظ†ظٹظ‡)',
+      ...expenseFields.map((field) => `${field.label} (ط¬ظ†ظٹظ‡)`), 'ط§ظ„طھظپطµظٹظ„',
     ];
     const hiddenColumns = new Set([1, 2, 3, 10, 11, 12, 14, 15, headers.length]);
     const inputColumns = new Set([4, 5, 6, 7, 8, 9, 13, 16 + expenseFields.length]);
@@ -3516,8 +3516,8 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
         entry?.driver || selectedSummary.vehicle.driver, entry?.route || '',
         entry?.startOdometer ?? (index === 0 ? selectedSummary.lastOdometer : null), entry?.currentOdometer ?? null,
         { formula: `IF(OR(H${rowNumber}="",I${rowNumber}=""),"",MAX(0,I${rowNumber}-H${rowNumber}))` },
-        { formula: `IF(OR(J${rowNumber}="",'بيانات السيارة'!$D$4<=0),"",J${rowNumber}/'بيانات السيارة'!$D$4)` },
-        { formula: `IF(K${rowNumber}="","",ROUND(K${rowNumber}*'بيانات السيارة'!$F$4,0))` },
+        { formula: `IF(OR(J${rowNumber}="",'ط¨ظٹط§ظ†ط§طھ ط§ظ„ط³ظٹط§ط±ط©'!$D$4<=0),"",J${rowNumber}/'ط¨ظٹط§ظ†ط§طھ ط§ظ„ط³ظٹط§ط±ط©'!$D$4)` },
+        { formula: `IF(K${rowNumber}="","",ROUND(K${rowNumber}*'ط¨ظٹط§ظ†ط§طھ ط§ظ„ط³ظٹط§ط±ط©'!$F$4,0))` },
         entry ? entryFuelCost(entry) : null,
         { formula: `IF(M${rowNumber}="","",M${rowNumber}-L${rowNumber})` },
         { formula: `IF(N${rowNumber}="","",SUM($N$5:N${rowNumber}))` },
@@ -3539,7 +3539,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
           cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE7EEE9' } };
         }
         if (columnNumber === 5) cell.numFmt = 'yyyy-mm-dd';
-        if ([12, 13, 14, 15, headers.length].includes(columnNumber)) cell.numFmt = '#,##0 "جنيه"';
+        if ([12, 13, 14, 15, headers.length].includes(columnNumber)) cell.numFmt = '#,##0 "ط¬ظ†ظٹظ‡"';
         if ([8, 9, 10].includes(columnNumber)) cell.numFmt = '#,##0';
         if (columnNumber === 11) cell.numFmt = '0.0';
       });
@@ -3568,7 +3568,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     const url = URL.createObjectURL(new Blob([buffer as BlobPart], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
     const link = document.createElement('a');
     link.href = url;
-    link.download = `سجل السيارة ${selectedSummary.vehicle.plate.replace(/[\\/:*?"<>|\s]+/g, '-')}.xlsx`;
+    link.download = `ط³ط¬ظ„ ط§ظ„ط³ظٹط§ط±ط© ${selectedSummary.vehicle.plate.replace(/[\\/:*?"<>|\s]+/g, '-')}.xlsx`;
     link.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
@@ -3587,9 +3587,9 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
         const ExcelJS = (await import('exceljs')).default;
         const workbook = new ExcelJS.Workbook();
         await workbook.xlsx.load(await file.arrayBuffer());
-        const infoSheet = workbook.getWorksheet('بيانات السيارة');
-        const worksheet = workbook.getWorksheet('سجل السيارة');
-        if (!worksheet) throw new Error('لم أجد ورقة سجل السيارة داخل ملف Excel.');
+        const infoSheet = workbook.getWorksheet('ط¨ظٹط§ظ†ط§طھ ط§ظ„ط³ظٹط§ط±ط©');
+        const worksheet = workbook.getWorksheet('ط³ط¬ظ„ ط§ظ„ط³ظٹط§ط±ط©');
+        if (!worksheet) throw new Error('ظ„ظ… ط£ط¬ط¯ ظˆط±ظ‚ط© ط³ط¬ظ„ ط§ظ„ط³ظٹط§ط±ط© ط¯ط§ط®ظ„ ظ…ظ„ظپ Excel.');
         rows = worksheetToRows(worksheet);
         if (infoSheet) vehicleInfoRows = worksheetToRows(infoSheet);
       } else {
@@ -3597,19 +3597,19 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
       }
       const headerRowIndex = rows.findIndex((row) => {
         const normalized = normalizeTemplateHeaders(row);
-        return normalized.includes('معرف الحركة')
-          && normalized.includes('رقم اللوحة')
-          && normalized.includes('التاريخ');
+        return normalized.includes('ظ…ط¹ط±ظپ ط§ظ„ط­ط±ظƒط©')
+          && normalized.includes('ط±ظ‚ظ… ط§ظ„ظ„ظˆط­ط©')
+          && normalized.includes('ط§ظ„طھط§ط±ظٹط®');
       });
-      if (headerRowIndex < 0) throw new Error('لم أجد صف عناوين قالب الحركات.');
+      if (headerRowIndex < 0) throw new Error('ظ„ظ… ط£ط¬ط¯ طµظپ ط¹ظ†ط§ظˆظٹظ† ظ‚ط§ظ„ط¨ ط§ظ„ط­ط±ظƒط§طھ.');
       const headers = normalizeTemplateHeaders(rows[headerRowIndex]);
       const required = [
-        'معرف الحركة', 'رقم اللوحة', 'التاريخ', 'اسم السائق', 'خط السير',
-        'القراءة السابقة', 'القراءة الحالية', 'مصروف الوقود الفعلي (جنيه)', 'التفصيل',
-        ...expenseFields.map((field) => `${field.label} (جنيه)`),
+        'ظ…ط¹ط±ظپ ط§ظ„ط­ط±ظƒط©', 'ط±ظ‚ظ… ط§ظ„ظ„ظˆط­ط©', 'ط§ظ„طھط§ط±ظٹط®', 'ط§ط³ظ… ط§ظ„ط³ط§ط¦ظ‚', 'ط®ط· ط§ظ„ط³ظٹط±',
+        'ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط³ط§ط¨ظ‚ط©', 'ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط­ط§ظ„ظٹط©', 'ظ…طµط±ظˆظپ ط§ظ„ظˆظ‚ظˆط¯ ط§ظ„ظپط¹ظ„ظٹ (ط¬ظ†ظٹظ‡)', 'ط§ظ„طھظپطµظٹظ„',
+        ...expenseFields.map((field) => `${field.label} (ط¬ظ†ظٹظ‡)`),
       ];
       const missing = required.filter((header) => !headers.includes(header));
-      if (missing.length) throw new Error(`القالب غير مطابق. الأعمدة الناقصة: ${missing.join('، ')}`);
+      if (missing.length) throw new Error(`ط§ظ„ظ‚ط§ظ„ط¨ ط؛ظٹط± ظ…ط·ط§ط¨ظ‚. ط§ظ„ط£ط¹ظ…ط¯ط© ط§ظ„ظ†ط§ظ‚طµط©: ${missing.join('طŒ ')}`);
       const column = (header: string) => headers.indexOf(header);
       const oldEntries = data.entries.filter((entry) => entry.vehicleId === vehicle.id);
       const oldIds = new Set(oldEntries.map((entry) => entry.id));
@@ -3624,9 +3624,9 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
         const info = vehicleInfoRows[2] || [];
         const settings = vehicleInfoRows[3] || [];
         const rowErrors: string[] = [];
-        if (normalizeTemplateHeader(info[0] || '') !== 'رقم اللوحة' || info[2]?.trim() !== 'اسم السيارة' || normalizeTemplateHeader(info[4] || '') !== 'اسم السائق'
-          || settings[0]?.trim() !== 'بداية العداد' || settings[2]?.trim() !== 'معدل الاستهلاك (كم/لتر)') {
-          rowErrors.push('ورقة بيانات السيارة لا تطابق القالب المعتمد');
+        if (normalizeTemplateHeader(info[0] || '') !== 'ط±ظ‚ظ… ط§ظ„ظ„ظˆط­ط©' || info[2]?.trim() !== 'ط§ط³ظ… ط§ظ„ط³ظٹط§ط±ط©' || normalizeTemplateHeader(info[4] || '') !== 'ط§ط³ظ… ط§ظ„ط³ط§ط¦ظ‚'
+          || settings[0]?.trim() !== 'ط¨ط¯ط§ظٹط© ط§ظ„ط¹ط¯ط§ط¯' || settings[2]?.trim() !== 'ظ…ط¹ط¯ظ„ ط§ظ„ط§ط³طھظ‡ظ„ط§ظƒ (ظƒظ…/ظ„طھط±)') {
+          rowErrors.push('ظˆط±ظ‚ط© ط¨ظٹط§ظ†ط§طھ ط§ظ„ط³ظٹط§ط±ط© ظ„ط§ طھط·ط§ط¨ظ‚ ط§ظ„ظ‚ط§ظ„ط¨ ط§ظ„ظ…ط¹طھظ…ط¯');
         }
         const importedPlate = (info[1] || '').trim();
         const importedName = (info[3] || '').trim();
@@ -3635,12 +3635,12 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
         const openingOdometer = parseTemplateNumber(openingOdometerText);
         const kmPerLiter = parseTemplateNumber(kmPerLiterText);
         if (importedPlate.toLocaleLowerCase('ar-EG') !== vehicle.plate.trim().toLocaleLowerCase('ar-EG')) {
-          rowErrors.push(`رقم اللوحة يجب أن يطابق السيارة المحددة (${vehicle.plate})`);
+          rowErrors.push(`ط±ظ‚ظ… ط§ظ„ظ„ظˆط­ط© ظٹط¬ط¨ ط£ظ† ظٹط·ط§ط¨ظ‚ ط§ظ„ط³ظٹط§ط±ط© ط§ظ„ظ…ط­ط¯ط¯ط© (${vehicle.plate})`);
         }
-        if (!importedName) rowErrors.push('اسم السيارة مطلوب في ورقة بيانات السيارة');
-        if (!openingOdometerText || !Number.isFinite(openingOdometer) || openingOdometer < 0) rowErrors.push('بداية العداد يجب أن تكون رقمًا صحيحًا غير سالب');
-        if (!kmPerLiterText || !Number.isFinite(kmPerLiter) || kmPerLiter <= 0) rowErrors.push('معدل الاستهلاك يجب أن يكون أكبر من صفر');
-        if (rowErrors.length) throw new Error(`خطأ في بيانات السيارة: ${rowErrors.join('، ')}`);
+        if (!importedName) rowErrors.push('ط§ط³ظ… ط§ظ„ط³ظٹط§ط±ط© ظ…ط·ظ„ظˆط¨ ظپظٹ ظˆط±ظ‚ط© ط¨ظٹط§ظ†ط§طھ ط§ظ„ط³ظٹط§ط±ط©');
+        if (!openingOdometerText || !Number.isFinite(openingOdometer) || openingOdometer < 0) rowErrors.push('ط¨ط¯ط§ظٹط© ط§ظ„ط¹ط¯ط§ط¯ ظٹط¬ط¨ ط£ظ† طھظƒظˆظ† ط±ظ‚ظ…ظ‹ط§ طµط­ظٹط­ظ‹ط§ ط؛ظٹط± ط³ط§ظ„ط¨');
+        if (!kmPerLiterText || !Number.isFinite(kmPerLiter) || kmPerLiter <= 0) rowErrors.push('ظ…ط¹ط¯ظ„ ط§ظ„ط§ط³طھظ‡ظ„ط§ظƒ ظٹط¬ط¨ ط£ظ† ظٹظƒظˆظ† ط£ظƒط¨ط± ظ…ظ† طµظپط±');
+        if (rowErrors.length) throw new Error(`ط®ط·ط£ ظپظٹ ط¨ظٹط§ظ†ط§طھ ط§ظ„ط³ظٹط§ط±ط©: ${rowErrors.join('طŒ ')}`);
         importedVehicle = {
           ...vehicle,
           plate: importedPlate,
@@ -3654,51 +3654,51 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
       rows.slice(headerRowIndex + 1).forEach((row, index) => {
         const value = (header: string) => (row[column(header)] || '').trim();
         const editableHeaders = [
-          'معرف الحركة', 'رقم المستند', 'التاريخ', 'اسم السائق', 'خط السير',
-          'القراءة السابقة', 'القراءة الحالية', 'مصروف الوقود الفعلي (جنيه)', 'التفصيل',
-          ...expenseFields.map((field) => `${field.label} (جنيه)`),
+          'ظ…ط¹ط±ظپ ط§ظ„ط­ط±ظƒط©', 'ط±ظ‚ظ… ط§ظ„ظ…ط³طھظ†ط¯', 'ط§ظ„طھط§ط±ظٹط®', 'ط§ط³ظ… ط§ظ„ط³ط§ط¦ظ‚', 'ط®ط· ط§ظ„ط³ظٹط±',
+          'ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط³ط§ط¨ظ‚ط©', 'ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط­ط§ظ„ظٹط©', 'ظ…طµط±ظˆظپ ط§ظ„ظˆظ‚ظˆط¯ ط§ظ„ظپط¹ظ„ظٹ (ط¬ظ†ظٹظ‡)', 'ط§ظ„طھظپطµظٹظ„',
+          ...expenseFields.map((field) => `${field.label} (ط¬ظ†ظٹظ‡)`),
         ];
         const hasMovement = editableHeaders.some((header) => value(header) !== '');
         if (!hasMovement) return;
         const lineNumber = index + headerRowIndex + 2;
-        const rawDate = value('التاريخ');
-        const startText = value('القراءة السابقة');
-        const currentText = value('القراءة الحالية');
+        const rawDate = value('ط§ظ„طھط§ط±ظٹط®');
+        const startText = value('ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط³ط§ط¨ظ‚ط©');
+        const currentText = value('ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط­ط§ظ„ظٹط©');
         if (!rawDate || !startText || !currentText) {
           skippedRows += 1;
           return;
         }
-        const rowPlate = value('رقم اللوحة').toLocaleLowerCase('ar-EG');
+        const rowPlate = value('ط±ظ‚ظ… ط§ظ„ظ„ظˆط­ط©').toLocaleLowerCase('ar-EG');
         const start = parseTemplateNumber(startText);
         const current = parseTemplateNumber(currentText);
-        const actualFuelText = value('مصروف الوقود الفعلي (جنيه)');
+        const actualFuelText = value('ظ…طµط±ظˆظپ ط§ظ„ظˆظ‚ظˆط¯ ط§ظ„ظپط¹ظ„ظٹ (ط¬ظ†ظٹظ‡)');
         const actualFuelValue = actualFuelText ? parseTemplateNumber(actualFuelText) : 0;
         const rowErrors: string[] = [];
-        if (rowPlate !== vehicle.plate.trim().toLocaleLowerCase('ar-EG')) rowErrors.push('رقم اللوحة لا يطابق السيارة المحددة');
+        if (rowPlate !== vehicle.plate.trim().toLocaleLowerCase('ar-EG')) rowErrors.push('ط±ظ‚ظ… ط§ظ„ظ„ظˆط­ط© ظ„ط§ ظٹط·ط§ط¨ظ‚ ط§ظ„ط³ظٹط§ط±ط© ط§ظ„ظ…ط­ط¯ط¯ط©');
         const date = normalizeTemplateDate(rawDate);
-        if (!date) rowErrors.push('التاريخ غير صحيح (استخدم YYYY-MM-DD أو DD/MM/YYYY)');
-        if (!Number.isFinite(start) || start < 0) rowErrors.push('القراءة السابقة غير صحيحة');
-        if (!Number.isFinite(current) || current < 0 || current < start) rowErrors.push('القراءة الحالية يجب أن تكون أكبر من أو تساوي القراءة السابقة');
-        if (!Number.isFinite(actualFuelValue) || actualFuelValue < 0) rowErrors.push('مصروف الوقود الفعلي غير صحيح');
+        if (!date) rowErrors.push('ط§ظ„طھط§ط±ظٹط® ط؛ظٹط± طµط­ظٹط­ (ط§ط³طھط®ط¯ظ… YYYY-MM-DD ط£ظˆ DD/MM/YYYY)');
+        if (!Number.isFinite(start) || start < 0) rowErrors.push('ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط³ط§ط¨ظ‚ط© ط؛ظٹط± طµط­ظٹط­ط©');
+        if (!Number.isFinite(current) || current < 0 || current < start) rowErrors.push('ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط­ط§ظ„ظٹط© ظٹط¬ط¨ ط£ظ† طھظƒظˆظ† ط£ظƒط¨ط± ظ…ظ† ط£ظˆ طھط³ط§ظˆظٹ ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط³ط§ط¨ظ‚ط©');
+        if (!Number.isFinite(actualFuelValue) || actualFuelValue < 0) rowErrors.push('ظ…طµط±ظˆظپ ط§ظ„ظˆظ‚ظˆط¯ ط§ظ„ظپط¹ظ„ظٹ ط؛ظٹط± طµط­ظٹط­');
         const expenses = {} as ExpenseBreakdown;
         expenseFields.forEach((field) => {
-          const rawAmount = value(`${field.label} (جنيه)`);
+          const rawAmount = value(`${field.label} (ط¬ظ†ظٹظ‡)`);
           const amount = rawAmount ? parseTemplateNumber(rawAmount) : 0;
-          if (!Number.isFinite(amount) || amount < 0) rowErrors.push(`${field.label} غير صحيح`);
+          if (!Number.isFinite(amount) || amount < 0) rowErrors.push(`${field.label} ط؛ظٹط± طµط­ظٹط­`);
           else expenses[field.key] = Math.round(amount);
         });
         if (rowErrors.length) {
-          errors.push(`صف ${lineNumber}: ${rowErrors.join('، ')}`);
+          errors.push(`طµظپ ${lineNumber}: ${rowErrors.join('طŒ ')}`);
           return;
         }
-        const suppliedId = value('معرف الحركة');
+        const suppliedId = value('ظ…ط¹ط±ظپ ط§ظ„ط­ط±ظƒط©');
         const previousEntry = suppliedId ? oldEntries.find((entry) => entry.id === suppliedId) : undefined;
-        if (!value('رقم المستند') && !previousEntry?.documentNumber) {
-          errors.push(`صف ${lineNumber}: رقم المستند مطلوب`);
+        if (!value('ط±ظ‚ظ… ط§ظ„ظ…ط³طھظ†ط¯') && !previousEntry?.documentNumber) {
+          errors.push(`طµظپ ${lineNumber}: ط±ظ‚ظ… ط§ظ„ظ…ط³طھظ†ط¯ ظ…ط·ظ„ظˆط¨`);
           return;
         }
         if (suppliedId && seenIds.has(suppliedId)) {
-          errors.push(`صف ${lineNumber}: معرف الحركة مكرر`);
+          errors.push(`طµظپ ${lineNumber}: ظ…ط¹ط±ظپ ط§ظ„ط­ط±ظƒط© ظ…ظƒط±ط±`);
           return;
         }
         if (suppliedId) seenIds.add(suppliedId);
@@ -3715,13 +3715,13 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
           id, vehicleId: vehicle.id, date, startOdometer: start, currentOdometer: current,
           allowancePricePerLiter,
           liters, pricePerLiter: liters > 0 ? actualFuelValue / liters : 0, fuelActualValue: actualFuelValue,
-          driver: value('اسم السائق'), route: value('خط السير'), allowanceValue: allowanceCost(liters, allowancePricePerLiter),
-          expenses, note: value('التفصيل'), documentNumber: value('رقم المستند') || previousEntry?.documentNumber || '',
+          driver: value('ط§ط³ظ… ط§ظ„ط³ط§ط¦ظ‚'), route: value('ط®ط· ط§ظ„ط³ظٹط±'), allowanceValue: allowanceCost(liters, allowancePricePerLiter),
+          expenses, note: value('ط§ظ„طھظپطµظٹظ„'), documentNumber: value('ط±ظ‚ظ… ط§ظ„ظ…ط³طھظ†ط¯') || previousEntry?.documentNumber || '',
         });
       });
 
-      if (errors.length) throw new Error(`تعذر الاستيراد بسبب أخطاء في البيانات:\n${errors.join('\n')}`);
-      if (!imported.length && !vehicleInfoRows) throw new Error(`لم يتم العثور على حركات مكتملة للاستيراد.${skippedRows ? ` تم تخطي ${skippedRows} صفوف غير مكتملة.` : ''}`);
+      if (errors.length) throw new Error(`طھط¹ط°ط± ط§ظ„ط§ط³طھظٹط±ط§ط¯ ط¨ط³ط¨ط¨ ط£ط®ط·ط§ط، ظپظٹ ط§ظ„ط¨ظٹط§ظ†ط§طھ:\n${errors.join('\n')}`);
+      if (!imported.length && !vehicleInfoRows) throw new Error(`ظ„ظ… ظٹطھظ… ط§ظ„ط¹ط«ظˆط± ط¹ظ„ظ‰ ط­ط±ظƒط§طھ ظ…ظƒطھظ…ظ„ط© ظ„ظ„ط§ط³طھظٹط±ط§ط¯.${skippedRows ? ` طھظ… طھط®ط·ظٹ ${skippedRows} طµظپظˆظپ ط؛ظٹط± ظ…ظƒطھظ…ظ„ط©.` : ''}`);
       const updatedCount = imported.filter((entry) => oldIds.has(entry.id)).length;
       const addedCount = imported.length - updatedCount;
       const importedById = new Map(imported.map((entry) => [entry.id, entry]));
@@ -3741,17 +3741,17 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
           if (previousLocalData === null) localStorage.removeItem(STORAGE_KEY);
           else localStorage.setItem(STORAGE_KEY, previousLocalData);
           setCloudSyncState('conflict');
-          throw new Error('يوجد نسخة أحدث للبيانات على السحابة من جهاز آخر. لم يتم الاستيراد. أعد تحميل الصفحة لاسترجاع النسخة الأحدث ثم حاول مجدداً.');
+          throw new Error('ظٹظˆط¬ط¯ ظ†ط³ط®ط© ط£ط­ط¯ط« ظ„ظ„ط¨ظٹط§ظ†ط§طھ ط¹ظ„ظ‰ ط§ظ„ط³ط­ط§ط¨ط© ظ…ظ† ط¬ظ‡ط§ط² ط¢ط®ط±. ظ„ظ… ظٹطھظ… ط§ظ„ط§ط³طھظٹط±ط§ط¯. ط£ط¹ط¯ طھط­ظ…ظٹظ„ ط§ظ„طµظپط­ط© ظ„ط§ط³طھط±ط¬ط§ط¹ ط§ظ„ظ†ط³ط®ط© ط§ظ„ط£ط­ط¯ط« ط«ظ… ط­ط§ظˆظ„ ظ…ط¬ط¯ط¯ط§ظ‹.');
         }
         if (result.status === 'network-error') {
           if (previousLocalData === null) localStorage.removeItem(STORAGE_KEY);
           else localStorage.setItem(STORAGE_KEY, previousLocalData);
-          throw new Error(`فشل حفظ الاستيراد في السحابة ولم تُعتمد التغييرات: ${result.error instanceof Error ? result.error.message : 'خطأ غير معروف'}`);
+          throw new Error(`ظپط´ظ„ ط­ظپط¸ ط§ظ„ط§ط³طھظٹط±ط§ط¯ ظپظٹ ط§ظ„ط³ط­ط§ط¨ط© ظˆظ„ظ… طھظڈط¹طھظ…ط¯ ط§ظ„طھط؛ظٹظٹط±ط§طھ: ${result.error instanceof Error ? result.error.message : 'ط®ط·ط£ ط؛ظٹط± ظ…ط¹ط±ظˆظپ'}`);
         }
         cloudFleetFingerprintRef.current = result.newFingerprint;
         lastSyncedFleetFingerprintRef.current = fleetDataFingerprint(nextData);
       } catch (error) {
-        if (!(error instanceof Error && error.message.startsWith('يوجد نسخة أحدث'))) {
+        if (!(error instanceof Error && error.message.startsWith('ظٹظˆط¬ط¯ ظ†ط³ط®ط© ط£ط­ط¯ط«'))) {
           if (previousLocalData === null) localStorage.removeItem(STORAGE_KEY);
           else localStorage.setItem(STORAGE_KEY, previousLocalData);
         }
@@ -3759,12 +3759,12 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
       }
       setData(nextData);
       const movementNotice = imported.length
-        ? `تحديث ${updatedCount} حركة وإضافة ${addedCount}`
-        : 'لا توجد حركات جديدة للاستيراد';
-      const skippedNotice = skippedRows ? ` تم تخطي ${skippedRows} صفوف غير مكتملة.` : '';
-      setNotice(`تم استيراد بيانات ${vehicle.plate}: ${movementNotice}.${skippedNotice} ظهرت البيانات المكتملة في الملخصات والتقارير وسجل السيارة.`);
+        ? `طھط­ط¯ظٹط« ${updatedCount} ط­ط±ظƒط© ظˆط¥ط¶ط§ظپط© ${addedCount}`
+        : 'ظ„ط§ طھظˆط¬ط¯ ط­ط±ظƒط§طھ ط¬ط¯ظٹط¯ط© ظ„ظ„ط§ط³طھظٹط±ط§ط¯';
+      const skippedNotice = skippedRows ? ` طھظ… طھط®ط·ظٹ ${skippedRows} طµظپظˆظپ ط؛ظٹط± ظ…ظƒطھظ…ظ„ط©.` : '';
+      setNotice(`طھظ… ط§ط³طھظٹط±ط§ط¯ ط¨ظٹط§ظ†ط§طھ ${vehicle.plate}: ${movementNotice}.${skippedNotice} ط¸ظ‡ط±طھ ط§ظ„ط¨ظٹط§ظ†ط§طھ ط§ظ„ظ…ظƒطھظ…ظ„ط© ظپظٹ ط§ظ„ظ…ظ„ط®طµط§طھ ظˆط§ظ„طھظ‚ط§ط±ظٹط± ظˆط³ط¬ظ„ ط§ظ„ط³ظٹط§ط±ط©.`);
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : 'تعذر استيراد سجل السيارة.');
+      setNotice(error instanceof Error ? error.message : 'طھط¹ط°ط± ط§ط³طھظٹط±ط§ط¯ ط³ط¬ظ„ ط§ظ„ط³ظٹط§ط±ط©.');
     } finally {
       setIsImportingVehicleHistory(false);
       input.value = '';
@@ -3787,7 +3787,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
       else hiddenVehicleIds.add(vehicleId);
       return { ...current, hiddenDeviationVehicleIds: [...hiddenVehicleIds] };
     });
-    setNotice(isHidden ? 'تم إظهار انحراف السيارة للمستخدمين' : 'تم إخفاء انحراف السيارة عن المستخدمين');
+    setNotice(isHidden ? 'طھظ… ط¥ط¸ظ‡ط§ط± ط§ظ†ط­ط±ط§ظپ ط§ظ„ط³ظٹط§ط±ط© ظ„ظ„ظ…ط³طھط®ط¯ظ…ظٹظ†' : 'طھظ… ط¥ط®ظپط§ط، ط§ظ†ط­ط±ط§ظپ ط§ظ„ط³ظٹط§ط±ط© ط¹ظ† ط§ظ„ظ…ط³طھط®ط¯ظ…ظٹظ†');
     setNoticeIsError(false);
   };
 
@@ -3812,11 +3812,11 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
       setDeviationNotes(nextNotes);
       setEditingDeviationNote(null);
       setDeviationNoteDraft('');
-      setNotice('تم حفظ ملاحظة الانحراف');
+      setNotice('طھظ… ط­ظپط¸ ظ…ظ„ط§ط­ط¸ط© ط§ظ„ط§ظ†ط­ط±ط§ظپ');
       setNoticeIsError(false);
     } catch (error) {
       console.error('Failed to save monthly deviation note', error);
-      setNotice('تعذر حفظ ملاحظة الانحراف على هذا الجهاز.');
+      setNotice('طھط¹ط°ط± ط­ظپط¸ ظ…ظ„ط§ط­ط¸ط© ط§ظ„ط§ظ†ط­ط±ط§ظپ ط¹ظ„ظ‰ ظ‡ط°ط§ ط§ظ„ط¬ظ‡ط§ط².');
       setNoticeIsError(true);
     }
   };
@@ -3826,49 +3826,49 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     if (!canEditFleet) return;
     setEntryFormError('');
     if (!entryForm.vehicleId || !data.vehicles.some((vehicle) => vehicle.id === entryForm.vehicleId)) {
-      setEntryFormError('اختر سيارة من القائمة قبل حفظ الحركة');
+      setEntryFormError('ط§ط®طھط± ط³ظٹط§ط±ط© ظ…ظ† ط§ظ„ظ‚ط§ط¦ظ…ط© ظ‚ط¨ظ„ ط­ظپط¸ ط§ظ„ط­ط±ظƒط©');
       return;
     }
     const documentNumber = entryForm.documentNumber.trim();
     if (!documentNumber) {
-      setEntryFormError('رقم المستند مطلوب قبل حفظ حركة التعبئة');
+      setEntryFormError('ط±ظ‚ظ… ط§ظ„ظ…ط³طھظ†ط¯ ظ…ط·ظ„ظˆط¨ ظ‚ط¨ظ„ ط­ظپط¸ ط­ط±ظƒط© ط§ظ„طھط¹ط¨ط¦ط©');
       return;
     }
     if (!entryForm.date.trim()) {
-      setEntryFormError('التاريخ مطلوب قبل حفظ الحركة');
+      setEntryFormError('ط§ظ„طھط§ط±ظٹط® ظ…ط·ظ„ظˆط¨ ظ‚ط¨ظ„ ط­ظپط¸ ط§ظ„ط­ط±ظƒط©');
       return;
     }
     const entryDate = parseEntryDateInput(entryForm.date);
     if (!entryDate) {
-      setEntryFormError('أدخل تاريخًا صحيحًا بصيغة يوم/شهر/سنة، مثل 18/11/2026');
+      setEntryFormError('ط£ط¯ط®ظ„ طھط§ط±ظٹط®ظ‹ط§ طµط­ظٹط­ظ‹ط§ ط¨طµظٹط؛ط© ظٹظˆظ…/ط´ظ‡ط±/ط³ظ†ط©طŒ ظ…ط«ظ„ 18/11/2026');
       return;
     }
     if (fuelAmountDraft.trim() || (Object.values(expenseAmountDrafts) as string[]).some((amount) => amount.trim())) {
-      setEntryFormError('اضغط «إضافة» بجوار كل مبلغ لإدخاله في الإجمالي قبل الحفظ');
+      setEntryFormError('ط§ط¶ط؛ط· آ«ط¥ط¶ط§ظپط©آ» ط¨ط¬ظˆط§ط± ظƒظ„ ظ…ط¨ظ„ط؛ ظ„ط¥ط¯ط®ط§ظ„ظ‡ ظپظٹ ط§ظ„ط¥ط¬ظ…ط§ظ„ظٹ ظ‚ط¨ظ„ ط§ظ„ط­ظپط¸');
       return;
     }
     if (!entryForm.fuelActualValue.trim()) {
-      setEntryFormError('أضف مبلغ مصروف الوقود قبل الحفظ');
+      setEntryFormError('ط£ط¶ظپ ظ…ط¨ظ„ط؛ ظ…طµط±ظˆظپ ط§ظ„ظˆظ‚ظˆط¯ ظ‚ط¨ظ„ ط§ظ„ط­ظپط¸');
       return;
     }
     const start = Number(entryForm.startOdometer);
     const current = Number(entryForm.currentOdometer);
     if (!Number.isFinite(start) || start < 0 || !Number.isFinite(current) || current < 0) {
       setEntryFormError(startOdometerManuallySet
-        ? 'القراءة السابقة المعدّلة يدويًا لا يجوز أن تكون سالبة'
-        : 'أدخل قراءتي عداد صحيحتين غير سالبتين');
+        ? 'ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط³ط§ط¨ظ‚ط© ط§ظ„ظ…ط¹ط¯ظ‘ظ„ط© ظٹط¯ظˆظٹظ‹ط§ ظ„ط§ ظٹط¬ظˆط² ط£ظ† طھظƒظˆظ† ط³ط§ظ„ط¨ط©'
+        : 'ط£ط¯ط®ظ„ ظ‚ط±ط§ط،طھظٹ ط¹ط¯ط§ط¯ طµط­ظٹط­طھظٹظ† ط؛ظٹط± ط³ط§ظ„ط¨طھظٹظ†');
       return;
     }
     if (current < start) {
       setEntryFormError(startOdometerManuallySet
-        ? 'القراءة السابقة المعدّلة يدويًا أكبر من القراءة الحالية — راجع القيمة قبل الحفظ'
-        : 'العداد الحالي يجب أن يكون أكبر من أو يساوي بداية العداد');
+        ? 'ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط³ط§ط¨ظ‚ط© ط§ظ„ظ…ط¹ط¯ظ‘ظ„ط© ظٹط¯ظˆظٹظ‹ط§ ط£ظƒط¨ط± ظ…ظ† ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط­ط§ظ„ظٹط© â€” ط±ط§ط¬ط¹ ط§ظ„ظ‚ظٹظ…ط© ظ‚ط¨ظ„ ط§ظ„ط­ظپط¸'
+        : 'ط§ظ„ط¹ط¯ط§ط¯ ط§ظ„ط­ط§ظ„ظٹ ظٹط¬ط¨ ط£ظ† ظٹظƒظˆظ† ط£ظƒط¨ط± ظ…ظ† ط£ظˆ ظٹط³ط§ظˆظٹ ط¨ط¯ط§ظٹط© ط§ظ„ط¹ط¯ط§ط¯');
       return;
     }
     const fuelActualValue = parseAmountExpression(entryForm.fuelActualValue);
     const parsedExpenses = Object.fromEntries(expenseFields.map(({ key }) => [key, parseAmountExpression(entryForm.expenses[key])])) as Record<keyof ExpenseBreakdown, number | null>;
     if (fuelActualValue === null || Object.values(parsedExpenses).some((amount) => amount === null)) {
-      setEntryFormError('راجع المبالغ المضافة وتأكد من صحتها');
+      setEntryFormError('ط±ط§ط¬ط¹ ط§ظ„ظ…ط¨ط§ظ„ط؛ ط§ظ„ظ…ط¶ط§ظپط© ظˆطھط£ظƒط¯ ظ…ظ† طµط­طھظ‡ط§');
       return;
     }
     const calculatedLiters = calculateFuelLiters(entryForm.vehicleId, start, current);
@@ -3919,7 +3919,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
         localStorage.removeItem(entryDraftStorageKey);
       } catch (error) {
         console.error('Failed to clear the saved entry draft', error);
-        setEntryFormError('تعذر مسح المسودة المحفوظة. لم يتم حفظ الحركة');
+        setEntryFormError('طھط¹ط°ط± ظ…ط³ط­ ط§ظ„ظ…ط³ظˆط¯ط© ط§ظ„ظ…ط­ظپظˆط¸ط©. ظ„ظ… ظٹطھظ… ط­ظپط¸ ط§ظ„ط­ط±ظƒط©');
         return;
       }
     }
@@ -3943,29 +3943,29 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     }
     if (editingEntryId) closeEntryPage();
     setEntryFormError('');
-    setNotice(editingEntryId ? 'تم تحديث الحركة' : 'تم حفظ الحركة بنجاح');
+    setNotice(editingEntryId ? 'طھظ… طھط­ط¯ظٹط« ط§ظ„ط­ط±ظƒط©' : 'طھظ… ط­ظپط¸ ط§ظ„ط­ط±ظƒط© ط¨ظ†ط¬ط§ط­');
     setNoticeIsError(false);
-    if (editingEntryId) recordAudit('edit', `تعبئة ${entry.documentNumber} للسيارة ${vehicle?.plate ?? ''} بتاريخ ${formatDateArabic(entry.date)}`);
+    if (editingEntryId) recordAudit('edit', `طھط¹ط¨ط¦ط© ${entry.documentNumber} ظ„ظ„ط³ظٹط§ط±ط© ${vehicle?.plate ?? ''} ط¨طھط§ط±ظٹط® ${formatDateArabic(entry.date)}`);
     if (newDeviationNotification && isFirebaseConfigured) {
-      // الحفظ السحابي يتم عبر useEffect المحمي — نرسل الإشعار فقط
+      // ط§ظ„ط­ظپط¸ ط§ظ„ط³ط­ط§ط¨ظٹ ظٹطھظ… ط¹ط¨ط± useEffect ط§ظ„ظ…ط­ظ…ظٹ â€” ظ†ط±ط³ظ„ ط§ظ„ط¥ط´ط¹ط§ط± ظپظ‚ط·
       void publishDeviationNotification(newDeviationNotification)
         .catch((error: unknown) => {
           console.error('Failed to publish fuel deviation notification', error);
           setNoticeIsError(true);
-          setNotice(`تم حفظ التعبئة، لكن تعذر إرسال إشعار الانحراف: ${error instanceof Error ? error.message : 'خطأ غير معروف'}`);
+          setNotice(`طھظ… ط­ظپط¸ ط§ظ„طھط¹ط¨ط¦ط©طŒ ظ„ظƒظ† طھط¹ط°ط± ط¥ط±ط³ط§ظ„ ط¥ط´ط¹ط§ط± ط§ظ„ط§ظ†ط­ط±ط§ظپ: ${error instanceof Error ? error.message : 'ط®ط·ط£ ط؛ظٹط± ظ…ط¹ط±ظˆظپ'}`);
         });
     }
   };
 
   const confirmDeleteEntry = () => {
     if (!canEditFleet) return;
-    if (!pendingDeleteEntry || deleteConfirmationText.trim() !== 'موافق') return;
+    if (!pendingDeleteEntry || deleteConfirmationText.trim() !== 'ظ…ظˆط§ظپظ‚') return;
     setData((current) => ({ ...current, entries: current.entries.filter((entry) => entry.id !== pendingDeleteEntry.id) }));
     const deletedVehicle = data.vehicles.find((vehicle) => vehicle.id === pendingDeleteEntry.vehicleId);
-    recordAudit('delete', `تعبئة ${pendingDeleteEntry.documentNumber} للسيارة ${deletedVehicle?.plate ?? ''} بتاريخ ${formatDateArabic(pendingDeleteEntry.date)}`);
+    recordAudit('delete', `طھط¹ط¨ط¦ط© ${pendingDeleteEntry.documentNumber} ظ„ظ„ط³ظٹط§ط±ط© ${deletedVehicle?.plate ?? ''} ط¨طھط§ط±ظٹط® ${formatDateArabic(pendingDeleteEntry.date)}`);
     setPendingDeleteEntry(null);
     setDeleteConfirmationText('');
-    setNotice('تم حذف سجل التعبئة');
+    setNotice('طھظ… ط­ط°ظپ ط³ط¬ظ„ ط§ظ„طھط¹ط¨ط¦ط©');
   };
 
   const openDeleteConfirmation = (entry: FuelEntry) => {
@@ -3984,7 +3984,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     if (clearEntriesMode === 'month' && !/^\d{4}-(0[1-9]|1[0-2])$/.test(clearEntriesMonth)) return;
     if (!isFirebaseConfigured || !firestore) {
       setNoticeIsError(true);
-      setNotice('تعذر مسح الحركات من Firestore لأن الاتصال غير مُعد.');
+      setNotice('طھط¹ط°ط± ظ…ط³ط­ ط§ظ„ط­ط±ظƒط§طھ ظ…ظ† Firestore ظ„ط£ظ† ط§ظ„ط§طھطµط§ظ„ ط؛ظٹط± ظ…ظڈط¹ط¯.');
       return;
     }
     const currentData = latestFleetDataRef.current;
@@ -3996,7 +3996,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
       setClearEntriesConfirmationPassword('');
       setIsClearEntriesMonthPickerOpen(false);
       setNoticeIsError(false);
-      setNotice(clearEntriesMode === 'all' ? 'لا توجد حركات لمسحها.' : 'لا توجد حركات مسجلة في الشهر المحدد.');
+      setNotice(clearEntriesMode === 'all' ? 'ظ„ط§ طھظˆط¬ط¯ ط­ط±ظƒط§طھ ظ„ظ…ط³ط­ظ‡ط§.' : 'ظ„ط§ طھظˆط¬ط¯ ط­ط±ظƒط§طھ ظ…ط³ط¬ظ„ط© ظپظٹ ط§ظ„ط´ظ‡ط± ط§ظ„ظ…ط­ط¯ط¯.');
       return;
     }
 
@@ -4018,7 +4018,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
         else localStorage.setItem(STORAGE_KEY, previousLocalData);
         setCloudSyncState('conflict');
         setNoticeIsError(true);
-        setNotice('⚠️ يوجد نسخة أحدث للبيانات على السحابة من جهاز آخر. لم يتم المسح. أعد تحميل الصفحة لاسترجاع النسخة الأحدث.');
+        setNotice('âڑ ï¸ڈ ظٹظˆط¬ط¯ ظ†ط³ط®ط© ط£ط­ط¯ط« ظ„ظ„ط¨ظٹط§ظ†ط§طھ ط¹ظ„ظ‰ ط§ظ„ط³ط­ط§ط¨ط© ظ…ظ† ط¬ظ‡ط§ط² ط¢ط®ط±. ظ„ظ… ظٹطھظ… ط§ظ„ظ…ط³ط­. ط£ط¹ط¯ طھط­ظ…ظٹظ„ ط§ظ„طµظپط­ط© ظ„ط§ط³طھط±ط¬ط§ط¹ ط§ظ„ظ†ط³ط®ط© ط§ظ„ط£ط­ط¯ط«.');
         return;
       }
       if (result.status === 'network-error') {
@@ -4035,12 +4035,12 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
       recordAudit(
         'delete',
         clearEntriesMode === 'all'
-          ? `مسح جميع سجلات التعبئة (${entriesToDelete.length} حركة)`
-          : `مسح سجلات التعبئة لشهر ${deviationMonthDisplayName(clearEntriesMonth)} (${entriesToDelete.length} حركة)`,
+          ? `ظ…ط³ط­ ط¬ظ…ظٹط¹ ط³ط¬ظ„ط§طھ ط§ظ„طھط¹ط¨ط¦ط© (${entriesToDelete.length} ط­ط±ظƒط©)`
+          : `ظ…ط³ط­ ط³ط¬ظ„ط§طھ ط§ظ„طھط¹ط¨ط¦ط© ظ„ط´ظ‡ط± ${deviationMonthDisplayName(clearEntriesMonth)} (${entriesToDelete.length} ط­ط±ظƒط©)`,
       );
       setNotice(clearEntriesMode === 'all'
-        ? 'تم مسح كل الحركات مع الاحتفاظ ببيانات السيارات وإعدادات السعر'
-        : `تم مسح ${entriesToDelete.length} حركة لشهر ${deviationMonthDisplayName(clearEntriesMonth)} مع الاحتفاظ بباقي الحركات والسيارات وإعدادات السعر`);
+        ? 'طھظ… ظ…ط³ط­ ظƒظ„ ط§ظ„ط­ط±ظƒط§طھ ظ…ط¹ ط§ظ„ط§ط­طھظپط§ط¸ ط¨ط¨ظٹط§ظ†ط§طھ ط§ظ„ط³ظٹط§ط±ط§طھ ظˆط¥ط¹ط¯ط§ط¯ط§طھ ط§ظ„ط³ط¹ط±'
+        : `طھظ… ظ…ط³ط­ ${entriesToDelete.length} ط­ط±ظƒط© ظ„ط´ظ‡ط± ${deviationMonthDisplayName(clearEntriesMonth)} ظ…ط¹ ط§ظ„ط§ط­طھظپط§ط¸ ط¨ط¨ط§ظ‚ظٹ ط§ظ„ط­ط±ظƒط§طھ ظˆط§ظ„ط³ظٹط§ط±ط§طھ ظˆط¥ط¹ط¯ط§ط¯ط§طھ ط§ظ„ط³ط¹ط±`);
       setNoticeIsError(false);
     } catch (error) {
       console.error('Could not clear all fuel entries', error);
@@ -4053,7 +4053,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
         }
       }
       setNoticeIsError(true);
-      setNotice(`تعذر مسح الحركات من السحابة: ${error instanceof Error ? error.message : 'خطأ غير معروف'}`);
+      setNotice(`طھط¹ط°ط± ظ…ط³ط­ ط§ظ„ط­ط±ظƒط§طھ ظ…ظ† ط§ظ„ط³ط­ط§ط¨ط©: ${error instanceof Error ? error.message : 'ط®ط·ط£ ط؛ظٹط± ظ…ط¹ط±ظˆظپ'}`);
     } finally {
       setIsClearingAllEntries(false);
     }
@@ -4061,7 +4061,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
 
   const exportExcel = async () => {
     const rows = [
-      ['رقم المستند', 'التاريخ', 'اسم السائق', 'خط السير', 'القراءة السابقة', 'القراءة الحالية', 'الفجوة كم', 'عدد اللترات', 'قيمة التموين وفقًا للتر (جنيه)', 'قيمة التموين الفعلية (جنيه)', 'الانحراف (جنيه)', 'كم/لتر', ...expenseFields.map((field) => `${field.label} (جنيه)`), 'إجمالي مصاريف السيارة (جنيه)', 'رقم اللوحة', 'ملاحظات'],
+      ['ط±ظ‚ظ… ط§ظ„ظ…ط³طھظ†ط¯', 'ط§ظ„طھط§ط±ظٹط®', 'ط§ط³ظ… ط§ظ„ط³ط§ط¦ظ‚', 'ط®ط· ط§ظ„ط³ظٹط±', 'ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط³ط§ط¨ظ‚ط©', 'ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط­ط§ظ„ظٹط©', 'ط§ظ„ظپط¬ظˆط© ظƒظ…', 'ط¹ط¯ط¯ ط§ظ„ظ„طھط±ط§طھ', 'ظ‚ظٹظ…ط© ط§ظ„طھظ…ظˆظٹظ† ظˆظپظ‚ظ‹ط§ ظ„ظ„طھط± (ط¬ظ†ظٹظ‡)', 'ظ‚ظٹظ…ط© ط§ظ„طھظ…ظˆظٹظ† ط§ظ„ظپط¹ظ„ظٹط© (ط¬ظ†ظٹظ‡)', 'ط§ظ„ط§ظ†ط­ط±ط§ظپ (ط¬ظ†ظٹظ‡)', 'ظƒظ…/ظ„طھط±', ...expenseFields.map((field) => `${field.label} (ط¬ظ†ظٹظ‡)`), 'ط¥ط¬ظ…ط§ظ„ظٹ ظ…طµط§ط±ظٹظپ ط§ظ„ط³ظٹط§ط±ط© (ط¬ظ†ظٹظ‡)', 'ط±ظ‚ظ… ط§ظ„ظ„ظˆط­ط©', 'ظ…ظ„ط§ط­ط¸ط§طھ'],
       ...filteredEntries.map((entry) => {
         const vehicle = data.vehicles.find((item) => item.id === entry.vehicleId);
         const liters = litersForEntry(entry, vehicle);
@@ -4085,21 +4085,21 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     }, { fuel: 0, other: 0, total: 0, deviation: 0 });
     const ExcelJS = (await import('exceljs')).default;
     const workbook = new ExcelJS.Workbook();
-    const worksheet = workbook.addWorksheet('سجل التعبئة', { views: [{ rightToLeft: true }] });
+    const worksheet = workbook.addWorksheet('ط³ط¬ظ„ ط§ظ„طھط¹ط¨ط¦ط©', { views: [{ rightToLeft: true }] });
     const lastColumn = String.fromCharCode(64 + rows[0].length);
     worksheet.mergeCells(`A1:${lastColumn}1`);
-    worksheet.getCell('A1').value = 'ملخص سجل مصروفات السيارات';
+    worksheet.getCell('A1').value = 'ظ…ظ„ط®طµ ط³ط¬ظ„ ظ…طµط±ظˆظپط§طھ ط§ظ„ط³ظٹط§ط±ط§طھ';
     worksheet.getCell('A1').font = { name: 'Arial', size: 18, bold: true, color: { argb: 'FFFFFFFF' } };
     worksheet.getCell('A1').alignment = { horizontal: 'center', vertical: 'middle' };
     worksheet.getCell('A1').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF7E2033' } };
     worksheet.getRow(1).height = 32;
 
     worksheet.mergeCells(`A2:${lastColumn}2`);
-    worksheet.getCell('A2').value = `تاريخ التصدير: ${new Date().toLocaleDateString('ar-EG')} | عدد الحركات: ${filteredEntries.length}`;
+    worksheet.getCell('A2').value = `طھط§ط±ظٹط® ط§ظ„طھطµط¯ظٹط±: ${new Date().toLocaleDateString('ar-EG')} | ط¹ط¯ط¯ ط§ظ„ط­ط±ظƒط§طھ: ${filteredEntries.length}`;
     worksheet.getCell('A2').font = { name: 'Arial', size: 11, italic: true, color: { argb: 'FF5D4A4D' } };
     worksheet.getCell('A2').alignment = { horizontal: 'center' };
 
-    const summaryLabels = worksheet.addRow(['إجمالي التموين', 'إجمالي باقي المصاريف', 'إجمالي المصاريف', 'إجمالي الانحراف']);
+    const summaryLabels = worksheet.addRow(['ط¥ط¬ظ…ط§ظ„ظٹ ط§ظ„طھظ…ظˆظٹظ†', 'ط¥ط¬ظ…ط§ظ„ظٹ ط¨ط§ظ‚ظٹ ط§ظ„ظ…طµط§ط±ظٹظپ', 'ط¥ط¬ظ…ط§ظ„ظٹ ط§ظ„ظ…طµط§ط±ظٹظپ', 'ط¥ط¬ظ…ط§ظ„ظٹ ط§ظ„ط§ظ†ط­ط±ط§ظپ']);
     const summaryValues = worksheet.addRow([financialSummary.fuel, financialSummary.other, financialSummary.total, financialSummary.deviation]);
     [summaryLabels, summaryValues].forEach((row) => {
       row.font = { name: 'Arial', size: 11, bold: true, color: { argb: 'FF263744' } };
@@ -4107,7 +4107,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     });
     summaryLabels.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE9D7A5' } };
     summaryValues.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFF8E5' } };
-    summaryValues.eachCell((cell) => { cell.numFmt = '#,##0.00 "جنيه"'; });
+    summaryValues.eachCell((cell) => { cell.numFmt = '#,##0.00 "ط¬ظ†ظٹظ‡"'; });
     summaryLabels.height = 23;
     summaryValues.height = 26;
     worksheet.addRow([]);
@@ -4130,7 +4130,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     const buffer = await workbook.xlsx.writeBuffer();
     const link = document.createElement('a');
     link.href = URL.createObjectURL(new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
-    link.download = 'سجل-مصروفات-السيارات.xlsx';
+    link.download = 'ط³ط¬ظ„-ظ…طµط±ظˆظپط§طھ-ط§ظ„ط³ظٹط§ط±ط§طھ.xlsx';
     link.click();
     window.setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   };
@@ -4138,21 +4138,21 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
   const installApp = async () => {
     if (window.matchMedia('(display-mode: standalone)').matches) {
       setIsAppInstalled(true);
-      setNotice('التطبيق مثبت بالفعل على هذا الجهاز');
+      setNotice('ط§ظ„طھط·ط¨ظٹظ‚ ظ…ط«ط¨طھ ط¨ط§ظ„ظپط¹ظ„ ط¹ظ„ظ‰ ظ‡ط°ط§ ط§ظ„ط¬ظ‡ط§ط²');
       return;
     }
     const availablePrompt = getDeferredPrompt();
     if (!availablePrompt) {
-      setNotice('افتح قائمة Chrome ثم اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»');
+      setNotice('ط§ظپطھط­ ظ‚ط§ط¦ظ…ط© Chrome ط«ظ… ط§ط®طھط± آ«طھط«ط¨ظٹطھ ط§ظ„طھط·ط¨ظٹظ‚آ» ط£ظˆ آ«ط¥ط¶ط§ظپط© ط¥ظ„ظ‰ ط§ظ„ط´ط§ط´ط© ط§ظ„ط±ط¦ظٹط³ظٹط©آ»');
       return;
     }
     try {
       await availablePrompt.prompt();
       const choice = await availablePrompt.userChoice;
-      setNotice(choice.outcome === 'accepted' ? 'جاري تثبيت التطبيق...' : 'تم إلغاء التثبيت');
+      setNotice(choice.outcome === 'accepted' ? 'ط¬ط§ط±ظٹ طھط«ط¨ظٹطھ ط§ظ„طھط·ط¨ظٹظ‚...' : 'طھظ… ط¥ظ„ط؛ط§ط، ط§ظ„طھط«ط¨ظٹطھ');
     } catch (error) {
       console.error('Install prompt error', error);
-      setNotice('تعذر فتح نافذة التثبيت. أعد المحاولة.');
+      setNotice('طھط¹ط°ط± ظپطھط­ ظ†ط§ظپط°ط© ط§ظ„طھط«ط¨ظٹطھ. ط£ط¹ط¯ ط§ظ„ظ…ط­ط§ظˆظ„ط©.');
     } finally {
       clearDeferredPrompt();
       setIsInstallAvailable(false);
@@ -4161,39 +4161,39 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
 
   const updateSystem = async () => {
     try {
-      setNotice('جاري تطبيق التحديث...');
+      setNotice('ط¬ط§ط±ظٹ طھط·ط¨ظٹظ‚ ط§ظ„طھط­ط¯ظٹط«...');
       await applyUpdate();
     } catch {
-      setNotice('تعذر تطبيق التحديث. أعد المحاولة.');
+      setNotice('طھط¹ط°ط± طھط·ط¨ظٹظ‚ ط§ظ„طھط­ط¯ظٹط«. ط£ط¹ط¯ ط§ظ„ظ…ط­ط§ظˆظ„ط©.');
     }
   };
 
   const handleUpdateNow = async () => {
     try {
-      setNotice('جاري تطبيق التحديث...');
+      setNotice('ط¬ط§ط±ظٹ طھط·ط¨ظٹظ‚ ط§ظ„طھط­ط¯ظٹط«...');
       await applyUpdate();
     } catch {
-      setNotice('تعذر تطبيق التحديث. أعد المحاولة.');
+      setNotice('طھط¹ط°ط± طھط·ط¨ظٹظ‚ ط§ظ„طھط­ط¯ظٹط«. ط£ط¹ط¯ ط§ظ„ظ…ط­ط§ظˆظ„ط©.');
     }
   };
 
   const handleUpdateLater = () => {
     setUpdateAvailable(false);
-    setNotice('يمكنك التحديث لاحقاً من زر "تحديث النظام"');
+    setNotice('ظٹظ…ظƒظ†ظƒ ط§ظ„طھط­ط¯ظٹط« ظ„ط§ط­ظ‚ط§ظ‹ ظ…ظ† ط²ط± "طھط­ط¯ظٹط« ط§ظ„ظ†ط¸ط§ظ…"');
   };
 
   const saveAllowanceRate = () => {
     if (!canEditFleet) return;
     const rate = Number(allowanceRateDraft);
     if (!Number.isFinite(rate) || rate <= 0) {
-      setNotice('أدخل سعرًا صحيحًا أكبر من صفر');
+      setNotice('ط£ط¯ط®ظ„ ط³ط¹ط±ظ‹ط§ طµط­ظٹط­ظ‹ط§ ط£ظƒط¨ط± ظ…ظ† طµظپط±');
       return;
     }
     setData((current) => ({ ...current, allowancePricePerLiter: rate }));
-    recordAudit('edit', 'سعر التموين المعتمد');
+    recordAudit('edit', 'ط³ط¹ط± ط§ظ„طھظ…ظˆظٹظ† ط§ظ„ظ…ط¹طھظ…ط¯');
     setAllowanceRateDraft(rate.toFixed(2));
     setIsRateEditorOpen(false);
-    setNotice('تم تحديث سعر التموين لجميع السيارات');
+    setNotice('طھظ… طھط­ط¯ظٹط« ط³ط¹ط± ط§ظ„طھظ…ظˆظٹظ† ظ„ط¬ظ…ظٹط¹ ط§ظ„ط³ظٹط§ط±ط§طھ');
   };
 
   const entryVehicle = data.vehicles.find((vehicle) => vehicle.id === entryForm.vehicleId);
@@ -4203,7 +4203,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
   const entryDistance = Math.max(0, Number(entryForm.currentOdometer) - Number(entryForm.startOdometer));
   const enteredOdometer = entryForm.currentOdometer.trim() ? Number(entryForm.currentOdometer) : null;
   const entryOdometerSummary = enteredOdometer !== null && Number.isFinite(enteredOdometer)
-    ? `العداد: ${numberFormat.format(enteredOdometer)} كم${entryDistance > 0 ? ` · الفجوة: ${numberFormat.format(entryDistance)} كم` : ''}`
+    ? `ط§ظ„ط¹ط¯ط§ط¯: ${numberFormat.format(enteredOdometer)} ظƒظ…${entryDistance > 0 ? ` آ· ط§ظ„ظپط¬ظˆط©: ${numberFormat.format(entryDistance)} ظƒظ…` : ''}`
     : null;
   const fuelActualValuePreview = parseAmountExpression(entryForm.fuelActualValue);
   const expenseAmountPreviews = Object.fromEntries(expenseFields.map(({ key }) => [key, parseAmountExpression(entryForm.expenses[key])])) as Record<keyof ExpenseBreakdown, number | null>;
@@ -4259,14 +4259,14 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
   return (
     <main className={`fleet-app fleet-font-${fontSizeKey}${themeKey === 'dark-premium' ? ' fleet-theme-dark' : ''}${selectedSummary ? ' fleet-app-detail' : ''}${tab === 'home' ? ' fleet-app-home' : ''}`} dir="rtl" style={{ '--teal': theme.accent, '--theme-heading': theme.heading, '--ink': theme.ink, '--muted': theme.inkMuted, '--line': theme.line, '--surface': theme.surface, '--surface-soft': theme.soft, '--app-background': theme.background, '--accent-dark': theme.accentDark, '--accent-soft': theme.accentSoft, '--font-heading': theme.fontHeading } as React.CSSProperties}>
       {updateAvailable && <div className="fleet-update-banner" role="alert">
-        <span className="fleet-update-icon" aria-hidden="true">🔄</span>
+        <span className="fleet-update-icon" aria-hidden="true">ًں”„</span>
         <div className="fleet-update-text">
-          <strong>يوجد تحديث جديد</strong>
-          <small>نسخة أحدث من التطبيق جاهزة للتثبيت</small>
+          <strong>ظٹظˆط¬ط¯ طھط­ط¯ظٹط« ط¬ط¯ظٹط¯</strong>
+          <small>ظ†ط³ط®ط© ط£ط­ط¯ط« ظ…ظ† ط§ظ„طھط·ط¨ظٹظ‚ ط¬ط§ظ‡ط²ط© ظ„ظ„طھط«ط¨ظٹطھ</small>
         </div>
         <div className="fleet-update-actions">
-          <button type="button" className="fleet-update-btn fleet-update-now" onClick={() => void handleUpdateNow()}>تحديث الآن</button>
-          <button type="button" className="fleet-update-btn fleet-update-later" onClick={handleUpdateLater}>لاحقاً</button>
+          <button type="button" className="fleet-update-btn fleet-update-now" onClick={() => void handleUpdateNow()}>طھط­ط¯ظٹط« ط§ظ„ط¢ظ†</button>
+          <button type="button" className="fleet-update-btn fleet-update-later" onClick={handleUpdateLater}>ظ„ط§ط­ظ‚ط§ظ‹</button>
         </div>
       </div>}
       <header className="fleet-header">
@@ -4275,10 +4275,10 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
             <span className="fleet-brand-mark"><img src="/icon-speedometer.svg" alt="" /></span>
             <span className="fleet-brand-copy"><strong>Abou Ghaly</strong><small>Muraqabat</small></span>
           </button>
-          {isQuickNavOpen && <nav className="fleet-quick-nav" aria-label="اختيار القسم" role="menu">
-            <button type="button" className={tab === 'home' ? 'is-active' : ''} role="menuitem" onClick={() => { setTab('home'); setSelectedVehicleId(null); setIsQuickNavOpen(false); }}><Home aria-hidden="true" /><span>الرئيسية</span></button>
+          {isQuickNavOpen && <nav className="fleet-quick-nav" aria-label="ط§ط®طھظٹط§ط± ط§ظ„ظ‚ط³ظ…" role="menu">
+            <button type="button" className={tab === 'home' ? 'is-active' : ''} role="menuitem" onClick={() => { setTab('home'); setSelectedVehicleId(null); setIsQuickNavOpen(false); }}><Home aria-hidden="true" /><span>ط§ظ„ط±ط¦ظٹط³ظٹط©</span></button>
             {navigationTiles.map(({ key, label, Icon }) => <button key={key} type="button" className={tab === key ? 'is-active' : ''} role="menuitem" onClick={() => navigateToSection(key)}><Icon aria-hidden="true" /><span>{label}</span></button>)}
-            {canManageUsers && <button type="button" className={tab === 'users' ? 'is-active' : ''} role="menuitem" onClick={() => { setTab('users'); setSelectedVehicleId(null); setIsQuickNavOpen(false); }}><Settings aria-hidden="true" /><span>إدارة الزوار</span></button>}
+            {canManageUsers && <button type="button" className={tab === 'users' ? 'is-active' : ''} role="menuitem" onClick={() => { setTab('users'); setSelectedVehicleId(null); setIsQuickNavOpen(false); }}><Settings aria-hidden="true" /><span>ط¥ط¯ط§ط±ط© ط§ظ„ط²ظˆط§ط±</span></button>}
           </nav>}
         </div>
         <div className="fleet-header-actions">
@@ -4286,8 +4286,8 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
             <button
               className="fleet-header-icon-button fleet-notification-button"
               type="button"
-              title="الإشعارات"
-              aria-label={unreadNotificationCount ? `الإشعارات، ${unreadNotificationCount} جديد` : 'الإشعارات'}
+              title="ط§ظ„ط¥ط´ط¹ط§ط±ط§طھ"
+              aria-label={unreadNotificationCount ? `ط§ظ„ط¥ط´ط¹ط§ط±ط§طھطŒ ${unreadNotificationCount} ط¬ط¯ظٹط¯` : 'ط§ظ„ط¥ط´ط¹ط§ط±ط§طھ'}
               aria-expanded={isDeviationNotificationPanelOpen}
               aria-haspopup="dialog"
               onClick={() => {
@@ -4298,14 +4298,14 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
               <Bell aria-hidden="true" />
               {unreadNotificationCount > 0 && <span className="fleet-notification-count">{unreadNotificationCount > 99 ? '99+' : unreadNotificationCount}</span>}
             </button>
-            {isDeviationNotificationPanelOpen && <section className="fleet-notification-panel" role="dialog" aria-label="الإشعارات">
+            {isDeviationNotificationPanelOpen && <section className="fleet-notification-panel" role="dialog" aria-label="ط§ظ„ط¥ط´ط¹ط§ط±ط§طھ">
               <div className="fleet-notification-panel-heading">
-                <strong>الإشعارات</strong>
+                <strong>ط§ظ„ط¥ط´ط¹ط§ط±ط§طھ</strong>
                 {unreadNotificationCount > 0 && <button className="fleet-notification-read-all" type="button" disabled={isMarkingAllNotificationsRead || refreshingNotificationId !== null} onClick={() => void markAllFleetNotificationsRead()}>
                   <CheckCheck size={15} aria-hidden="true" />
-                  <span>{isMarkingAllNotificationsRead ? 'جارٍ القراءة...' : 'قراءة الكل'}</span>
+                  <span>{isMarkingAllNotificationsRead ? 'ط¬ط§ط±ظچ ط§ظ„ظ‚ط±ط§ط،ط©...' : 'ظ‚ط±ط§ط،ط© ط§ظ„ظƒظ„'}</span>
                 </button>}
-                <span>{unreadNotificationCount ? `${unreadNotificationCount} جديد` : deviationNotifications.length ? `${deviationNotifications.length} في السجل` : 'لا توجد إشعارات جديدة'}</span>
+                <span>{unreadNotificationCount ? `${unreadNotificationCount} ط¬ط¯ظٹط¯` : deviationNotifications.length ? `${deviationNotifications.length} ظپظٹ ط§ظ„ط³ط¬ظ„` : 'ظ„ط§ طھظˆط¬ط¯ ط¥ط´ط¹ط§ط±ط§طھ ط¬ط¯ظٹط¯ط©'}</span>
               </div>
               {notificationListItems.length ? <div className="fleet-notification-list">
                 {notificationListItems.map((item) => {
@@ -4323,22 +4323,22 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                         onClick={() => toggleNotificationDetails(item.id)}
                       >
                         <span className="fleet-notification-item-icon"><Bell size={14} aria-hidden="true" /></span>
-                        <strong>{item.plates.length} سيارات فيها انحراف كبير</strong>
+                        <strong>{item.plates.length} ط³ظٹط§ط±ط§طھ ظپظٹظ‡ط§ ط§ظ†ط­ط±ط§ظپ ظƒط¨ظٹط±</strong>
                         <ChevronDown className="fleet-notification-chevron" size={16} aria-hidden="true" />
                       </button>
                       {isExpanded && <div className="fleet-notification-item-details">
                         {item.notifications.map((notification) => (
                           <div className="fleet-notification-detail" key={notification.id}>
                             <div className="fleet-notification-detail-copy">
-                              <strong>سيارة <b className="fleet-notification-plate">{notification.plate}</b></strong>
-                              <span>انحراف {notification.deviation.toLocaleString('ar-EG')} جنيه · {notification.month}</span>
+                              <strong>ط³ظٹط§ط±ط© <b className="fleet-notification-plate">{notification.plate}</b></strong>
+                              <span>ط§ظ†ط­ط±ط§ظپ {notification.deviation.toLocaleString('ar-EG')} ط¬ظ†ظٹظ‡ آ· {notification.month}</span>
                               <small className="fleet-notification-timestamp">{formatNotificationTimestamp(notification.createdAt)}</small>
                             </div>
                             <button className="fleet-notification-item-action" type="button" onClick={() => {
                               dismissFleetNotification(notification);
                               setIsDeviationNotificationPanelOpen(false);
                               openDeviationNotification(notification);
-                            }}>عرض التفاصيل</button>
+                            }}>ط¹ط±ط¶ ط§ظ„طھظپط§طµظٹظ„</button>
                           </div>
                         ))}
                         <small className="fleet-notification-timestamp fleet-notification-group-timestamp">{formatNotificationTimestamp(item.createdAt)}</small>
@@ -4349,7 +4349,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                   const isRead = dismissedDeviationNotificationsRef.current.has(notification.id);
                   const isExpanded = expandedNotificationIds.has(notification.id);
                   const fleetUpdateSummaryParts = isFleetUpdateNotification(notification)
-                    ? notification.summary.match(/^(.*السيارة\s+)(.+?)(\s+بتاريخ.*)$/)
+                    ? notification.summary.match(/^(.*ط§ظ„ط³ظٹط§ط±ط©\s+)(.+?)(\s+ط¨طھط§ط±ظٹط®.*)$/)
                     : null;
                   return <article
                     key={notification.id}
@@ -4362,7 +4362,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                       onClick={() => toggleNotificationDetails(notification.id)}
                     >
                       <span className="fleet-notification-item-icon">{refreshingNotificationId === notification.id ? <RefreshCw size={14} aria-hidden="true" /> : <Bell size={14} aria-hidden="true" />}</span>
-                      <strong>{isFleetUpdateNotification(notification) ? notification.title : notification.deviation > 250 ? `انحراف خطر — السيارة ${notification.plate}` : `تحذير انحراف — السيارة ${notification.plate}`}</strong>
+                      <strong>{isFleetUpdateNotification(notification) ? notification.title : notification.deviation > 250 ? `ط§ظ†ط­ط±ط§ظپ ط®ط·ط± â€” ط§ظ„ط³ظٹط§ط±ط© ${notification.plate}` : `طھط­ط°ظٹط± ط§ظ†ط­ط±ط§ظپ â€” ط§ظ„ط³ظٹط§ط±ط© ${notification.plate}`}</strong>
                       <ChevronDown className="fleet-notification-chevron" size={16} aria-hidden="true" />
                     </button>
                     {isExpanded && <div className="fleet-notification-item-details">
@@ -4374,8 +4374,8 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                           <small className="fleet-notification-timestamp">{formatNotificationTimestamp(notification.createdAt)}</small>
                         </div>
                         : <div className="fleet-notification-detail-copy">
-                          <strong>سيارة <b className="fleet-notification-plate">{notification.plate}</b></strong>
-                          <span>انحراف {notification.deviation.toLocaleString('ar-EG')} جنيه · {notification.month}</span>
+                          <strong>ط³ظٹط§ط±ط© <b className="fleet-notification-plate">{notification.plate}</b></strong>
+                          <span>ط§ظ†ط­ط±ط§ظپ {notification.deviation.toLocaleString('ar-EG')} ط¬ظ†ظٹظ‡ آ· {notification.month}</span>
                           <small className="fleet-notification-timestamp">{formatNotificationTimestamp(notification.createdAt)}</small>
                         </div>}
                       <button
@@ -4391,53 +4391,53 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                           openDeviationNotification(notification);
                         }}
                       >
-                        {refreshingNotificationId === notification.id ? 'جاري التحديث...' : isFleetUpdateNotification(notification) ? 'تحديث البيانات' : 'عرض التفاصيل'}
+                        {refreshingNotificationId === notification.id ? 'ط¬ط§ط±ظٹ ط§ظ„طھط­ط¯ظٹط«...' : isFleetUpdateNotification(notification) ? 'طھط­ط¯ظٹط« ط§ظ„ط¨ظٹط§ظ†ط§طھ' : 'ط¹ط±ط¶ ط§ظ„طھظپط§طµظٹظ„'}
                       </button>
                     </div>}
                   </article>;
                 })}
-              </div> : <p className="fleet-notification-empty">ستظهر هنا إشعارات تحديث البيانات والانحرافات الجديدة.</p>}
+              </div> : <p className="fleet-notification-empty">ط³طھط¸ظ‡ط± ظ‡ظ†ط§ ط¥ط´ط¹ط§ط±ط§طھ طھط­ط¯ظٹط« ط§ظ„ط¨ظٹط§ظ†ط§طھ ظˆط§ظ„ط§ظ†ط­ط±ط§ظپط§طھ ط§ظ„ط¬ط¯ظٹط¯ط©.</p>}
             </section>}
           </div>
-          {currentUser.isGuest && <span className="fleet-user-greeting">مرحباً، {currentUser.guestName}</span>}
+          {currentUser.isGuest && <span className="fleet-user-greeting">ظ…ط±ط­ط¨ط§ظ‹طŒ {currentUser.guestName}</span>}
           <span className="fleet-mobile-user" title={currentUser.employeeName || currentUser.guestName || currentUser.username}>
             {currentUser.employeeName || currentUser.guestName || currentUser.username}
           </span>
-          <span className="fleet-live"><i /> متابعة مباشرة</span>
+          <span className="fleet-live"><i /> ظ…طھط§ط¨ط¹ط© ظ…ط¨ط§ط´ط±ط©</span>
           <div className="fleet-header-desktop-actions">
             <div className="fleet-theme-dropdown-anchor">
-              <button className="fleet-theme-button" type="button" aria-expanded={isThemePickerOpen} onClick={() => setIsThemePickerOpen((open) => !open)}>ألوان التطبيق</button>
-              {isThemePickerOpen && <div className="fleet-theme-picker" role="group" aria-label="إعدادات المظهر">{renderThemeOptions()}{renderFontSizePicker()}</div>}
+              <button className="fleet-theme-button" type="button" aria-expanded={isThemePickerOpen} onClick={() => setIsThemePickerOpen((open) => !open)}>ط£ظ„ظˆط§ظ† ط§ظ„طھط·ط¨ظٹظ‚</button>
+              {isThemePickerOpen && <div className="fleet-theme-picker" role="group" aria-label="ط¥ط¹ط¯ط§ط¯ط§طھ ط§ظ„ظ…ط¸ظ‡ط±">{renderThemeOptions()}{renderFontSizePicker()}</div>}
             </div>
-            {canManageUsers && <button className="fleet-header-icon-button fleet-header-settings" type="button" title="إدارة الزوار" aria-label="إدارة الزوار" onClick={() => setTab('users')}><Settings aria-hidden="true" /><span>إدارة الزوار</span></button>}
-            <button className="fleet-header-icon-button fleet-header-update" type="button" title="تحديث النظام" aria-label="تحديث النظام" onClick={() => void updateSystem()}><RefreshCw aria-hidden="true" /><span>تحديث النظام</span></button>
-            {(isInstallAvailable || isAppInstalled) && <button className="fleet-header-icon-button fleet-header-install" type="button" title={isAppInstalled ? 'التطبيق مثبت' : 'تثبيت التطبيق'} aria-label={isAppInstalled ? 'التطبيق مثبت' : 'تثبيت التطبيق'} onClick={installApp} disabled={isAppInstalled}><Download aria-hidden="true" /><span>{isAppInstalled ? 'مثبت' : 'تثبيت التطبيق'}</span></button>}
-            {onLogout && <button className="fleet-header-icon-button fleet-header-logout" type="button" title="تسجيل الخروج" aria-label="تسجيل الخروج" onClick={onLogout}><LogOut aria-hidden="true" /><span>تسجيل الخروج</span></button>}
+            {canManageUsers && <button className="fleet-header-icon-button fleet-header-settings" type="button" title="ط¥ط¯ط§ط±ط© ط§ظ„ط²ظˆط§ط±" aria-label="ط¥ط¯ط§ط±ط© ط§ظ„ط²ظˆط§ط±" onClick={() => setTab('users')}><Settings aria-hidden="true" /><span>ط¥ط¯ط§ط±ط© ط§ظ„ط²ظˆط§ط±</span></button>}
+            <button className="fleet-header-icon-button fleet-header-update" type="button" title="طھط­ط¯ظٹط« ط§ظ„ظ†ط¸ط§ظ…" aria-label="طھط­ط¯ظٹط« ط§ظ„ظ†ط¸ط§ظ…" onClick={() => void updateSystem()}><RefreshCw aria-hidden="true" /><span>طھط­ط¯ظٹط« ط§ظ„ظ†ط¸ط§ظ…</span></button>
+            {(isInstallAvailable || isAppInstalled) && <button className="fleet-header-icon-button fleet-header-install" type="button" title={isAppInstalled ? 'ط§ظ„طھط·ط¨ظٹظ‚ ظ…ط«ط¨طھ' : 'طھط«ط¨ظٹطھ ط§ظ„طھط·ط¨ظٹظ‚'} aria-label={isAppInstalled ? 'ط§ظ„طھط·ط¨ظٹظ‚ ظ…ط«ط¨طھ' : 'طھط«ط¨ظٹطھ ط§ظ„طھط·ط¨ظٹظ‚'} onClick={installApp} disabled={isAppInstalled}><Download aria-hidden="true" /><span>{isAppInstalled ? 'ظ…ط«ط¨طھ' : 'طھط«ط¨ظٹطھ ط§ظ„طھط·ط¨ظٹظ‚'}</span></button>}
+            {onLogout && <button className="fleet-header-icon-button fleet-header-logout" type="button" title="طھط³ط¬ظٹظ„ ط§ظ„ط®ط±ظˆط¬" aria-label="طھط³ط¬ظٹظ„ ط§ظ„ط®ط±ظˆط¬" onClick={onLogout}><LogOut aria-hidden="true" /><span>طھط³ط¬ظٹظ„ ط§ظ„ط®ط±ظˆط¬</span></button>}
           </div>
           <div className="fleet-mobile-actions" ref={mobileActionsRef}>
             <button
               className="fleet-mobile-actions-toggle"
               type="button"
-              aria-label="المزيد من الخيارات"
+              aria-label="ط§ظ„ظ…ط²ظٹط¯ ظ…ظ† ط§ظ„ط®ظٹط§ط±ط§طھ"
               aria-expanded={isMobileActionsOpen}
               aria-haspopup="menu"
               onClick={() => setIsMobileActionsOpen((open) => !open)}
             ><MoreVertical aria-hidden="true" /></button>
-            {isMobileActionsOpen && <div className="fleet-mobile-actions-menu" role="menu" aria-label="خيارات التطبيق">
+            {isMobileActionsOpen && <div className="fleet-mobile-actions-menu" role="menu" aria-label="ط®ظٹط§ط±ط§طھ ط§ظ„طھط·ط¨ظٹظ‚">
               <div className="fleet-mobile-theme-anchor">
-                <button type="button" role="menuitem" aria-expanded={isThemePickerOpen} onClick={() => setIsThemePickerOpen((open) => !open)}>ألوان التطبيق</button>
-                {isThemePickerOpen && <div className="fleet-theme-picker" role="group" aria-label="إعدادات المظهر">{renderThemeOptions()}{renderFontSizePicker()}</div>}
+                <button type="button" role="menuitem" aria-expanded={isThemePickerOpen} onClick={() => setIsThemePickerOpen((open) => !open)}>ط£ظ„ظˆط§ظ† ط§ظ„طھط·ط¨ظٹظ‚</button>
+                {isThemePickerOpen && <div className="fleet-theme-picker" role="group" aria-label="ط¥ط¹ط¯ط§ط¯ط§طھ ط§ظ„ظ…ط¸ظ‡ط±">{renderThemeOptions()}{renderFontSizePicker()}</div>}
               </div>
-              {canManageUsers && <button type="button" role="menuitem" onClick={() => { setTab('users'); setIsMobileActionsOpen(false); }}><Settings aria-hidden="true" /><span>إدارة الزوار</span></button>}
-              <button type="button" role="menuitem" onClick={() => { void updateSystem(); setIsMobileActionsOpen(false); }}><RefreshCw aria-hidden="true" /><span>تحديث النظام</span></button>
-              {(isInstallAvailable || isAppInstalled) && <button type="button" role="menuitem" disabled={isAppInstalled} onClick={() => { void installApp(); setIsMobileActionsOpen(false); }}><Download aria-hidden="true" /><span>{isAppInstalled ? 'التطبيق مثبت' : 'تثبيت التطبيق'}</span></button>}
-              {onLogout && <button type="button" role="menuitem" className="is-logout" onClick={() => { setIsMobileActionsOpen(false); onLogout(); }}><LogOut aria-hidden="true" /><span>تسجيل الخروج</span></button>}
+              {canManageUsers && <button type="button" role="menuitem" onClick={() => { setTab('users'); setIsMobileActionsOpen(false); }}><Settings aria-hidden="true" /><span>ط¥ط¯ط§ط±ط© ط§ظ„ط²ظˆط§ط±</span></button>}
+              <button type="button" role="menuitem" onClick={() => { void updateSystem(); setIsMobileActionsOpen(false); }}><RefreshCw aria-hidden="true" /><span>طھط­ط¯ظٹط« ط§ظ„ظ†ط¸ط§ظ…</span></button>
+              {(isInstallAvailable || isAppInstalled) && <button type="button" role="menuitem" disabled={isAppInstalled} onClick={() => { void installApp(); setIsMobileActionsOpen(false); }}><Download aria-hidden="true" /><span>{isAppInstalled ? 'ط§ظ„طھط·ط¨ظٹظ‚ ظ…ط«ط¨طھ' : 'طھط«ط¨ظٹطھ ط§ظ„طھط·ط¨ظٹظ‚'}</span></button>}
+              {onLogout && <button type="button" role="menuitem" className="is-logout" onClick={() => { setIsMobileActionsOpen(false); onLogout(); }}><LogOut aria-hidden="true" /><span>طھط³ط¬ظٹظ„ ط§ظ„ط®ط±ظˆط¬</span></button>}
             </div>}
           </div>
         </div>
       </header>
 
-      {tab === 'home' ? <><div className="fleet-home-hero"><img className="fleet-home-logo" src="/logo.png" alt="شعار أبو غالي" onError={(event) => { const img = event.currentTarget; img.style.display = 'none'; }} /></div><nav className={`fleet-tabs fleet-tabs-home${currentUser.role === 'viewer' ? ' fleet-tabs-home-viewer' : ''}`} aria-label="أقسام متابعة السيارات">
+      {tab === 'home' ? <><div className="fleet-home-hero"><img className="fleet-home-logo" src="/logo.png" alt="ط´ط¹ط§ط± ط£ط¨ظˆ ط؛ط§ظ„ظٹ" onError={(event) => { const img = event.currentTarget; img.style.display = 'none'; }} /></div><nav className={`fleet-tabs fleet-tabs-home${currentUser.role === 'viewer' ? ' fleet-tabs-home-viewer' : ''}`} aria-label="ط£ظ‚ط³ط§ظ… ظ…طھط§ط¨ط¹ط© ط§ظ„ط³ظٹط§ط±ط§طھ">
         {homeNavigationTiles.map(({ key, label, description, Icon }) => (
           <button key={key} type="button" className={`fleet-home-section fleet-home-section-${key}`} onClick={() => {
             setTab(key);
@@ -4447,50 +4447,50 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
             <span className="fleet-tab-copy"><strong>{label}</strong></span>
           </button>
         ))}
-      </nav></> : openSection ? <nav className={`fleet-section-bar fleet-section-bar-${openSection.key}`} aria-label={`قسم ${openSection.label}`}>
+      </nav></> : openSection ? <nav className={`fleet-section-bar fleet-section-bar-${openSection.key}`} aria-label={`ظ‚ط³ظ… ${openSection.label}`}>
         <div className="fleet-section-bar-center" dir="rtl">
           <button type="button" className="fleet-section-title-button" onClick={() => { setTab('home'); setSelectedVehicleId(null); }}>{openSection.label}</button>
-          <button type="button" className="fleet-section-back-button" onClick={() => { setTab('home'); setSelectedVehicleId(null); }}>رجوع</button>
+          <button type="button" className="fleet-section-back-button" onClick={() => { setTab('home'); setSelectedVehicleId(null); }}>ط±ط¬ظˆط¹</button>
         </div>
       </nav> : null}
-      {notice && <button className={`fleet-notice${noticeIsError ? ' is-error'  : ''}`} type="button" onClick={() => { setNotice(''); setNoticeIsError(false); }}>{notice}<span>×</span></button>}
+      {notice && <button className={`fleet-notice${noticeIsError ? ' is-error'  : ''}`} type="button" onClick={() => { setNotice(''); setNoticeIsError(false); }}>{notice}<span>أ—</span></button>}
       {(cloudSyncState === 'conflict' || routesSyncState === 'conflict') && <div className="fleet-conflict-banner" role="alert">
-        <span>⚠️ توقف الحفظ السحابي — يوجد تحديث أحدث من جهاز آخر. بياناتك المحلية محفوظة ولم تُمسح.</span>
-        <button type="button" className="fleet-conflict-export" onClick={exportLocalDataAsJson}>تصدير نسخة احتياطية JSON</button>
-        <span className="fleet-conflict-hint">لاسترجاع النسخة السحابية: صدّر نسخة احتياطية أولاً ثم أعد تحميل الصفحة.</span>
+        <span>âڑ ï¸ڈ طھظˆظ‚ظپ ط§ظ„ط­ظپط¸ ط§ظ„ط³ط­ط§ط¨ظٹ â€” ظٹظˆط¬ط¯ طھط­ط¯ظٹط« ط£ط­ط¯ط« ظ…ظ† ط¬ظ‡ط§ط² ط¢ط®ط±. ط¨ظٹط§ظ†ط§طھظƒ ط§ظ„ظ…ط­ظ„ظٹط© ظ…ط­ظپظˆط¸ط© ظˆظ„ظ… طھظڈظ…ط³ط­.</span>
+        <button type="button" className="fleet-conflict-export" onClick={exportLocalDataAsJson}>طھطµط¯ظٹط± ظ†ط³ط®ط© ط§ط­طھظٹط§ط·ظٹط© JSON</button>
+        <span className="fleet-conflict-hint">ظ„ط§ط³طھط±ط¬ط§ط¹ ط§ظ„ظ†ط³ط®ط© ط§ظ„ط³ط­ط§ط¨ظٹط©: طµط¯ظ‘ط± ظ†ط³ط®ط© ط§ط­طھظٹط§ط·ظٹط© ط£ظˆظ„ط§ظ‹ ط«ظ… ط£ط¹ط¯ طھط­ظ…ظٹظ„ ط§ظ„طµظپط­ط©.</span>
       </div>}
 
       {tab === 'users' && canManageUsers && <section className="fleet-section fleet-user-management">
         <div className="fleet-section-heading">
-          <div><span className="fleet-overline">إدارة الزوار</span><h2>قائمة الزوار</h2></div>
-          <button type="button" className="fleet-button fleet-button-primary" onClick={() => { setGuestDraft({ password: '', employeeName: '' }); setEditingGuest(null); setShowGuestDialog(true); }}>إضافة زائر</button>
-          <button type="button" className="fleet-link-button" onClick={() => setTab('home')}>العودة للرئيسية</button>
+          <div><span className="fleet-overline">ط¥ط¯ط§ط±ط© ط§ظ„ط²ظˆط§ط±</span><h2>ظ‚ط§ط¦ظ…ط© ط§ظ„ط²ظˆط§ط±</h2></div>
+          <button type="button" className="fleet-button fleet-button-primary" onClick={() => { setGuestDraft({ password: '', employeeName: '' }); setEditingGuest(null); setShowGuestDialog(true); }}>ط¥ط¶ط§ظپط© ط²ط§ط¦ط±</button>
+          <button type="button" className="fleet-link-button" onClick={() => setTab('home')}>ط§ظ„ط¹ظˆط¯ط© ظ„ظ„ط±ط¦ظٹط³ظٹط©</button>
         </div>
         <div className="fleet-user-table-wrap"><table className="fleet-table fleet-user-table">
-          <thead><tr><th>كلمة المرور</th><th>اسم الموظف</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+          <thead><tr><th>ظƒظ„ظ…ط© ط§ظ„ظ…ط±ظˆط±</th><th>ط§ط³ظ… ط§ظ„ظ…ظˆط¸ظپ</th><th>ط§ظ„ط­ط§ظ„ط©</th><th>ط¥ط¬ط±ط§ط،ط§طھ</th></tr></thead>
           <tbody>{guests.map((guest) => <tr key={guest.id}>
-            <td><strong dir="ltr" aria-label="كلمة المرور مخفية">••••••</strong></td>
+            <td><strong dir="ltr" aria-label="ظƒظ„ظ…ط© ط§ظ„ظ…ط±ظˆط± ظ…ط®ظپظٹط©">â€¢â€¢â€¢â€¢â€¢â€¢</strong></td>
             <td><strong>{guest.employeeName}</strong></td>
-            <td><button type="button" className={`fleet-user-status${guest.active ? ' is-active' : ''}`} onClick={() => void toggleGuestActive(guest)}>{guest.active ? 'نشط' : 'موقوف'}</button></td>
+            <td><button type="button" className={`fleet-user-status${guest.active ? ' is-active' : ''}`} onClick={() => void toggleGuestActive(guest)}>{guest.active ? 'ظ†ط´ط·' : 'ظ…ظˆظ‚ظˆظپ'}</button></td>
             <td className="fleet-user-actions">
-              <button type="button" className="fleet-row-action fleet-row-action-edit fleet-icon-action" aria-label={`تعديل الزائر ${guest.employeeName}`} title="تعديل الزائر" onClick={() => { setEditingGuest(guest); setGuestDraft({ password: '', employeeName: guest.employeeName }); setShowGuestDialog(true); }}><Pencil size={15} aria-hidden="true" /></button>
-              <button type="button" className="fleet-row-action fleet-row-action-delete fleet-icon-action" aria-label={`حذف الزائر ${guest.employeeName}`} title="حذف الزائر" onClick={() => void deleteGuest(guest)}><Trash2 size={15} aria-hidden="true" /></button>
+              <button type="button" className="fleet-row-action fleet-row-action-edit fleet-icon-action" aria-label={`طھط¹ط¯ظٹظ„ ط§ظ„ط²ط§ط¦ط± ${guest.employeeName}`} title="طھط¹ط¯ظٹظ„ ط§ظ„ط²ط§ط¦ط±" onClick={() => { setEditingGuest(guest); setGuestDraft({ password: '', employeeName: guest.employeeName }); setShowGuestDialog(true); }}><Pencil size={15} aria-hidden="true" /></button>
+              <button type="button" className="fleet-row-action fleet-row-action-delete fleet-icon-action" aria-label={`ط­ط°ظپ ط§ظ„ط²ط§ط¦ط± ${guest.employeeName}`} title="ط­ط°ظپ ط§ظ„ط²ط§ط¦ط±" onClick={() => void deleteGuest(guest)}><Trash2 size={15} aria-hidden="true" /></button>
             </td>
           </tr>)}</tbody>
         </table></div>
-        {guests.length === 0 && <p className="fleet-empty-state">لا يوجد زوار مسجلون حتى الآن.</p>}
-        <p className="fleet-user-storage-note">تُحفظ قائمة الزوار في Firestore وتُحدّث تلقائياً على الأجهزة المتصلة.</p>
+        {guests.length === 0 && <p className="fleet-empty-state">ظ„ط§ ظٹظˆط¬ط¯ ط²ظˆط§ط± ظ…ط³ط¬ظ„ظˆظ† ط­طھظ‰ ط§ظ„ط¢ظ†.</p>}
+        <p className="fleet-user-storage-note">طھظڈط­ظپط¸ ظ‚ط§ط¦ظ…ط© ط§ظ„ط²ظˆط§ط± ظپظٹ Firestore ظˆطھظڈط­ط¯ظ‘ط« طھظ„ظ‚ط§ط¦ظٹط§ظ‹ ط¹ظ„ظ‰ ط§ظ„ط£ط¬ظ‡ط²ط© ط§ظ„ظ…طھطµظ„ط©.</p>
         {showGuestDialog && <div className="fleet-modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && !isSavingGuest && setShowGuestDialog(false)}>
           <form className="fleet-modal" onSubmit={saveGuest} role="dialog" aria-modal="true" aria-labelledby="guest-editor-title">
             <div className="fleet-modal-title">
-              <div><span className="fleet-overline">بيانات الزائر</span><h2 id="guest-editor-title">{editingGuest ? 'تعديل بيانات الزائر' : 'إضافة زائر'}</h2></div>
-              <button type="button" aria-label="إغلاق" disabled={isSavingGuest} onClick={() => setShowGuestDialog(false)}>×</button>
+              <div><span className="fleet-overline">ط¨ظٹط§ظ†ط§طھ ط§ظ„ط²ط§ط¦ط±</span><h2 id="guest-editor-title">{editingGuest ? 'طھط¹ط¯ظٹظ„ ط¨ظٹط§ظ†ط§طھ ط§ظ„ط²ط§ط¦ط±' : 'ط¥ط¶ط§ظپط© ط²ط§ط¦ط±'}</h2></div>
+              <button type="button" aria-label="ط¥ط؛ظ„ط§ظ‚" disabled={isSavingGuest} onClick={() => setShowGuestDialog(false)}>أ—</button>
             </div>
-            <label>كلمة المرور<input required={!editingGuest || !editingGuest.passwordHash} type="password" autoComplete="new-password" maxLength={72} placeholder={editingGuest?.passwordHash ? 'اتركها فارغة للاحتفاظ بكلمة المرور الحالية' : 'أدخل كلمة المرور'} value={guestDraft.password} onChange={(event) => setGuestDraft({ ...guestDraft, password: event.target.value })} /></label>
-            <label>اسم الموظف<input required type="text" autoComplete="off" maxLength={80} value={guestDraft.employeeName} onChange={(event) => setGuestDraft({ ...guestDraft, employeeName: event.target.value })} /></label>
+            <label>ظƒظ„ظ…ط© ط§ظ„ظ…ط±ظˆط±<input required={!editingGuest || !editingGuest.passwordHash} type="password" autoComplete="new-password" maxLength={72} placeholder={editingGuest?.passwordHash ? 'ط§طھط±ظƒظ‡ط§ ظپط§ط±ط؛ط© ظ„ظ„ط§ط­طھظپط§ط¸ ط¨ظƒظ„ظ…ط© ط§ظ„ظ…ط±ظˆط± ط§ظ„ط­ط§ظ„ظٹط©' : 'ط£ط¯ط®ظ„ ظƒظ„ظ…ط© ط§ظ„ظ…ط±ظˆط±'} value={guestDraft.password} onChange={(event) => setGuestDraft({ ...guestDraft, password: event.target.value })} /></label>
+            <label>ط§ط³ظ… ط§ظ„ظ…ظˆط¸ظپ<input required type="text" autoComplete="off" maxLength={80} value={guestDraft.employeeName} onChange={(event) => setGuestDraft({ ...guestDraft, employeeName: event.target.value })} /></label>
             <div className="fleet-user-edit-actions">
-              <button className="fleet-button fleet-button-primary" type="submit" disabled={isSavingGuest}>{isSavingGuest ? 'جارٍ الحفظ...' : editingGuest ? 'حفظ التعديل' : 'حفظ الزائر'}</button>
-              <button className="fleet-button fleet-button-light" type="button" disabled={isSavingGuest} onClick={() => setShowGuestDialog(false)}>إلغاء</button>
+              <button className="fleet-button fleet-button-primary" type="submit" disabled={isSavingGuest}>{isSavingGuest ? 'ط¬ط§ط±ظچ ط§ظ„ط­ظپط¸...' : editingGuest ? 'ط­ظپط¸ ط§ظ„طھط¹ط¯ظٹظ„' : 'ط­ظپط¸ ط§ظ„ط²ط§ط¦ط±'}</button>
+              <button className="fleet-button fleet-button-light" type="button" disabled={isSavingGuest} onClick={() => setShowGuestDialog(false)}>ط¥ظ„ط؛ط§ط،</button>
             </div>
           </form>
         </div>}
@@ -4498,46 +4498,46 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
 
       {tab === 'audit' && canManageUsers && <section className="fleet-section fleet-audit-section">
         <div className="fleet-section-heading">
-          <div><span className="fleet-overline">سجل التعديلات والحذف</span><h2>سجل العمليات</h2><p>أحدث 100 عملية تعديل أو حذف مسجلة.</p></div>
-          <button type="button" className="fleet-link-button" onClick={() => setTab('home')}>العودة للرئيسية</button>
+          <div><span className="fleet-overline">ط³ط¬ظ„ ط§ظ„طھط¹ط¯ظٹظ„ط§طھ ظˆط§ظ„ط­ط°ظپ</span><h2>ط³ط¬ظ„ ط§ظ„ط¹ظ…ظ„ظٹط§طھ</h2><p>ط£ط­ط¯ط« 100 ط¹ظ…ظ„ظٹط© طھط¹ط¯ظٹظ„ ط£ظˆ ط­ط°ظپ ظ…ط³ط¬ظ„ط©.</p></div>
+          <button type="button" className="fleet-link-button" onClick={() => setTab('home')}>ط§ظ„ط¹ظˆط¯ط© ظ„ظ„ط±ط¦ظٹط³ظٹط©</button>
           {auditEntries.length > 0 && <button type="button" className="fleet-button fleet-button-danger" onClick={() => {
             setClearAuditLogConfirmationPassword('');
             setIsClearAuditLogConfirmOpen(true);
-          }} disabled={isClearingAuditLog || !cloudLoaded}>{isClearingAuditLog ? 'جارٍ المسح...' : 'مسح السجل بالكامل'}</button>}
+          }} disabled={isClearingAuditLog || !cloudLoaded}>{isClearingAuditLog ? 'ط¬ط§ط±ظچ ط§ظ„ظ…ط³ط­...' : 'ظ…ط³ط­ ط§ظ„ط³ط¬ظ„ ط¨ط§ظ„ظƒط§ظ…ظ„'}</button>}
         </div>
         {auditLogError
-          ? <div className="fleet-user-permission-note" role="alert">تعذر تحميل سجل العمليات: {auditLogError}</div>
+          ? <div className="fleet-user-permission-note" role="alert">طھط¹ط°ط± طھط­ظ…ظٹظ„ ط³ط¬ظ„ ط§ظ„ط¹ظ…ظ„ظٹط§طھ: {auditLogError}</div>
           : auditEntries.length
             ? <div className="fleet-user-table-wrap"><table className="fleet-table fleet-user-table fleet-audit-table">
-              <thead><tr><th>التاريخ والوقت</th><th>المستخدم</th><th>العملية</th><th>العنصر</th></tr></thead>
+              <thead><tr><th>ط§ظ„طھط§ط±ظٹط® ظˆط§ظ„ظˆظ‚طھ</th><th>ط§ظ„ظ…ط³طھط®ط¯ظ…</th><th>ط§ظ„ط¹ظ…ظ„ظٹط©</th><th>ط§ظ„ط¹ظ†طµط±</th></tr></thead>
               <tbody>{auditEntries.map((entry) => <tr key={entry.id}>
                 <td>{new Intl.DateTimeFormat('ar-EG', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(entry.createdAt))}</td>
                 <td><strong>{entry.actorName}</strong>{entry.actorEmail && <small className="fleet-audit-email" dir="ltr">{entry.actorEmail}</small>}</td>
-                <td><span className={`fleet-audit-action is-${entry.action}`}>{entry.action === 'edit' ? 'تعديل' : 'حذف'}</span></td>
+                <td><span className={`fleet-audit-action is-${entry.action}`}>{entry.action === 'edit' ? 'طھط¹ط¯ظٹظ„' : 'ط­ط°ظپ'}</span></td>
                 <td>{entry.itemName}</td>
               </tr>)}</tbody>
             </table></div>
-            : <p className="fleet-empty-state">لا توجد عمليات مسجلة حتى الآن.</p>}
+            : <p className="fleet-empty-state">ظ„ط§ طھظˆط¬ط¯ ط¹ظ…ظ„ظٹط§طھ ظ…ط³ط¬ظ„ط© ط­طھظ‰ ط§ظ„ط¢ظ†.</p>}
       </section>}
 
       {tab === 'routes' && <section className="fleet-section route-tracking-section">
         <div className="route-section-heading">
-          <div><span className="fleet-overline">بيان حركة السيارات</span><h2>خط سير السيارات اليومي</h2></div>
-          <div className="route-section-count"><strong>{numberFormat.format(savedRouteVehicleCount)} / {numberFormat.format(routeBoardVehicles.length)}</strong><span>سيارة محفوظة في هذا اليوم</span></div>
+          <div><span className="fleet-overline">ط¨ظٹط§ظ† ط­ط±ظƒط© ط§ظ„ط³ظٹط§ط±ط§طھ</span><h2>ط®ط· ط³ظٹط± ط§ظ„ط³ظٹط§ط±ط§طھ ط§ظ„ظٹظˆظ…ظٹ</h2></div>
+          <div className="route-section-count"><strong>{numberFormat.format(savedRouteVehicleCount)} / {numberFormat.format(routeBoardVehicles.length)}</strong><span>ط³ظٹط§ط±ط© ظ…ط­ظپظˆط¸ط© ظپظٹ ظ‡ط°ط§ ط§ظ„ظٹظˆظ…</span></div>
         </div>
         {!routesCloudLoaded
-          ? <div className="route-storage-status" role="status">جاري تحميل سجلات خطوط السير...</div>
-          : (!routesCloudAvailable || !isFirebaseConfigured) && <div className="route-storage-status" role="status">{routesCloudAvailable ? 'السجلات محفوظة على هذا الجهاز فقط؛ المزامنة السحابية غير مفعلة.' : 'تعذر الاتصال بسجل خط السير السحابي؛ السجلات الحالية محفوظة على هذا الجهاز فقط.'}</div>}
-        {!canEditFleet && <div className="fleet-user-permission-note">يمكنك مشاهدة سجلات خط السير. التعديل والإضافة متاحان للمسؤول فقط.</div>}
+          ? <div className="route-storage-status" role="status">ط¬ط§ط±ظٹ طھط­ظ…ظٹظ„ ط³ط¬ظ„ط§طھ ط®ط·ظˆط· ط§ظ„ط³ظٹط±...</div>
+          : (!routesCloudAvailable || !isFirebaseConfigured) && <div className="route-storage-status" role="status">{routesCloudAvailable ? 'ط§ظ„ط³ط¬ظ„ط§طھ ظ…ط­ظپظˆط¸ط© ط¹ظ„ظ‰ ظ‡ط°ط§ ط§ظ„ط¬ظ‡ط§ط² ظپظ‚ط·ط› ط§ظ„ظ…ط²ط§ظ…ظ†ط© ط§ظ„ط³ط­ط§ط¨ظٹط© ط؛ظٹط± ظ…ظپط¹ظ„ط©.' : 'طھط¹ط°ط± ط§ظ„ط§طھطµط§ظ„ ط¨ط³ط¬ظ„ ط®ط· ط§ظ„ط³ظٹط± ط§ظ„ط³ط­ط§ط¨ظٹط› ط§ظ„ط³ط¬ظ„ط§طھ ط§ظ„ط­ط§ظ„ظٹط© ظ…ط­ظپظˆط¸ط© ط¹ظ„ظ‰ ظ‡ط°ط§ ط§ظ„ط¬ظ‡ط§ط² ظپظ‚ط·.'}</div>}
+        {!canEditFleet && <div className="fleet-user-permission-note">ظٹظ…ظƒظ†ظƒ ظ…ط´ط§ظ‡ط¯ط© ط³ط¬ظ„ط§طھ ط®ط· ط§ظ„ط³ظٹط±. ط§ظ„طھط¹ط¯ظٹظ„ ظˆط§ظ„ط¥ط¶ط§ظپط© ظ…طھط§ط­ط§ظ† ظ„ظ„ظ…ط³ط¤ظˆظ„ ظپظ‚ط·.</div>}
 
-        <section className="route-daily-sheet" aria-label="كشف خطوط السير">
+        <section className="route-daily-sheet" aria-label="ظƒط´ظپ ط®ط·ظˆط· ط§ظ„ط³ظٹط±">
           <div className="route-daily-toolbar">
-            <div><span className="fleet-overline">بيان اليوم</span><h3>حركة السيارات المسجلة</h3></div>
-            {canEditFleet && <button type="button" className="fleet-button fleet-button-primary route-add-vehicle-button" onClick={() => setDailyStatementOpenSignal((n) => n + 1)}><Plus size={16} aria-hidden="true" /> إضافة سيارة للبيان</button>}
+            <div><span className="fleet-overline">ط¨ظٹط§ظ† ط§ظ„ظٹظˆظ…</span><h3>ط­ط±ظƒط© ط§ظ„ط³ظٹط§ط±ط§طھ ط§ظ„ظ…ط³ط¬ظ„ط©</h3></div>
+            {canEditFleet && <button type="button" className="fleet-button fleet-button-primary route-add-vehicle-button" onClick={() => setDailyStatementOpenSignal((n) => n + 1)}><Plus size={16} aria-hidden="true" /> ط¥ط¶ط§ظپط© ط³ظٹط§ط±ط© ظ„ظ„ط¨ظٹط§ظ†</button>}
             <label className="route-date-filter">
-              <span>تاريخ البيان</span>
+              <span>طھط§ط±ظٹط® ط§ظ„ط¨ظٹط§ظ†</span>
               <div className="entry-date-input-wrap route-date-input-wrap">
-                <input type="text" inputMode="numeric" dir="ltr" maxLength={10} placeholder="يوم/شهر/سنة" autoComplete="off" value={routeDateFilterDraft} aria-label="تاريخ البيان، يوم شهر سنة" onChange={(event) => {
+                <input type="text" inputMode="numeric" dir="ltr" maxLength={10} placeholder="ظٹظˆظ…/ط´ظ‡ط±/ط³ظ†ط©" autoComplete="off" value={routeDateFilterDraft} aria-label="طھط§ط±ظٹط® ط§ظ„ط¨ظٹط§ظ†طŒ ظٹظˆظ… ط´ظ‡ط± ط³ظ†ط©" onChange={(event) => {
                   const value = event.target.value;
                   const parsedDate = parseDriverSettlementDate(value);
                   setRouteDateFilterDraft(value);
@@ -4546,7 +4546,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                   const parsedDate = parseDriverSettlementDate(routeDateFilterDraft);
                   if (parsedDate) setRouteDateFilterDraft(formatEntryDateInput(parsedDate));
                 }} />
-                <button type="button" className="entry-date-picker-button" aria-label="اختيار تاريخ البيان من التقويم" title="اختيار تاريخ البيان من التقويم" onClick={() => {
+                <button type="button" className="entry-date-picker-button" aria-label="ط§ط®طھظٹط§ط± طھط§ط±ظٹط® ط§ظ„ط¨ظٹط§ظ† ظ…ظ† ط§ظ„طھظ‚ظˆظٹظ…" title="ط§ط®طھظٹط§ط± طھط§ط±ظٹط® ط§ظ„ط¨ظٹط§ظ† ظ…ظ† ط§ظ„طھظ‚ظˆظٹظ…" onClick={() => {
                   const picker = routeDatePickerRef.current;
                   if (!picker) return;
                   if (typeof picker.showPicker === 'function') picker.showPicker();
@@ -4555,7 +4555,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                     picker.click();
                   }
                 }}><CalendarDays size={18} aria-hidden="true" /></button>
-                <input ref={routeDatePickerRef} className="entry-date-native-picker" type="date" aria-label="تقويم تاريخ البيان" tabIndex={-1} value={routeDateFilter} onChange={(event) => {
+                <input ref={routeDatePickerRef} className="entry-date-native-picker" type="date" aria-label="طھظ‚ظˆظٹظ… طھط§ط±ظٹط® ط§ظ„ط¨ظٹط§ظ†" tabIndex={-1} value={routeDateFilter} onChange={(event) => {
                   if (!event.target.value) return;
                   setRouteDateFilter(event.target.value);
                   setRouteDateFilterDraft(formatEntryDateInput(event.target.value));
@@ -4563,73 +4563,73 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
               </div>
             </label>
           </div>
-          {routeDateFilterInvalid && <p className="route-date-error" role="alert">أدخل تاريخًا صحيحًا بصيغة يوم/شهر/سنة.</p>}
+          {routeDateFilterInvalid && <p className="route-date-error" role="alert">ط£ط¯ط®ظ„ طھط§ط±ظٹط®ظ‹ط§ طµط­ظٹط­ظ‹ط§ ط¨طµظٹط؛ط© ظٹظˆظ…/ط´ظ‡ط±/ط³ظ†ط©.</p>}
           <DailyStatementBoard canEdit={canEditFleet} dateLabel={formatDateArabic(routeDateFilter)} openSignal={dailyStatementOpenSignal} notify={(message, isError) => { setNoticeIsError(isError); setNotice(message); }} />
         </section>
         {false && routeVehicleDialog && canEditFleet && <div className="fleet-modal-backdrop route-vehicle-modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && setRouteVehicleDialog(null)}>
           <form className="fleet-modal route-vehicle-modal" onSubmit={saveRouteVehicleMetadata} role="dialog" aria-modal="true" aria-labelledby="route-vehicle-dialog-title">
             <div className="fleet-modal-title">
-              <div><span className="fleet-overline">بيان حركة السيارات</span><h2 id="route-vehicle-dialog-title">{routeVehicleDialog.vehicleId ? 'تعديل سيارة في البيان' : 'إضافة سيارة للبيان'}</h2></div>
-              <button type="button" aria-label="إغلاق" onClick={() => setRouteVehicleDialog(null)}>×</button>
+              <div><span className="fleet-overline">ط¨ظٹط§ظ† ط­ط±ظƒط© ط§ظ„ط³ظٹط§ط±ط§طھ</span><h2 id="route-vehicle-dialog-title">{routeVehicleDialog.vehicleId ? 'طھط¹ط¯ظٹظ„ ط³ظٹط§ط±ط© ظپظٹ ط§ظ„ط¨ظٹط§ظ†' : 'ط¥ط¶ط§ظپط© ط³ظٹط§ط±ط© ظ„ظ„ط¨ظٹط§ظ†'}</h2></div>
+              <button type="button" aria-label="ط¥ط؛ظ„ط§ظ‚" onClick={() => setRouteVehicleDialog(null)}>أ—</button>
             </div>
-            <p className="route-vehicle-modal-note">التعديلات هنا خاصة ببيان الحركة اليومي ولا تغيّر سجل السيارات في بقية التطبيق.</p>
-            <label>رقم السيارة<input autoFocus required maxLength={80} value={routeVehicleDialog.plate} onChange={(event) => setRouteVehicleDialog((current) => current ? { ...current, plate: event.target.value } : current)} /></label>
-            <label>الوصف / المنطقة<input required maxLength={100} value={routeVehicleDialog.name} onChange={(event) => setRouteVehicleDialog((current) => current ? { ...current, name: event.target.value } : current)} placeholder="مثال: دمياط" /></label>
+            <p className="route-vehicle-modal-note">ط§ظ„طھط¹ط¯ظٹظ„ط§طھ ظ‡ظ†ط§ ط®ط§طµط© ط¨ط¨ظٹط§ظ† ط§ظ„ط­ط±ظƒط© ط§ظ„ظٹظˆظ…ظٹ ظˆظ„ط§ طھط؛ظٹظ‘ط± ط³ط¬ظ„ ط§ظ„ط³ظٹط§ط±ط§طھ ظپظٹ ط¨ظ‚ظٹط© ط§ظ„طھط·ط¨ظٹظ‚.</p>
+            <label>ط±ظ‚ظ… ط§ظ„ط³ظٹط§ط±ط©<input autoFocus required maxLength={80} value={routeVehicleDialog.plate} onChange={(event) => setRouteVehicleDialog((current) => current ? { ...current, plate: event.target.value } : current)} /></label>
+            <label>ط§ظ„ظˆطµظپ / ط§ظ„ظ…ظ†ط·ظ‚ط©<input required maxLength={100} value={routeVehicleDialog.name} onChange={(event) => setRouteVehicleDialog((current) => current ? { ...current, name: event.target.value } : current)} placeholder="ظ…ط«ط§ظ„: ط¯ظ…ظٹط§ط·" /></label>
             {routeVehicleDialogError && <p className="route-vehicle-modal-error" role="alert">{routeVehicleDialogError}</p>}
             <div className="fleet-user-edit-actions">
-              <button className="fleet-button fleet-button-primary" type="submit">{routeVehicleDialog.vehicleId ? 'حفظ التعديل' : 'إضافة للبيان'}</button>
-              <button className="fleet-button fleet-button-light" type="button" onClick={() => setRouteVehicleDialog(null)}>إلغاء</button>
+              <button className="fleet-button fleet-button-primary" type="submit">{routeVehicleDialog.vehicleId ? 'ط­ظپط¸ ط§ظ„طھط¹ط¯ظٹظ„' : 'ط¥ط¶ط§ظپط© ظ„ظ„ط¨ظٹط§ظ†'}</button>
+              <button className="fleet-button fleet-button-light" type="button" onClick={() => setRouteVehicleDialog(null)}>ط¥ظ„ط؛ط§ط،</button>
             </div>
           </form>
         </div>}
-        <section className="route-daily-sheet" aria-label="سجلات GPS">
+        <section className="route-daily-sheet" aria-label="ط³ط¬ظ„ط§طھ GPS">
           <div className="route-daily-toolbar">
-            <div><span className="fleet-overline">سجلات الموقع</span><h3>سجلات GPS</h3></div>
-            <span className="entries-pagination-status">{numberFormat.format(gpsLogs.length)} سجل محمّل</span>
+            <div><span className="fleet-overline">ط³ط¬ظ„ط§طھ ط§ظ„ظ…ظˆظ‚ط¹</span><h3>ط³ط¬ظ„ط§طھ GPS</h3></div>
+            <span className="entries-pagination-status">{numberFormat.format(gpsLogs.length)} ط³ط¬ظ„ ظ…ط­ظ…ظ‘ظ„</span>
           </div>
           {isLoadingGpsLogs
-            ? <div className="route-storage-status" role="status">جاري تحميل أحدث سجلات GPS...</div>
+            ? <div className="route-storage-status" role="status">ط¬ط§ط±ظٹ طھط­ظ…ظٹظ„ ط£ط­ط¯ط« ط³ط¬ظ„ط§طھ GPS...</div>
             : gpsLogsError
               ? <div className="route-storage-status" role="alert">{gpsLogsError}</div>
               : gpsLogs.length === 0
-                ? <div className="fleet-empty-state route-empty-state"><MapPinned aria-hidden="true" /><strong>لا توجد سجلات GPS</strong></div>
+                ? <div className="fleet-empty-state route-empty-state"><MapPinned aria-hidden="true" /><strong>ظ„ط§ طھظˆط¬ط¯ ط³ط¬ظ„ط§طھ GPS</strong></div>
                 : <div className="fleet-table-wrap route-table-wrap">
                   <table className="fleet-table route-table">
-                    <thead><tr><th>التاريخ والوقت</th><th>السائق</th><th>السيارة</th><th>الموقع</th><th>الإحداثيات</th><th>الدقة</th></tr></thead>
+                    <thead><tr><th>ط§ظ„طھط§ط±ظٹط® ظˆط§ظ„ظˆظ‚طھ</th><th>ط§ظ„ط³ط§ط¦ظ‚</th><th>ط§ظ„ط³ظٹط§ط±ط©</th><th>ط§ظ„ظ…ظˆظ‚ط¹</th><th>ط§ظ„ط¥ط­ط¯ط§ط«ظٹط§طھ</th><th>ط§ظ„ط¯ظ‚ط©</th></tr></thead>
                     <tbody>{gpsLogs.map((log) => {
                       const vehicle = data.vehicles.find((item) => item.id === log.vehicleId);
                       return <tr key={log.id}>
                         <td>{new Intl.DateTimeFormat('ar-EG', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(log.timestamp))}</td>
                         <td>{log.driver}</td>
-                        <td>{vehicle?.plate || '—'}</td>
-                        <td>{log.note || '—'}</td>
+                        <td>{vehicle?.plate || 'â€”'}</td>
+                        <td>{log.note || 'â€”'}</td>
                         <td dir="ltr">{log.latitude.toFixed(6)}, {log.longitude.toFixed(6)}</td>
-                        <td>{log.accuracy === undefined ? '—' : `${Math.round(log.accuracy)} م`}</td>
+                        <td>{log.accuracy === undefined ? 'â€”' : `${Math.round(log.accuracy)} ظ…`}</td>
                       </tr>;
                     })}</tbody>
                   </table>
                 </div>}
           {!isLoadingGpsLogs && hasMoreGpsLogs && <div className="route-load-more">
             <button className="fleet-button fleet-button-light" type="button" onClick={() => void loadOlderGpsLogs()} disabled={isLoadingMoreGpsLogs}>
-              {isLoadingMoreGpsLogs ? 'جاري تحميل السجلات...' : 'تحميل المزيد'}
+              {isLoadingMoreGpsLogs ? 'ط¬ط§ط±ظٹ طھط­ظ…ظٹظ„ ط§ظ„ط³ط¬ظ„ط§طھ...' : 'طھط­ظ…ظٹظ„ ط§ظ„ظ…ط²ظٹط¯'}
             </button>
           </div>}
         </section>
       </section>}
 
       {tab === 'overview' && <>
-        <section className={`ledger-sheet ledger-report-sheet ledger-summary-block${isFollowupSummaryCollapsed ? ' is-collapsed' : ''}`} aria-label="ملخص أداء كشف المتابعة">
+        <section className={`ledger-sheet ledger-report-sheet ledger-summary-block${isFollowupSummaryCollapsed ? ' is-collapsed' : ''}`} aria-label="ظ…ظ„ط®طµ ط£ط¯ط§ط، ظƒط´ظپ ط§ظ„ظ…طھط§ط¨ط¹ط©">
           <div
             className={`ledger-titlebar ledger-report-titlebar ledger-summary-titlebar${isFollowupSummaryCollapsed ? ' is-collapsed' : ''}`}
             onClick={() => setIsFollowupSummaryCollapsed((collapsed) => !collapsed)}
           >
             <div className="ledger-sheet-title">
-              <span>{`ملخص الأداء · ${new Intl.DateTimeFormat('ar-EG', { month: 'long', year: 'numeric' }).format(new Date(`${followupSummaryMonth}-01T00:00:00`))}`}</span>
+              <span>{`ظ…ظ„ط®طµ ط§ظ„ط£ط¯ط§ط، آ· ${new Intl.DateTimeFormat('ar-EG', { month: 'long', year: 'numeric' }).format(new Date(`${followupSummaryMonth}-01T00:00:00`))}`}</span>
               <button type="button" className="ledger-sheet-toggle" aria-expanded={!isFollowupSummaryCollapsed} aria-controls="ledger-followup-summary-content" onClick={(event) => { event.stopPropagation(); setIsFollowupSummaryCollapsed((collapsed) => !collapsed); }}>
-                <strong>صورة سريعة للمتابعة</strong><ChevronDown aria-hidden="true" />
+                <strong>طµظˆط±ط© ط³ط±ظٹط¹ط© ظ„ظ„ظ…طھط§ط¨ط¹ط©</strong><ChevronDown aria-hidden="true" />
               </button>
             </div>
-            <span className="ledger-period">{numberFormat.format(followupSummaryEntries.length)} حركة مسجلة</span>
+            <span className="ledger-period">{numberFormat.format(followupSummaryEntries.length)} ط­ط±ظƒط© ظ…ط³ط¬ظ„ط©</span>
           </div>
           {!isFollowupSummaryCollapsed && <>
             <div className="ledger-summary-heading-controls">
@@ -4639,7 +4639,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                   setFollowupSummaryMonth(monthYear);
                   setIsFollowupSummaryMonthPickerOpen(false);
                 }}
-                ariaLabel="اختيار شهر وسنة ملخص المتابعة"
+                ariaLabel="ط§ط®طھظٹط§ط± ط´ظ‡ط± ظˆط³ظ†ط© ظ…ظ„ط®طµ ط§ظ„ظ…طھط§ط¨ط¹ط©"
                 isOpen={isFollowupSummaryMonthPickerOpen}
                 onOpenChange={setIsFollowupSummaryMonthPickerOpen}
                 isActive
@@ -4648,11 +4648,11 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
               />
             </div>
             <div id="ledger-followup-summary-content" className="ledger-summary ledger-expanded-content">
-            <div><span>عدد الحركات المسجلة</span><strong>{numberFormat.format(followupSummaryEntries.length)}</strong><small>ضمن الشهر المحدد</small></div>
-            <div><span>المسافة الكلية</span><strong>{numberFormat.format(followupSummaryTotals.distance)} <small>كم</small></strong><small>ضمن الشهر المحدد</small></div>
-            <div><span>الوقود المصروف</span><strong>{numberFormat.format(followupSummaryTotals.liters)} <small>لتر</small></strong><small>ضمن الشهر المحدد</small></div>
-            <div><span>إجمالي المصروف</span><strong>{currencyFormat.format(followupSummaryTotals.cost)}</strong><small>وقود ومصاريف إضافية</small></div>
-            <div><span>انحراف التموين</span><strong className={deviationClass(followupSummaryTotals.deviation)}>{currencyFormat.format(followupSummaryTotals.deviation)}</strong><small>مقارنة بالسعر المعتمد</small></div>
+            <div><span>ط¹ط¯ط¯ ط§ظ„ط­ط±ظƒط§طھ ط§ظ„ظ…ط³ط¬ظ„ط©</span><strong>{numberFormat.format(followupSummaryEntries.length)}</strong><small>ط¶ظ…ظ† ط§ظ„ط´ظ‡ط± ط§ظ„ظ…ط­ط¯ط¯</small></div>
+            <div><span>ط§ظ„ظ…ط³ط§ظپط© ط§ظ„ظƒظ„ظٹط©</span><strong>{numberFormat.format(followupSummaryTotals.distance)} <small>ظƒظ…</small></strong><small>ط¶ظ…ظ† ط§ظ„ط´ظ‡ط± ط§ظ„ظ…ط­ط¯ط¯</small></div>
+            <div><span>ط§ظ„ظˆظ‚ظˆط¯ ط§ظ„ظ…طµط±ظˆظپ</span><strong>{numberFormat.format(followupSummaryTotals.liters)} <small>ظ„طھط±</small></strong><small>ط¶ظ…ظ† ط§ظ„ط´ظ‡ط± ط§ظ„ظ…ط­ط¯ط¯</small></div>
+            <div><span>ط¥ط¬ظ…ط§ظ„ظٹ ط§ظ„ظ…طµط±ظˆظپ</span><strong>{currencyFormat.format(followupSummaryTotals.cost)}</strong><small>ظˆظ‚ظˆط¯ ظˆظ…طµط§ط±ظٹظپ ط¥ط¶ط§ظپظٹط©</small></div>
+            <div><span>ط§ظ†ط­ط±ط§ظپ ط§ظ„طھظ…ظˆظٹظ†</span><strong className={deviationClass(followupSummaryTotals.deviation)}>{currencyFormat.format(followupSummaryTotals.deviation)}</strong><small>ظ…ظ‚ط§ط±ظ†ط© ط¨ط§ظ„ط³ط¹ط± ط§ظ„ظ…ط¹طھظ…ط¯</small></div>
             </div>
           </>}
         </section>
@@ -4660,41 +4660,41 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
         <section className="ledger-sheet ledger-report-sheet" onDoubleClick={() => setIsLedgerSheetCollapsed((collapsed) => !collapsed)}>
           <div className={`ledger-titlebar ledger-report-titlebar${isLedgerSheetCollapsed ? ' is-collapsed' : ''}`}>
             <div className="ledger-sheet-title">
-              <span>سجل التشغيل والوقود</span>
+              <span>ط³ط¬ظ„ ط§ظ„طھط´ط؛ظٹظ„ ظˆط§ظ„ظˆظ‚ظˆط¯</span>
               <button type="button" className="ledger-sheet-toggle" aria-expanded={!isLedgerSheetCollapsed} aria-controls="ledger-sheet-content" onClick={() => setIsLedgerSheetCollapsed((collapsed) => !collapsed)}>
-                <strong>كشف متابعة مصروفات سيارات الشركة</strong><ChevronDown aria-hidden="true" />
+                <strong>ظƒط´ظپ ظ…طھط§ط¨ط¹ط© ظ…طµط±ظˆظپط§طھ ط³ظٹط§ط±ط§طھ ط§ظ„ط´ط±ظƒط©</strong><ChevronDown aria-hidden="true" />
               </button>
             </div>
-            <span className="ledger-period">{ledgerEntries.length} حركة مسجلة</span>
+            <span className="ledger-period">{ledgerEntries.length} ط­ط±ظƒط© ظ…ط³ط¬ظ„ط©</span>
           </div>
           {!isLedgerSheetCollapsed && <div id="ledger-sheet-content" className="ledger-expanded-content">
-            <section className="ledger-filters" aria-label="فلترة كشف الوقود">
-              <div className="ledger-filters-heading"><h2>فلترة سجل الوقود</h2></div>
-              <div className="ledger-period-controls" role="group" aria-label="الفترة الزمنية لسجل الوقود">
-                <button type="button" data-period="all" className={ledgerPeriod === 'all' ? 'is-active' : ''} aria-pressed={ledgerPeriod === 'all'} onClick={() => selectLedgerPeriod('all')}>كل السجلات</button>
+            <section className="ledger-filters" aria-label="ظپظ„طھط±ط© ظƒط´ظپ ط§ظ„ظˆظ‚ظˆط¯">
+              <div className="ledger-filters-heading"><h2>ظپظ„طھط±ط© ط³ط¬ظ„ ط§ظ„ظˆظ‚ظˆط¯</h2></div>
+              <div className="ledger-period-controls" role="group" aria-label="ط§ظ„ظپطھط±ط© ط§ظ„ط²ظ…ظ†ظٹط© ظ„ط³ط¬ظ„ ط§ظ„ظˆظ‚ظˆط¯">
+                <button type="button" data-period="all" className={ledgerPeriod === 'all' ? 'is-active' : ''} aria-pressed={ledgerPeriod === 'all'} onClick={() => selectLedgerPeriod('all')}>ظƒظ„ ط§ظ„ط³ط¬ظ„ط§طھ</button>
                 <MonthYearPicker
                   selectedMonth={ledgerPeriod === 'month' ? ledgerMonthYear : null}
                   onSelectMonth={selectLedgerMonthYear}
-                  ariaLabel="اختيار الشهر والسنة"
+                  ariaLabel="ط§ط®طھظٹط§ط± ط§ظ„ط´ظ‡ط± ظˆط§ظ„ط³ظ†ط©"
                   isOpen={isLedgerMonthPickerOpen}
                   onOpenChange={setIsLedgerMonthPickerOpen}
                   isActive={ledgerPeriod === 'month'}
                   portalStyle={monthPickerPortalStyle}
                 />
-                <button type="button" data-period="custom" className={ledgerPeriod === 'custom' ? 'is-active' : ''} aria-pressed={ledgerPeriod === 'custom'} onClick={() => selectLedgerPeriod('custom')}>تاريخ معين</button>
-                <button className="ledger-filter-reset" type="button" onClick={resetLedgerFilters}><span aria-hidden="true">↶</span> إعادة تعيين</button>
+                <button type="button" data-period="custom" className={ledgerPeriod === 'custom' ? 'is-active' : ''} aria-pressed={ledgerPeriod === 'custom'} onClick={() => selectLedgerPeriod('custom')}>طھط§ط±ظٹط® ظ…ط¹ظٹظ†</button>
+                <button className="ledger-filter-reset" type="button" onClick={resetLedgerFilters}><span aria-hidden="true">â†¶</span> ط¥ط¹ط§ط¯ط© طھط¹ظٹظٹظ†</button>
               </div>
               <div className={`ledger-filter-grid${ledgerPeriod === 'custom' ? ' ledger-filter-grid-custom' : ''}`}>
-                <label className="ledger-filter-vehicle"><span>السيارة</span><select required value={ledgerSummaryVehicleId} disabled={!data.vehicles.length} onChange={(event) => setLedgerSummaryVehicleId(event.target.value)} aria-label="اختر سيارة لكشف المتابعة"><option value="" disabled>{data.vehicles.length ? 'اختر سيارة' : 'لا توجد سيارات'}</option>{data.vehicles.map((vehicle) => <option key={vehicle.id} value={vehicle.id}>{vehicle.plate} · {vehicle.name}</option>)}</select></label>
+                <label className="ledger-filter-vehicle"><span>ط§ظ„ط³ظٹط§ط±ط©</span><select required value={ledgerSummaryVehicleId} disabled={!data.vehicles.length} onChange={(event) => setLedgerSummaryVehicleId(event.target.value)} aria-label="ط§ط®طھط± ط³ظٹط§ط±ط© ظ„ظƒط´ظپ ط§ظ„ظ…طھط§ط¨ط¹ط©"><option value="" disabled>{data.vehicles.length ? 'ط§ط®طھط± ط³ظٹط§ط±ط©' : 'ظ„ط§ طھظˆط¬ط¯ ط³ظٹط§ط±ط§طھ'}</option>{data.vehicles.map((vehicle) => <option key={vehicle.id} value={vehicle.id}>{vehicle.plate} آ· {vehicle.name}</option>)}</select></label>
                 {ledgerPeriod === 'custom' && <>
-                  <div className="ledger-filter-date-range" role="group" aria-label="نطاق التاريخ">
-                    <label><span>بداية الفترة</span><input type="text" inputMode="numeric" dir="ltr" placeholder="يوم/شهر/سنة" aria-label="بداية الفترة، يوم شهر سنة" value={ledgerFromDateDraft} onChange={(event) => {
+                  <div className="ledger-filter-date-range" role="group" aria-label="ظ†ط·ط§ظ‚ ط§ظ„طھط§ط±ظٹط®">
+                    <label><span>ط¨ط¯ط§ظٹط© ط§ظ„ظپطھط±ط©</span><input type="text" inputMode="numeric" dir="ltr" placeholder="ظٹظˆظ…/ط´ظ‡ط±/ط³ظ†ط©" aria-label="ط¨ط¯ط§ظٹط© ط§ظ„ظپطھط±ط©طŒ ظٹظˆظ… ط´ظ‡ط± ط³ظ†ط©" value={ledgerFromDateDraft} onChange={(event) => {
                       const value = event.target.value;
                       setLedgerFromDateDraft(value);
                       const parsedDate = parseDateFilter(value);
                       if (parsedDate !== null) setLedgerFilters((current) => ({ ...current, from: parsedDate }));
                     }} /></label>
-                    <label><span>نهاية الفترة</span><input type="text" inputMode="numeric" dir="ltr" placeholder="يوم/شهر/سنة" aria-label="نهاية الفترة، يوم شهر سنة" value={ledgerToDateDraft} onChange={(event) => {
+                    <label><span>ظ†ظ‡ط§ظٹط© ط§ظ„ظپطھط±ط©</span><input type="text" inputMode="numeric" dir="ltr" placeholder="ظٹظˆظ…/ط´ظ‡ط±/ط³ظ†ط©" aria-label="ظ†ظ‡ط§ظٹط© ط§ظ„ظپطھط±ط©طŒ ظٹظˆظ… ط´ظ‡ط± ط³ظ†ط©" value={ledgerToDateDraft} onChange={(event) => {
                       const value = event.target.value;
                       setLedgerToDateDraft(value);
                       const parsedDate = parseDateFilter(value);
@@ -4702,17 +4702,17 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                     }} /></label>
                   </div>
                 </>}
-                <label className="ledger-filter-search"><span>بحث في السجل</span><input type="search" value={ledgerFilters.search} onChange={(event) => {
+                <label className="ledger-filter-search"><span>ط¨ط­ط« ظپظٹ ط§ظ„ط³ط¬ظ„</span><input type="search" value={ledgerFilters.search} onChange={(event) => {
                   const query = event.target.value;
                   setLedgerFilters((current) => ({ ...current, search: query }));
                   const uniqueMatch = findUniqueVehicleMatch(query, data.vehicles);
                   if (uniqueMatch) setLedgerSummaryVehicleId(uniqueMatch.id);
-                }} placeholder="رقم المستند أو السيارة أو اللوحة" /></label>
+                }} placeholder="ط±ظ‚ظ… ط§ظ„ظ…ط³طھظ†ط¯ ط£ظˆ ط§ظ„ط³ظٹط§ط±ط© ط£ظˆ ط§ظ„ظ„ظˆط­ط©" /></label>
               </div>
             </section>
             <div className="fleet-table-wrap">
               <table className="fleet-table ledger-table">
-                <thead><tr><th>م</th><th>رقم المستند</th><th>رقم السيارة</th><th>السائق</th><th>تاريخ التعبئة</th><th>بداية العداد</th><th>قراءة العداد</th><th>الفجوة (كم)</th><th>الوقود المتوقع</th><th>الوقود المصروف</th><th>انحراف التموين (جنيه)</th><th>إجمالي المصروف</th></tr></thead>
+                <thead><tr><th>ظ…</th><th>ط±ظ‚ظ… ط§ظ„ظ…ط³طھظ†ط¯</th><th>ط±ظ‚ظ… ط§ظ„ط³ظٹط§ط±ط©</th><th>ط§ظ„ط³ط§ط¦ظ‚</th><th>طھط§ط±ظٹط® ط§ظ„طھط¹ط¨ط¦ط©</th><th>ط¨ط¯ط§ظٹط© ط§ظ„ط¹ط¯ط§ط¯</th><th>ظ‚ط±ط§ط،ط© ط§ظ„ط¹ط¯ط§ط¯</th><th>ط§ظ„ظپط¬ظˆط© (ظƒظ…)</th><th>ط§ظ„ظˆظ‚ظˆط¯ ط§ظ„ظ…طھظˆظ‚ط¹</th><th>ط§ظ„ظˆظ‚ظˆط¯ ط§ظ„ظ…طµط±ظˆظپ</th><th>ط§ظ†ط­ط±ط§ظپ ط§ظ„طھظ…ظˆظٹظ† (ط¬ظ†ظٹظ‡)</th><th>ط¥ط¬ظ…ط§ظ„ظٹ ط§ظ„ظ…طµط±ظˆظپ</th></tr></thead>
                 <tbody>{ledgerEntries.map((entry, index) => {
                   const vehicle = data.vehicles.find((item) => item.id === entry.vehicleId);
                   const distance = Math.max(0, entry.currentOdometer - entry.startOdometer);
@@ -4721,36 +4721,36 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                   const deviation = entryDeviation(entry, fuelAllowanceRate(data), liters);
                   return <tr key={entry.id} className="fleet-vehicle-tone" style={vehicleToneStyle(entry.vehicleId, data.vehicles, normalizeVehicleTypeColors(data.vehicleTypeColors))}>
                     <td className="ledger-index">{numberFormat.format(index + 1)}</td>
-                    <td>{entry.documentNumber || '—'}</td>
-                    <td className="ledger-plate">{vehicle ? <button type="button" className="ledger-vehicle-link" onClick={() => { setSelectedVehicleId(vehicle.id); setTab('vehicles'); }}>{vehicle.plate}</button> : '—'}</td>
-                    <td>{entry.driver || vehicle?.driver || '—'}</td>
+                    <td>{entry.documentNumber || 'â€”'}</td>
+                    <td className="ledger-plate">{vehicle ? <button type="button" className="ledger-vehicle-link" onClick={() => { setSelectedVehicleId(vehicle.id); setTab('vehicles'); }}>{vehicle.plate}</button> : 'â€”'}</td>
+                    <td>{entry.driver || vehicle?.driver || 'â€”'}</td>
                     <td>{formatDateArabic(entry.date)}</td>
                     <td>{numberFormat.format(entry.startOdometer)}</td>
                     <td>{numberFormat.format(entry.currentOdometer)}</td>
-                    <td>{numberFormat.format(distance)} كم</td>
-                    <td>{numberFormat.format(expected)} لتر</td>
-                    <td>{numberFormat.format(liters)} لتر</td>
+                    <td>{numberFormat.format(distance)} ظƒظ…</td>
+                    <td>{numberFormat.format(expected)} ظ„طھط±</td>
+                    <td>{numberFormat.format(liters)} ظ„طھط±</td>
                     <td className={deviationClass(deviation)}>{currencyFormat.format(deviation)}</td>
                     <td>{currencyFormat.format(entryTotalCost(entry))}</td>
                   </tr>;
                 })}</tbody>
-                <tfoot><tr><th colSpan={6}>إجمالي الكشف</th><th>{numberFormat.format(ledgerTotals.distance)} كم</th><th>{numberFormat.format(ledgerTotals.expected)} لتر</th><th>{numberFormat.format(ledgerTotals.liters)} لتر</th><th className={deviationClass(ledgerTotals.deviation)}>{currencyFormat.format(ledgerTotals.deviation)}</th><th>{currencyFormat.format(ledgerTotals.cost)}</th></tr></tfoot>
+                <tfoot><tr><th colSpan={6}>ط¥ط¬ظ…ط§ظ„ظٹ ط§ظ„ظƒط´ظپ</th><th>{numberFormat.format(ledgerTotals.distance)} ظƒظ…</th><th>{numberFormat.format(ledgerTotals.expected)} ظ„طھط±</th><th>{numberFormat.format(ledgerTotals.liters)} ظ„طھط±</th><th className={deviationClass(ledgerTotals.deviation)}>{currencyFormat.format(ledgerTotals.deviation)}</th><th>{currencyFormat.format(ledgerTotals.cost)}</th></tr></tfoot>
               </table>
             </div>
-            <div className="ledger-note">الفجوة = القراءة الحالية − القراءة السابقة. انحراف التموين = مصروف الوقود الفعلي − قيمة التموين المعتمدة.</div>
+            <div className="ledger-note">ط§ظ„ظپط¬ظˆط© = ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط­ط§ظ„ظٹط© âˆ’ ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط³ط§ط¨ظ‚ط©. ط§ظ†ط­ط±ط§ظپ ط§ظ„طھظ…ظˆظٹظ† = ظ…طµط±ظˆظپ ط§ظ„ظˆظ‚ظˆط¯ ط§ظ„ظپط¹ظ„ظٹ âˆ’ ظ‚ظٹظ…ط© ط§ظ„طھظ…ظˆظٹظ† ط§ظ„ظ…ط¹طھظ…ط¯ط©.</div>
           </div>}
         </section>
 
-        <section className="ledger-sheet monthly-summary-sheet" aria-label="الملخص الشهري لمصروفات السيارات" onDoubleClick={() => setIsMonthlySummaryCollapsed((collapsed) => !collapsed)}>
+        <section className="ledger-sheet monthly-summary-sheet" aria-label="ط§ظ„ظ…ظ„ط®طµ ط§ظ„ط´ظ‡ط±ظٹ ظ„ظ…طµط±ظˆظپط§طھ ط§ظ„ط³ظٹط§ط±ط§طھ" onDoubleClick={() => setIsMonthlySummaryCollapsed((collapsed) => !collapsed)}>
           <div className={`ledger-titlebar monthly-summary-titlebar${isMonthlySummaryCollapsed ? ' is-collapsed' : ''}`}>
             <div className="monthly-summary-title">
               <button type="button" className="monthly-summary-toggle" aria-expanded={!isMonthlySummaryCollapsed} aria-controls="monthly-summary-content" onClick={() => setIsMonthlySummaryCollapsed((collapsed) => !collapsed)}>
-                <span>ملخص شهري</span><ChevronDown aria-hidden="true" />
+                <span>ظ…ظ„ط®طµ ط´ظ‡ط±ظٹ</span><ChevronDown aria-hidden="true" />
               </button>
-              <span>تجميع مصروفات السيارات حسب الشهر</span>
+              <span>طھط¬ظ…ظٹط¹ ظ…طµط±ظˆظپط§طھ ط§ظ„ط³ظٹط§ط±ط§طھ ط­ط³ط¨ ط§ظ„ط´ظ‡ط±</span>
             </div>
             <div className="monthly-summary-controls">
-              <span className="ledger-period">{numberFormat.format(monthlyVehicleSummaries.reduce((count, summary) => count + summary.entries.length, 0))} حركة</span>
+              <span className="ledger-period">{numberFormat.format(monthlyVehicleSummaries.reduce((count, summary) => count + summary.entries.length, 0))} ط­ط±ظƒط©</span>
               {!isMonthlySummaryCollapsed && <MonthYearPicker
                 selectedMonth={monthlySummaryMonth}
                 isOpen={isMonthlySummaryPickerOpen}
@@ -4761,7 +4761,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                   setDeviationSummaryVehicleId('all');
                   setIsMonthlySummaryPickerOpen(false);
                 }}
-                ariaLabel="اختيار شهر الملخص"
+                ariaLabel="ط§ط®طھظٹط§ط± ط´ظ‡ط± ط§ظ„ظ…ظ„ط®طµ"
                 portalStyle={monthPickerPortalStyle}
               />}
             </div>
@@ -4769,7 +4769,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
           {!isMonthlySummaryCollapsed && <div id="monthly-summary-content" className="ledger-expanded-content">
             <div className="fleet-table-wrap monthly-summary-table-wrap">
               <table className="fleet-table ledger-table monthly-summary-table">
-                <thead><tr><th title="رقم السيارة">رقم السيارة</th><th title="إجمالي التموين الفعلي">التموين الفعلي</th><th title="إجمالي المصروفات الإضافية">المصروفات الإضافية</th><th title="إجمالي مصروفات السيارة">إجمالي المصروفات</th><th title="إجمالي قيمة التموين المقررة">التموين المقرر</th><th title="إجمالي الانحراف">الانحراف</th><th title="إجمالي كم/لتر">كم/لتر</th></tr></thead>
+                <thead><tr><th title="ط±ظ‚ظ… ط§ظ„ط³ظٹط§ط±ط©">ط±ظ‚ظ… ط§ظ„ط³ظٹط§ط±ط©</th><th title="ط¥ط¬ظ…ط§ظ„ظٹ ط§ظ„طھظ…ظˆظٹظ† ط§ظ„ظپط¹ظ„ظٹ">ط§ظ„طھظ…ظˆظٹظ† ط§ظ„ظپط¹ظ„ظٹ</th><th title="ط¥ط¬ظ…ط§ظ„ظٹ ط§ظ„ظ…طµط±ظˆظپط§طھ ط§ظ„ط¥ط¶ط§ظپظٹط©">ط§ظ„ظ…طµط±ظˆظپط§طھ ط§ظ„ط¥ط¶ط§ظپظٹط©</th><th title="ط¥ط¬ظ…ط§ظ„ظٹ ظ…طµط±ظˆظپط§طھ ط§ظ„ط³ظٹط§ط±ط©">ط¥ط¬ظ…ط§ظ„ظٹ ط§ظ„ظ…طµط±ظˆظپط§طھ</th><th title="ط¥ط¬ظ…ط§ظ„ظٹ ظ‚ظٹظ…ط© ط§ظ„طھظ…ظˆظٹظ† ط§ظ„ظ…ظ‚ط±ط±ط©">ط§ظ„طھظ…ظˆظٹظ† ط§ظ„ظ…ظ‚ط±ط±</th><th title="ط¥ط¬ظ…ط§ظ„ظٹ ط§ظ„ط§ظ†ط­ط±ط§ظپ">ط§ظ„ط§ظ†ط­ط±ط§ظپ</th><th title="ط¥ط¬ظ…ط§ظ„ظٹ ظƒظ…/ظ„طھط±">ظƒظ…/ظ„طھط±</th></tr></thead>
                 <tbody>{monthlyVehicleSummaries.map((summary) => (
                   <tr key={summary.vehicle.id} className="fleet-vehicle-tone" style={vehicleToneStyle(summary.vehicle.id, data.vehicles, normalizeVehicleTypeColors(data.vehicleTypeColors))}>
                     <td className="ledger-plate"><button type="button" className="ledger-vehicle-link" onClick={() => { setSelectedVehicleId(summary.vehicle.id); setTab('vehicles'); }}>{summary.vehicle.plate}</button></td>
@@ -4781,29 +4781,29 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                     <td>{rateFormat.format(summary.actualLiters > 0 ? summary.distance / summary.actualLiters : 0)}</td>
                   </tr>
                 ))}</tbody>
-                <tfoot><tr><th>الإجمالي</th><th>{currencyFormat.format(monthlySummaryTotals.fuel)}</th><th>{currencyFormat.format(monthlySummaryTotals.expenses)}</th><th>{currencyFormat.format(monthlySummaryTotals.fuel + monthlySummaryTotals.expenses)}</th><th>{currencyFormat.format(Math.round(monthlySummaryTotals.allowance))}</th><th className={deviationClass(monthlySummaryTotals.deviation)}>{currencyFormat.format(Math.round(monthlySummaryTotals.deviation))}</th><th>{rateFormat.format(monthlySummaryTotals.actualLiters > 0 ? monthlySummaryTotals.distance / monthlySummaryTotals.actualLiters : 0)}</th></tr></tfoot>
+                <tfoot><tr><th>ط§ظ„ط¥ط¬ظ…ط§ظ„ظٹ</th><th>{currencyFormat.format(monthlySummaryTotals.fuel)}</th><th>{currencyFormat.format(monthlySummaryTotals.expenses)}</th><th>{currencyFormat.format(monthlySummaryTotals.fuel + monthlySummaryTotals.expenses)}</th><th>{currencyFormat.format(Math.round(monthlySummaryTotals.allowance))}</th><th className={deviationClass(monthlySummaryTotals.deviation)}>{currencyFormat.format(Math.round(monthlySummaryTotals.deviation))}</th><th>{rateFormat.format(monthlySummaryTotals.actualLiters > 0 ? monthlySummaryTotals.distance / monthlySummaryTotals.actualLiters : 0)}</th></tr></tfoot>
               </table>
             </div>
-            {monthlyVehicleSummaries.every((summary) => summary.entries.length === 0) && <p className="fleet-empty-state">لا توجد مصروفات مسجلة في هذا الشهر.</p>}
+            {monthlyVehicleSummaries.every((summary) => summary.entries.length === 0) && <p className="fleet-empty-state">ظ„ط§ طھظˆط¬ط¯ ظ…طµط±ظˆظپط§طھ ظ…ط³ط¬ظ„ط© ظپظٹ ظ‡ط°ط§ ط§ظ„ط´ظ‡ط±.</p>}
           </div>}
         </section>
 
-        <section className="ledger-sheet deviation-summary-sheet" aria-label="ملخص الانحرافات الشهرية" onDoubleClick={() => setIsDeviationSummaryCollapsed((collapsed) => !collapsed)}>
+        <section className="ledger-sheet deviation-summary-sheet" aria-label="ظ…ظ„ط®طµ ط§ظ„ط§ظ†ط­ط±ط§ظپط§طھ ط§ظ„ط´ظ‡ط±ظٹط©" onDoubleClick={() => setIsDeviationSummaryCollapsed((collapsed) => !collapsed)}>
           <div className={`ledger-titlebar monthly-summary-titlebar deviation-summary-titlebar${isDeviationSummaryCollapsed ? ' is-collapsed' : ''}`}>
             <div className="monthly-summary-title">
               <button type="button" className="monthly-summary-toggle" aria-expanded={!isDeviationSummaryCollapsed} aria-controls="deviation-summary-content" onClick={() => setIsDeviationSummaryCollapsed((collapsed) => !collapsed)}>
-                <span>ملخص الانحرافات</span><ChevronDown aria-hidden="true" />
+                <span>ظ…ظ„ط®طµ ط§ظ„ط§ظ†ط­ط±ط§ظپط§طھ</span><ChevronDown aria-hidden="true" />
               </button>
-              <span>السيارات التي تجاوز انحرافها الإجمالي 250 خلال الفترة المختارة</span>
+              <span>ط§ظ„ط³ظٹط§ط±ط§طھ ط§ظ„طھظٹ طھط¬ط§ظˆط² ط§ظ†ط­ط±ط§ظپظ‡ط§ ط§ظ„ط¥ط¬ظ…ط§ظ„ظٹ 250 ط®ظ„ط§ظ„ ط§ظ„ظپطھط±ط© ط§ظ„ظ…ط®طھط§ط±ط©</span>
             </div>
             <div className="monthly-summary-controls deviation-summary-controls">
               <div className="deviation-summary-period-controls">
-                <span className="ledger-period deviation-summary-count">{numberFormat.format(displayedDeviationSummaries.length)} سيارة</span>
+                <span className="ledger-period deviation-summary-count">{numberFormat.format(displayedDeviationSummaries.length)} ط³ظٹط§ط±ط©</span>
               {!isDeviationSummaryCollapsed && <div className="deviation-month-picker deviation-month-multiselect">
                 <button
                   type="button"
                   className="ledger-month-select is-active"
-                  aria-label="اختيار شهور ملخص الانحرافات"
+                  aria-label="ط§ط®طھظٹط§ط± ط´ظ‡ظˆط± ظ…ظ„ط®طµ ط§ظ„ط§ظ†ط­ط±ط§ظپط§طھ"
                   aria-haspopup="dialog"
                   aria-expanded={isDeviationSummaryPickerOpen}
                   onClick={() => setIsDeviationSummaryPickerOpen((open) => !open)}
@@ -4821,10 +4821,10 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                     <div className="deviation-month-multiselect-panel" role="dialog" aria-modal="true" aria-labelledby="deviation-month-picker-title">
                       <div className="deviation-month-multiselect-heading">
                         <div>
-                          <h2 id="deviation-month-picker-title">اختيار الشهور</h2>
-                          <p>اختر حتى 3 أشهر لعرض إجمالي الانحرافات</p>
+                          <h2 id="deviation-month-picker-title">ط§ط®طھظٹط§ط± ط§ظ„ط´ظ‡ظˆط±</h2>
+                          <p>ط§ط®طھط± ط­طھظ‰ 3 ط£ط´ظ‡ط± ظ„ط¹ط±ط¶ ط¥ط¬ظ…ط§ظ„ظٹ ط§ظ„ط§ظ†ط­ط±ط§ظپط§طھ</p>
                         </div>
-                        <button type="button" onClick={() => { setSelectedDeviationMonths([]); setDeviationSummaryVehicleId('all'); }}>كل الأشهر</button>
+                        <button type="button" onClick={() => { setSelectedDeviationMonths([]); setDeviationSummaryVehicleId('all'); }}>ظƒظ„ ط§ظ„ط£ط´ظ‡ط±</button>
                       </div>
                       <div className="deviation-month-options">
                         {availableDeviationMonths.map((month) => (
@@ -4846,11 +4846,11 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                             <span>{deviationMonthDisplayName(month)}</span>
                           </label>
                         ))}
-                        {availableDeviationMonths.length === 0 && <span className="deviation-month-empty">لا توجد أشهر مسجلة.</span>}
+                        {availableDeviationMonths.length === 0 && <span className="deviation-month-empty">ظ„ط§ طھظˆط¬ط¯ ط£ط´ظ‡ط± ظ…ط³ط¬ظ„ط©.</span>}
                       </div>
                       <div className="deviation-month-modal-actions">
-                        <span>{selectedDeviationMonths.length ? `${selectedDeviationMonths.length} من 3 أشهر` : 'كل الأشهر محددة'}</span>
-                        <button type="button" className="deviation-month-confirm" onClick={() => setIsDeviationSummaryPickerOpen(false)}>تم</button>
+                        <span>{selectedDeviationMonths.length ? `${selectedDeviationMonths.length} ظ…ظ† 3 ط£ط´ظ‡ط±` : 'ظƒظ„ ط§ظ„ط£ط´ظ‡ط± ظ…ط­ط¯ط¯ط©'}</span>
+                        <button type="button" className="deviation-month-confirm" onClick={() => setIsDeviationSummaryPickerOpen(false)}>طھظ…</button>
                       </div>
                     </div>
                   </div>,
@@ -4858,9 +4858,9 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                 )}
               </div>}
               </div>
-              {!isDeviationSummaryCollapsed && <label className="deviation-summary-filter deviation-summary-vehicle-filter"><span>السيارة</span>
-                <select value={deviationSummaryVehicleId} onChange={(event) => setDeviationSummaryVehicleId(event.target.value)} aria-label="تصفية ملخص الانحرافات حسب السيارة">
-                  <option value="all">كل السيارات المتجاوزة</option>
+              {!isDeviationSummaryCollapsed && <label className="deviation-summary-filter deviation-summary-vehicle-filter"><span>ط§ظ„ط³ظٹط§ط±ط©</span>
+                <select value={deviationSummaryVehicleId} onChange={(event) => setDeviationSummaryVehicleId(event.target.value)} aria-label="طھطµظپظٹط© ظ…ظ„ط®طµ ط§ظ„ط§ظ†ط­ط±ط§ظپط§طھ ط­ط³ط¨ ط§ظ„ط³ظٹط§ط±ط©">
+                  <option value="all">ظƒظ„ ط§ظ„ط³ظٹط§ط±ط§طھ ط§ظ„ظ…طھط¬ط§ظˆط²ط©</option>
                   {displayedDeviationSummaries.map(({ vehicle }) => <option key={vehicle.id} value={vehicle.id}>{vehicle.plate}</option>)}
                 </select>
               </label>}
@@ -4869,7 +4869,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
           {!isDeviationSummaryCollapsed && <div id="deviation-summary-content" className="ledger-expanded-content">
             {visibleDeviationSummaries.length > 0 ? <div className="fleet-table-wrap deviation-summary-table-wrap">
               <table className={`fleet-table ledger-table deviation-summary-table${selectedDeviationMonths.length > 0 ? ' has-notes' : ''}`}>
-                <thead><tr><th>رقم السيارة</th><th>عدد الحركات</th><th>إجمالي الانحراف</th>{selectedDeviationMonths.length > 0 && <th>ملاحظات</th>}</tr></thead>
+                <thead><tr><th>ط±ظ‚ظ… ط§ظ„ط³ظٹط§ط±ط©</th><th>ط¹ط¯ط¯ ط§ظ„ط­ط±ظƒط§طھ</th><th>ط¥ط¬ظ…ط§ظ„ظٹ ط§ظ„ط§ظ†ط­ط±ط§ظپ</th>{selectedDeviationMonths.length > 0 && <th>ظ…ظ„ط§ط­ط¸ط§طھ</th>}</tr></thead>
                 <tbody>{visibleDeviationSummaries.map((summary) => {
                   const matchingNotes = selectedDeviationMonths.flatMap((month) => {
                     const note = deviationNotes[month]?.[summary.vehicle.id];
@@ -4880,8 +4880,8 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                     <td className="ledger-plate">
                       <button type="button" className="ledger-vehicle-link" onClick={() => { setSelectedVehicleId(summary.vehicle.id); setTab('vehicles'); }}>{summary.vehicle.plate}</button>
                       {canEditFleet && <div className="deviation-visibility-control">
-                        {isHiddenFromUsers && <span className="deviation-hidden-label">مخفي للمستخدمين</span>}
-                        <button type="button" className="deviation-visibility-toggle" aria-label={`${isHiddenFromUsers ? 'إظهار' : 'إخفاء'} انحراف السيارة ${summary.vehicle.plate} ${isHiddenFromUsers ? 'للمستخدمين' : 'عن المستخدمين'}`} onClick={() => toggleDeviationVehicleVisibility(summary.vehicle.id)}>{isHiddenFromUsers ? 'إظهار' : 'إخفاء'}</button>
+                        {isHiddenFromUsers && <span className="deviation-hidden-label">ظ…ط®ظپظٹ ظ„ظ„ظ…ط³طھط®ط¯ظ…ظٹظ†</span>}
+                        <button type="button" className="deviation-visibility-toggle" aria-label={`${isHiddenFromUsers ? 'ط¥ط¸ظ‡ط§ط±' : 'ط¥ط®ظپط§ط،'} ط§ظ†ط­ط±ط§ظپ ط§ظ„ط³ظٹط§ط±ط© ${summary.vehicle.plate} ${isHiddenFromUsers ? 'ظ„ظ„ظ…ط³طھط®ط¯ظ…ظٹظ†' : 'ط¹ظ† ط§ظ„ظ…ط³طھط®ط¯ظ…ظٹظ†'}`} onClick={() => toggleDeviationVehicleVisibility(summary.vehicle.id)}>{isHiddenFromUsers ? 'ط¥ط¸ظ‡ط§ط±' : 'ط¥ط®ظپط§ط،'}</button>
                       </div>}
                     </td>
                     <td>{numberFormat.format(summary.entries.length)}</td>
@@ -4894,33 +4894,33 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                             <span>{note.text}</span>
                             <small>{new Intl.DateTimeFormat('ar-EG', { dateStyle: 'medium' }).format(new Date(note.createdAt))}</small>
                           </div>)
-                          : <span className="deviation-note-pending">الانحراف قيد المراجعة والفحص</span>}
-                        {canEditFleet && selectedDeviationMonths.length === 1 && <button type="button" className="deviation-note-edit" onClick={() => openDeviationNoteEditor(summary.vehicle.id)}>{matchingNotes.length ? 'تعديل' : 'إضافة ملاحظة'}</button>}
+                          : <span className="deviation-note-pending">ط§ظ„ط§ظ†ط­ط±ط§ظپ ظ‚ظٹط¯ ط§ظ„ظ…ط±ط§ط¬ط¹ط© ظˆط§ظ„ظپط­طµ</span>}
+                        {canEditFleet && selectedDeviationMonths.length === 1 && <button type="button" className="deviation-note-edit" onClick={() => openDeviationNoteEditor(summary.vehicle.id)}>{matchingNotes.length ? 'طھط¹ط¯ظٹظ„' : 'ط¥ط¶ط§ظپط© ظ…ظ„ط§ط­ط¸ط©'}</button>}
                       </div>
                     </td>}
                   </tr>;
                 })}</tbody>
-                <tfoot><tr><th colSpan={2}>إجمالي الانحراف للسيارات المعروضة</th><th className="ledger-warning">{currencyFormat.format(Math.round(visibleDeviationTotal))}</th>{selectedDeviationMonths.length > 0 && <th />}</tr></tfoot>
+                <tfoot><tr><th colSpan={2}>ط¥ط¬ظ…ط§ظ„ظٹ ط§ظ„ط§ظ†ط­ط±ط§ظپ ظ„ظ„ط³ظٹط§ط±ط§طھ ط§ظ„ظ…ط¹ط±ظˆط¶ط©</th><th className="ledger-warning">{currencyFormat.format(Math.round(visibleDeviationTotal))}</th>{selectedDeviationMonths.length > 0 && <th />}</tr></tfoot>
               </table>
-            </div> : <p className="fleet-empty-state">{deviationSummaries.length === 0 ? 'لا توجد سيارات تجاوز انحرافها الإجمالي 250 في هذا الشهر.' : displayedDeviationSummaries.length === 0 ? 'لا توجد انحرافات ظاهرة للمستخدمين في هذه الفترة.' : 'لا توجد نتائج للسيارة المحددة.'}</p>}
+            </div> : <p className="fleet-empty-state">{deviationSummaries.length === 0 ? 'ظ„ط§ طھظˆط¬ط¯ ط³ظٹط§ط±ط§طھ طھط¬ط§ظˆط² ط§ظ†ط­ط±ط§ظپظ‡ط§ ط§ظ„ط¥ط¬ظ…ط§ظ„ظٹ 250 ظپظٹ ظ‡ط°ط§ ط§ظ„ط´ظ‡ط±.' : displayedDeviationSummaries.length === 0 ? 'ظ„ط§ طھظˆط¬ط¯ ط§ظ†ط­ط±ط§ظپط§طھ ط¸ط§ظ‡ط±ط© ظ„ظ„ظ…ط³طھط®ط¯ظ…ظٹظ† ظپظٹ ظ‡ط°ظ‡ ط§ظ„ظپطھط±ط©.' : 'ظ„ط§ طھظˆط¬ط¯ ظ†طھط§ط¦ط¬ ظ„ظ„ط³ظٹط§ط±ط© ط§ظ„ظ…ط­ط¯ط¯ط©.'}</p>}
           </div>}
         </section>
       </>}
 
       {tab === 'vehicles' && <section className={`fleet-section${selectedSummary ? ' fleet-detail-page' : ''}`}>
-        {currentUser.role === 'admin' && <section className={`fleet-global-rate fleet-rate-compact fleet-rate-collapsible${isRateCardExpanded ? ' is-expanded' : ' is-collapsed'}`} aria-label="سعر التموين الموحد">
+        {currentUser.role === 'admin' && <section className={`fleet-global-rate fleet-rate-compact fleet-rate-collapsible${isRateCardExpanded ? ' is-expanded' : ' is-collapsed'}`} aria-label="ط³ط¹ط± ط§ظ„طھظ…ظˆظٹظ† ط§ظ„ظ…ظˆط­ط¯">
           <button type="button" className="fleet-rate-collapse-toggle" aria-expanded={isRateCardExpanded} onClick={(event) => {
             if (event.detail === 0 || event.detail > 1) setIsRateCardExpanded((expanded) => !expanded);
           }}>
-            <span>سعر اللتر المعتمد</span><strong>{rateFormat.format(fuelAllowanceRate(data))} <small>جنيه / لتر</small></strong><ChevronDown aria-hidden="true" />
+            <span>ط³ط¹ط± ط§ظ„ظ„طھط± ط§ظ„ظ…ط¹طھظ…ط¯</span><strong>{rateFormat.format(fuelAllowanceRate(data))} <small>ط¬ظ†ظٹظ‡ / ظ„طھط±</small></strong><ChevronDown aria-hidden="true" />
           </button>
           {isRateCardExpanded && <>
-            <div><strong>سعر اللتر المعتمد</strong><span>يُطبق تلقائيًا على حسابات جميع السيارات</span></div>
+            <div><strong>ط³ط¹ط± ط§ظ„ظ„طھط± ط§ظ„ظ…ط¹طھظ…ط¯</strong><span>ظٹظڈط·ط¨ظ‚ طھظ„ظ‚ط§ط¦ظٹظ‹ط§ ط¹ظ„ظ‰ ط­ط³ط§ط¨ط§طھ ط¬ظ…ظٹط¹ ط§ظ„ط³ظٹط§ط±ط§طھ</span></div>
             {canEditFleet
               ? !isRateEditorOpen
-                ? <button type="button" className="fleet-rate-value" onClick={() => setIsRateEditorOpen(true)}>{rateFormat.format(fuelAllowanceRate(data))} <small>جنيه / لتر</small><b>تغيير</b></button>
-                : <div className="fleet-rate-editor"><label><input aria-label="سعر التموين المعتمد بالجنيه لكل لتر" type="number" min="0.01" step="0.01" value={allowanceRateDraft} onChange={(event) => setAllowanceRateDraft(event.target.value)} /><span>جنيه / لتر</span></label><button type="button" onClick={saveAllowanceRate}>حفظ</button><button type="button" className="fleet-rate-cancel" onClick={() => setIsRateEditorOpen(false)}>إلغاء</button></div>
-              : <div className="fleet-rate-value" aria-label="سعر اللتر المعتمد للقراءة فقط">{rateFormat.format(fuelAllowanceRate(data))} <small>جنيه / لتر</small></div>}
+                ? <button type="button" className="fleet-rate-value" onClick={() => setIsRateEditorOpen(true)}>{rateFormat.format(fuelAllowanceRate(data))} <small>ط¬ظ†ظٹظ‡ / ظ„طھط±</small><b>طھط؛ظٹظٹط±</b></button>
+                : <div className="fleet-rate-editor"><label><input aria-label="ط³ط¹ط± ط§ظ„طھظ…ظˆظٹظ† ط§ظ„ظ…ط¹طھظ…ط¯ ط¨ط§ظ„ط¬ظ†ظٹظ‡ ظ„ظƒظ„ ظ„طھط±" type="number" min="0.01" step="0.01" value={allowanceRateDraft} onChange={(event) => setAllowanceRateDraft(event.target.value)} /><span>ط¬ظ†ظٹظ‡ / ظ„طھط±</span></label><button type="button" onClick={saveAllowanceRate}>ط­ظپط¸</button><button type="button" className="fleet-rate-cancel" onClick={() => setIsRateEditorOpen(false)}>ط¥ظ„ط؛ط§ط،</button></div>
+              : <div className="fleet-rate-value" aria-label="ط³ط¹ط± ط§ظ„ظ„طھط± ط§ظ„ظ…ط¹طھظ…ط¯ ظ„ظ„ظ‚ط±ط§ط،ط© ظپظ‚ط·">{rateFormat.format(fuelAllowanceRate(data))} <small>ط¬ظ†ظٹظ‡ / ظ„طھط±</small></div>}
           </>}
         </section>}
         {selectedSummary ? <>
@@ -4929,80 +4929,80 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
               <span className="fleet-detail-vehicle-icon"><CarFront aria-hidden="true" /></span>
               <div className="fleet-detail-vehicle-copy">
                 <h2>{selectedSummary.vehicle.name}</h2>
-                <span className="fleet-overline">{selectedSummary.vehicle.plate} · {vehicleTypeLabel(selectedSummary.vehicle)}</span>
+                <span className="fleet-overline">{selectedSummary.vehicle.plate} آ· {vehicleTypeLabel(selectedSummary.vehicle)}</span>
               </div>
               <div className="fleet-detail-vehicle-controls">
                 <label className="fleet-detail-vehicle-switcher">
-                  <span>التبديل إلى سيارة</span>
+                  <span>ط§ظ„طھط¨ط¯ظٹظ„ ط¥ظ„ظ‰ ط³ظٹط§ط±ط©</span>
                   <select
-                    aria-label="التبديل إلى سيارة أخرى"
+                    aria-label="ط§ظ„طھط¨ط¯ظٹظ„ ط¥ظ„ظ‰ ط³ظٹط§ط±ط© ط£ط®ط±ظ‰"
                     value={selectedSummary.vehicle.id}
                     onChange={(event) => setSelectedVehicleId(event.target.value)}
                   >
                     {data.vehicles.map((vehicle) => (
-                      <option key={vehicle.id} value={vehicle.id}>{vehicle.plate} · {vehicleTypeLabel(vehicle)}</option>
+                      <option key={vehicle.id} value={vehicle.id}>{vehicle.plate} آ· {vehicleTypeLabel(vehicle)}</option>
                     ))}
                   </select>
                 </label>
                 <button className="fleet-detail-all-vehicles" type="button" onClick={() => setSelectedVehicleId(null)}>
                   <CarFront size={16} aria-hidden="true" />
-                  <span>عرض كل السيارات</span>
+                  <span>ط¹ط±ط¶ ظƒظ„ ط§ظ„ط³ظٹط§ط±ط§طھ</span>
                 </button>
               </div>
             </div>
             {canEditFleet && <div className="fleet-detail-actions">
-              <button className="fleet-button fleet-button-light fleet-icon-action fleet-detail-action-edit" type="button" title="تعديل السيارة" aria-label="تعديل السيارة" onClick={() => openVehicleEditor(selectedSummary.vehicle)}><Car size={15} aria-hidden="true" /></button>
-              <button className="fleet-button fleet-button-light fleet-icon-action fleet-detail-action-download" type="button" title="تنزيل قالب السيارة" aria-label="تنزيل قالب السيارة" onClick={() => void downloadSelectedVehicleTemplate().catch((error: unknown) => setNotice(error instanceof Error ? `تعذر إنشاء قالب السيارة: ${error.message}` : 'تعذر إنشاء قالب السيارة.'))}><Download size={15} aria-hidden="true" /></button>
-              <button className="fleet-button fleet-button-light fleet-icon-action fleet-detail-action-upload" type="button" title="استيراد بيانات السيارة" aria-label="استيراد بيانات السيارة" disabled={isImportingVehicleHistory} onClick={() => vehicleHistoryImportRef.current?.click()}><Upload size={15} aria-hidden="true" /></button>
-              <input ref={vehicleHistoryImportRef} className="fleet-file-input" type="file" accept=".xlsx,.csv" aria-label="اختر قالب السيارة للاستيراد" onChange={importSelectedVehicleTemplate} />
-              <button className="fleet-button fleet-button-primary fleet-icon-action fleet-detail-action-entry" type="button" title="تسجيل تعبئة" aria-label="تسجيل تعبئة" onClick={startEntry}><Plus size={17} aria-hidden="true" /></button>
+              <button className="fleet-button fleet-button-light fleet-icon-action fleet-detail-action-edit" type="button" title="طھط¹ط¯ظٹظ„ ط§ظ„ط³ظٹط§ط±ط©" aria-label="طھط¹ط¯ظٹظ„ ط§ظ„ط³ظٹط§ط±ط©" onClick={() => openVehicleEditor(selectedSummary.vehicle)}><Car size={15} aria-hidden="true" /></button>
+              <button className="fleet-button fleet-button-light fleet-icon-action fleet-detail-action-download" type="button" title="طھظ†ط²ظٹظ„ ظ‚ط§ظ„ط¨ ط§ظ„ط³ظٹط§ط±ط©" aria-label="طھظ†ط²ظٹظ„ ظ‚ط§ظ„ط¨ ط§ظ„ط³ظٹط§ط±ط©" onClick={() => void downloadSelectedVehicleTemplate().catch((error: unknown) => setNotice(error instanceof Error ? `طھط¹ط°ط± ط¥ظ†ط´ط§ط، ظ‚ط§ظ„ط¨ ط§ظ„ط³ظٹط§ط±ط©: ${error.message}` : 'طھط¹ط°ط± ط¥ظ†ط´ط§ط، ظ‚ط§ظ„ط¨ ط§ظ„ط³ظٹط§ط±ط©.'))}><Download size={15} aria-hidden="true" /></button>
+              <button className="fleet-button fleet-button-light fleet-icon-action fleet-detail-action-upload" type="button" title="ط§ط³طھظٹط±ط§ط¯ ط¨ظٹط§ظ†ط§طھ ط§ظ„ط³ظٹط§ط±ط©" aria-label="ط§ط³طھظٹط±ط§ط¯ ط¨ظٹط§ظ†ط§طھ ط§ظ„ط³ظٹط§ط±ط©" disabled={isImportingVehicleHistory} onClick={() => vehicleHistoryImportRef.current?.click()}><Upload size={15} aria-hidden="true" /></button>
+              <input ref={vehicleHistoryImportRef} className="fleet-file-input" type="file" accept=".xlsx,.csv" aria-label="ط§ط®طھط± ظ‚ط§ظ„ط¨ ط§ظ„ط³ظٹط§ط±ط© ظ„ظ„ط§ط³طھظٹط±ط§ط¯" onChange={importSelectedVehicleTemplate} />
+              <button className="fleet-button fleet-button-primary fleet-icon-action fleet-detail-action-entry" type="button" title="طھط³ط¬ظٹظ„ طھط¹ط¨ط¦ط©" aria-label="طھط³ط¬ظٹظ„ طھط¹ط¨ط¦ط©" onClick={startEntry}><Plus size={17} aria-hidden="true" /></button>
             </div>}
           </div>
-          <section className={`fleet-rate-summary${isRateSummaryExpanded ? ' is-expanded' : ' is-collapsed'}`} aria-label="ملخص المعدلات">
+          <section className={`fleet-rate-summary${isRateSummaryExpanded ? ' is-expanded' : ' is-collapsed'}`} aria-label="ظ…ظ„ط®طµ ط§ظ„ظ…ط¹ط¯ظ„ط§طھ">
             <button type="button" className="fleet-rate-summary-toggle" aria-expanded={isRateSummaryExpanded} onClick={() => setIsRateSummaryExpanded((expanded) => !expanded)}>
-              <span><Gauge aria-hidden="true" /> 📊 ملخص المعدلات <small className="fleet-rate-summary-count">عدد الحركات: {numberFormat.format(selectedEntries.length)}</small></span>
+              <span><Gauge aria-hidden="true" /> ًں“ٹ ظ…ظ„ط®طµ ط§ظ„ظ…ط¹ط¯ظ„ط§طھ <small className="fleet-rate-summary-count">ط¹ط¯ط¯ ط§ظ„ط­ط±ظƒط§طھ: {numberFormat.format(selectedEntries.length)}</small></span>
               <ChevronDown aria-hidden="true" />
             </button>
             {isRateSummaryExpanded && <div className="fleet-rate-summary-content">
             <div className="fleet-rate-summary-grid">
               <article className="fleet-rate-summary-card">
                 <Gauge aria-hidden="true" />
-                <span>متوسط الاستهلاك</span>
-                <strong>{rateFormat.format(selectedAverageRate)} <small>كم/لتر</small></strong>
+                <span>ظ…طھظˆط³ط· ط§ظ„ط§ط³طھظ‡ظ„ط§ظƒ</span>
+                <strong>{rateFormat.format(selectedAverageRate)} <small>ظƒظ…/ظ„طھط±</small></strong>
               </article>
               <article className="fleet-rate-summary-card is-best">
                 <TrendingUp aria-hidden="true" />
-                <span>أفضل استهلاك</span>
-                <strong>{rateFormat.format(selectedBestRate)} <small>كم/لتر</small></strong>
+                <span>ط£ظپط¶ظ„ ط§ط³طھظ‡ظ„ط§ظƒ</span>
+                <strong>{rateFormat.format(selectedBestRate)} <small>ظƒظ…/ظ„طھط±</small></strong>
               </article>
               <article className="fleet-rate-summary-card is-worst">
                 <TrendingDown aria-hidden="true" />
-                <span>أسوأ استهلاك</span>
-                <strong>{rateFormat.format(selectedWorstRate)} <small>كم/لتر</small></strong>
+                <span>ط£ط³ظˆط£ ط§ط³طھظ‡ظ„ط§ظƒ</span>
+                <strong>{rateFormat.format(selectedWorstRate)} <small>ظƒظ…/ظ„طھط±</small></strong>
               </article>
               <article className="fleet-rate-summary-card">
                 <MapPinned aria-hidden="true" />
-                <span>إجمالي المسافة</span>
-                <strong>{numberFormat.format(selectedRateTotals.distance)} <small>كم</small></strong>
+                <span>ط¥ط¬ظ…ط§ظ„ظٹ ط§ظ„ظ…ط³ط§ظپط©</span>
+                <strong>{numberFormat.format(selectedRateTotals.distance)} <small>ظƒظ…</small></strong>
               </article>
               <article className="fleet-rate-summary-card">
                 <Fuel aria-hidden="true" />
-                <span>إجمالي الوقود (لتر)</span>
+                <span>ط¥ط¬ظ…ط§ظ„ظٹ ط§ظ„ظˆظ‚ظˆط¯ (ظ„طھط±)</span>
                 <strong>{numberFormat.format(selectedRateTotals.actualLiters)}</strong>
               </article>
               <article className="fleet-rate-summary-card">
                 <Calculator aria-hidden="true" />
-                <span>مسافة الأساس</span>
-                <strong>{numberFormat.format(selectedCalculatedBaseDistance)} <small>كم</small></strong>
+                <span>ظ…ط³ط§ظپط© ط§ظ„ط£ط³ط§ط³</span>
+                <strong>{numberFormat.format(selectedCalculatedBaseDistance)} <small>ظƒظ…</small></strong>
               </article>
             </div>
             <div className="fleet-rate-summary-insights">
-              <section className="fleet-rate-chart-panel" aria-label="معدل الاستهلاك خلال آخر الحركات">
-                <h4>معدل الاستهلاك خلال آخر 12 حركة</h4>
+              <section className="fleet-rate-chart-panel" aria-label="ظ…ط¹ط¯ظ„ ط§ظ„ط§ط³طھظ‡ظ„ط§ظƒ ط®ظ„ط§ظ„ ط¢ط®ط± ط§ظ„ط­ط±ظƒط§طھ">
+                <h4>ظ…ط¹ط¯ظ„ ط§ظ„ط§ط³طھظ‡ظ„ط§ظƒ ط®ظ„ط§ظ„ ط¢ط®ط± 12 ط­ط±ظƒط©</h4>
                 {chartRateMovements.length
-                  ? <div className="fleet-rate-chart" role="img" aria-label={`معدلات الاستهلاك لآخر ${chartRateMovements.length} حركات`}>
+                  ? <div className="fleet-rate-chart" role="img" aria-label={`ظ…ط¹ط¯ظ„ط§طھ ط§ظ„ط§ط³طھظ‡ظ„ط§ظƒ ظ„ط¢ط®ط± ${chartRateMovements.length} ط­ط±ظƒط§طھ`}>
                     {chartRateMovements.map(({ entry, rate }) => (
-                      <div className="fleet-rate-chart-item" key={entry.id} title={`${formatDateArabic(entry.date)}: ${rateFormat.format(rate)} كم/لتر`}>
+                      <div className="fleet-rate-chart-item" key={entry.id} title={`${formatDateArabic(entry.date)}: ${rateFormat.format(rate)} ظƒظ…/ظ„طھط±`}>
                         <span className="fleet-rate-chart-value">{rateFormat.format(rate)}</span>
                         <span
                           className={`fleet-rate-chart-bar ${rate > chartAverageRate ? 'is-good' : 'is-poor'}`}
@@ -5012,24 +5012,24 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                       </div>
                     ))}
                   </div>
-                  : <p className="fleet-rate-chart-empty">لا توجد حركات لها معدل استهلاك في هذه السيارة.</p>}
+                  : <p className="fleet-rate-chart-empty">ظ„ط§ طھظˆط¬ط¯ ط­ط±ظƒط§طھ ظ„ظ‡ط§ ظ…ط¹ط¯ظ„ ط§ط³طھظ‡ظ„ط§ظƒ ظپظٹ ظ‡ط°ظ‡ ط§ظ„ط³ظٹط§ط±ط©.</p>}
               </section>
-              <section className="fleet-rate-month-comparison" aria-label="مقارنة معدل الاستهلاك الشهري">
-                <h4>الشهر الماضي ({comparisonMonthLabel(lastMonthStart)}) vs الشهر الأسبق ({comparisonMonthLabel(monthBeforeLastStart)})</h4>
+              <section className="fleet-rate-month-comparison" aria-label="ظ…ظ‚ط§ط±ظ†ط© ظ…ط¹ط¯ظ„ ط§ظ„ط§ط³طھظ‡ظ„ط§ظƒ ط§ظ„ط´ظ‡ط±ظٹ">
+                <h4>ط§ظ„ط´ظ‡ط± ط§ظ„ظ…ط§ط¶ظٹ ({comparisonMonthLabel(lastMonthStart)}) vs ط§ظ„ط´ظ‡ط± ط§ظ„ط£ط³ط¨ظ‚ ({comparisonMonthLabel(monthBeforeLastStart)})</h4>
                 <div className="fleet-rate-month-values">
-                  <div><span>الشهر الماضي · كامل</span><strong>{rateFormat.format(lastMonthRateSummary.rate)} <small>كم/لتر</small></strong></div>
-                  <div><span>الشهر الأسبق · كامل</span><strong>{rateFormat.format(monthBeforeLastRateSummary.rate)} <small>كم/لتر</small></strong></div>
+                  <div><span>ط§ظ„ط´ظ‡ط± ط§ظ„ظ…ط§ط¶ظٹ آ· ظƒط§ظ…ظ„</span><strong>{rateFormat.format(lastMonthRateSummary.rate)} <small>ظƒظ…/ظ„طھط±</small></strong></div>
+                  <div><span>ط§ظ„ط´ظ‡ط± ط§ظ„ط£ط³ط¨ظ‚ آ· ظƒط§ظ…ظ„</span><strong>{rateFormat.format(monthBeforeLastRateSummary.rate)} <small>ظƒظ…/ظ„طھط±</small></strong></div>
                 </div>
                 <p className={lastMonthRateSummary.rate === 0 ? 'is-unavailable' : monthlyRateChange === null ? 'is-unavailable' : monthlyRateChange > 0 ? 'is-improved' : monthlyRateChange < 0 ? 'is-declined' : 'is-unchanged'}>
                   {lastMonthRateSummary.rate === 0
-                    ? 'لا توجد حركات مسجلة للشهر الماضي'
+                    ? 'ظ„ط§ طھظˆط¬ط¯ ط­ط±ظƒط§طھ ظ…ط³ط¬ظ„ط© ظ„ظ„ط´ظ‡ط± ط§ظ„ظ…ط§ط¶ظٹ'
                     : monthlyRateChange === null
-                    ? 'لا توجد بيانات كافية للمقارنة'
+                    ? 'ظ„ط§ طھظˆط¬ط¯ ط¨ظٹط§ظ†ط§طھ ظƒط§ظپظٹط© ظ„ظ„ظ…ظ‚ط§ط±ظ†ط©'
                     : monthlyRateChange > 0
-                      ? `تحسن ${rateFormat.format(monthlyRateChange)}٪`
+                      ? `طھط­ط³ظ† ${rateFormat.format(monthlyRateChange)}ظھ`
                       : monthlyRateChange < 0
-                        ? `تدهور ${rateFormat.format(Math.abs(monthlyRateChange))}٪`
-                        : 'لا يوجد تغير عن الشهر الأسبق'}
+                        ? `طھط¯ظ‡ظˆط± ${rateFormat.format(Math.abs(monthlyRateChange))}ظھ`
+                        : 'ظ„ط§ ظٹظˆط¬ط¯ طھط؛ظٹط± ط¹ظ† ط§ظ„ط´ظ‡ط± ط§ظ„ط£ط³ط¨ظ‚'}
                 </p>
               </section>
             </div>
@@ -5038,14 +5038,14 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
           {canEditFleet && <div className="fleet-detail-column-tools">
             <div className="entries-column-picker">
               <button type="button" className="fleet-button fleet-button-light entries-column-toggle" aria-expanded={isDetailColumnsPanelOpen} onClick={() => setIsDetailColumnsPanelOpen((open) => !open)}>
-                <span aria-hidden="true">☷</span> الأعمدة
+                <span aria-hidden="true">âک·</span> ط§ظ„ط£ط¹ظ…ط¯ط©
               </button>
               {isDetailColumnsPanelOpen && <>
-                <button type="button" className="entries-column-backdrop" aria-label="إغلاق قائمة الأعمدة" onClick={() => setIsDetailColumnsPanelOpen(false)} />
-                <div className="entries-column-panel" role="dialog" aria-modal="true" aria-label={`أعمدة تفاصيل ${selectedSummary.vehicle.name}`}>
+                <button type="button" className="entries-column-backdrop" aria-label="ط¥ط؛ظ„ط§ظ‚ ظ‚ط§ط¦ظ…ط© ط§ظ„ط£ط¹ظ…ط¯ط©" onClick={() => setIsDetailColumnsPanelOpen(false)} />
+                <div className="entries-column-panel" role="dialog" aria-modal="true" aria-label={`ط£ط¹ظ…ط¯ط© طھظپط§طµظٹظ„ ${selectedSummary.vehicle.name}`}>
                 <div className="entries-column-header">
-                  <strong>الأعمدة الظاهرة</strong>
-                  <button type="button" aria-label="إغلاق قائمة الأعمدة" onClick={() => setIsDetailColumnsPanelOpen(false)}>×</button>
+                  <strong>ط§ظ„ط£ط¹ظ…ط¯ط© ط§ظ„ط¸ط§ظ‡ط±ط©</strong>
+                  <button type="button" aria-label="ط¥ط؛ظ„ط§ظ‚ ظ‚ط§ط¦ظ…ط© ط§ظ„ط£ط¹ظ…ط¯ط©" onClick={() => setIsDetailColumnsPanelOpen(false)}>أ—</button>
                 </div>
                 <div className="entries-column-list">
                   {detailColumns.map(({ key, label }) => <label key={key}>
@@ -5057,28 +5057,28 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                   </label>)}
                 </div>
                 <div className="entries-column-bulk-actions">
-                  <button type="button" className="entries-column-reset" onClick={() => setDetailColumnVisibility({ ...defaultDetailColumnVisibility })}>إظهار الكل</button>
-                  <button type="button" className="entries-column-reset" onClick={() => setDetailColumnVisibility(Object.fromEntries(detailColumns.map(({ key }) => [key, false])) as Record<DetailColumnKey, boolean>)}>إخفاء الكل</button>
+                  <button type="button" className="entries-column-reset" onClick={() => setDetailColumnVisibility({ ...defaultDetailColumnVisibility })}>ط¥ط¸ظ‡ط§ط± ط§ظ„ظƒظ„</button>
+                  <button type="button" className="entries-column-reset" onClick={() => setDetailColumnVisibility(Object.fromEntries(detailColumns.map(({ key }) => [key, false])) as Record<DetailColumnKey, boolean>)}>ط¥ط®ظپط§ط، ط§ظ„ظƒظ„</button>
                 </div>
                 </div>
               </>}
             </div>
-            <span>إعداد عام لكل السيارات ويُحفظ تلقائيًا</span>
+            <span>ط¥ط¹ط¯ط§ط¯ ط¹ط§ظ… ظ„ظƒظ„ ط§ظ„ط³ظٹط§ط±ط§طھ ظˆظٹظڈط­ظپط¸ طھظ„ظ‚ط§ط¦ظٹظ‹ط§</span>
           </div>}
           <div className="fleet-table-wrap fleet-detail-table-wrap">
             <table className="fleet-table ledger-table fleet-detail-ledger">
-              <thead><tr>{visibleDetailColumns.map(({ key, label }) => <th key={key} className={`fleet-detail-column-${key.replace(':', '-')}`}>{label}</th>)}{canEditFleet && <th>إجراء</th>}</tr></thead>
+              <thead><tr>{visibleDetailColumns.map(({ key, label }) => <th key={key} className={`fleet-detail-column-${key.replace(':', '-')}`}>{label}</th>)}{canEditFleet && <th>ط¥ط¬ط±ط§ط،</th>}</tr></thead>
               <tbody>{selectedEntryDetails.map(({ entry, distance, actualFuelValue, deviation, accumulated, totalCost }) => {
                 const liters = litersForEntry(entry, selectedSummary.vehicle);
                 const values = new Map<DetailColumnKey, React.ReactNode>([
-                  ['documentNumber', entry.documentNumber || '—'],
+                  ['documentNumber', entry.documentNumber || 'â€”'],
                   ['date', formatDateArabic(entry.date)],
-                  ['driver', entry.driver || selectedSummary.vehicle.driver || '—'],
-                  ['route', entry.route || '—'],
+                  ['driver', entry.driver || selectedSummary.vehicle.driver || 'â€”'],
+                  ['route', entry.route || 'â€”'],
                   ['startOdometer', numberFormat.format(entry.startOdometer)],
                   ['currentOdometer', numberFormat.format(entry.currentOdometer)],
-                  ['distance', `${numberFormat.format(distance)} كم`],
-                  ['liters', `${numberFormat.format(liters)} لتر`],
+                  ['distance', `${numberFormat.format(distance)} ظƒظ…`],
+                  ['liters', `${numberFormat.format(liters)} ظ„طھط±`],
                   ['allowance', numberFormat.format(Math.round(entryAllowanceValue(entry, fuelAllowanceRate(data), liters)))],
                   ['actual', numberFormat.format(Math.round(actualFuelValue))],
                   ['deviation', <span className={deviationClass(deviation)}>{numberFormat.format(Math.round(deviation))}</span>],
@@ -5090,25 +5090,25 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                   const isCardExpanded = expandedMovementCards.has(cardKey);
                   return <tr key={entry.id} className={`fleet-vehicle-tone${isCardExpanded ? ' is-card-expanded' : ''}`} style={vehicleToneStyle(entry.vehicleId, data.vehicles, normalizeVehicleTypeColors(data.vehicleTypeColors))}>
                     <td className="ledger-card-summary">
-                      <button type="button" aria-label={`${isCardExpanded ? 'طي' : 'فتح'} تفاصيل حركة ${entry.documentNumber || formatDateArabic(entry.date)}`} aria-expanded={isCardExpanded} onClick={() => setExpandedMovementCards((current) => {
+                      <button type="button" aria-label={`${isCardExpanded ? 'ط·ظٹ' : 'ظپطھط­'} طھظپط§طµظٹظ„ ط­ط±ظƒط© ${entry.documentNumber || formatDateArabic(entry.date)}`} aria-expanded={isCardExpanded} onClick={() => setExpandedMovementCards((current) => {
                         const next = new Set(current);
                         if (next.has(cardKey)) next.delete(cardKey);
                         else next.add(cardKey);
                         return next;
                       })}>
-                        <span className="ledger-card-document">مستند {entry.documentNumber || '—'}</span>
-                        <span className={`ledger-card-deviation ${deviationClass(deviation)}`}>الانحراف: {currencyFormat.format(deviation)}</span>
+                        <span className="ledger-card-document">ظ…ط³طھظ†ط¯ {entry.documentNumber || 'â€”'}</span>
+                        <span className={`ledger-card-deviation ${deviationClass(deviation)}`}>ط§ظ„ط§ظ†ط­ط±ط§ظپ: {currencyFormat.format(deviation)}</span>
                         <ChevronDown aria-hidden="true" />
                       </button>
                     </td>
                     {visibleDetailColumns.map(({ key }) => <td key={key} data-label={detailColumns.find((column) => column.key === key)?.label} className={`fleet-detail-cell-${key.replace(':', '-')}`}>{values.get(key)}</td>)}
-                    {canEditFleet && <td className="ledger-actions" data-label="إجراء"><button type="button" className="entry-edit-button fleet-icon-action" aria-label="تعديل حركة الوقود" title="تعديل" onClick={() => editEntry(entry)}><Pencil size={15} aria-hidden="true" /><span className="fleet-movement-action-label">تعديل</span></button><button type="button" className="entry-delete-button fleet-icon-action" aria-label="حذف حركة الوقود" title="حذف" onClick={() => openDeleteConfirmation(entry)}><Trash2 size={15} aria-hidden="true" /><span className="fleet-movement-action-label">حذف</span></button></td>}
+                    {canEditFleet && <td className="ledger-actions" data-label="ط¥ط¬ط±ط§ط،"><button type="button" className="entry-edit-button fleet-icon-action" aria-label="طھط¹ط¯ظٹظ„ ط­ط±ظƒط© ط§ظ„ظˆظ‚ظˆط¯" title="طھط¹ط¯ظٹظ„" onClick={() => editEntry(entry)}><Pencil size={15} aria-hidden="true" /><span className="fleet-movement-action-label">طھط¹ط¯ظٹظ„</span></button><button type="button" className="entry-delete-button fleet-icon-action" aria-label="ط­ط°ظپ ط­ط±ظƒط© ط§ظ„ظˆظ‚ظˆط¯" title="ط­ط°ظپ" onClick={() => openDeleteConfirmation(entry)}><Trash2 size={15} aria-hidden="true" /><span className="fleet-movement-action-label">ط­ط°ظپ</span></button></td>}
                   </tr>;
               })}</tbody>
               {selectedEntries.length > 0 && <tfoot><tr>{visibleDetailColumns.map(({ key }) => {
                 const totalByColumn = new Map<DetailColumnKey, React.ReactNode>([
-                  ['distance', `${numberFormat.format(selectedSummary.distance)} كم`],
-                  ['liters', `${numberFormat.format(selectedSummary.liters)} لتر`],
+                  ['distance', `${numberFormat.format(selectedSummary.distance)} ظƒظ…`],
+                  ['liters', `${numberFormat.format(selectedSummary.liters)} ظ„طھط±`],
                   ['allowance', numberFormat.format(Math.round(selectedFuelTotals.allowance))],
                   ['actual', numberFormat.format(Math.round(selectedFuelTotals.actual))],
                   ['deviation', numberFormat.format(Math.round(selectedFuelTotals.deviation))],
@@ -5117,38 +5117,38 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                   ['totalCost', numberFormat.format(Math.round(selectedSummary.cost))],
                 ]);
                 const labelColumn = visibleDetailColumns.find(({ key: visibleKey }) => ['documentNumber', 'date', 'driver', 'route', 'startOdometer', 'currentOdometer'].includes(visibleKey))?.key || visibleDetailColumns[0]?.key;
-                return <th key={key}>{key === labelColumn && <strong>إجمالي السيارة</strong>}{totalByColumn.get(key) && <div>{totalByColumn.get(key)}</div>}</th>;
+                return <th key={key}>{key === labelColumn && <strong>ط¥ط¬ظ…ط§ظ„ظٹ ط§ظ„ط³ظٹط§ط±ط©</strong>}{totalByColumn.get(key) && <div>{totalByColumn.get(key)}</div>}</th>;
               })}{canEditFleet && <th />}</tr></tfoot>}
             </table>
-            {selectedEntries.length > 0 && <div className="fleet-detail-mobile-total" aria-label="إجمالي السيارة">
-              <strong>إجمالي السيارة</strong>
-              <span>المسافة<strong>{numberFormat.format(selectedSummary.distance)} كم</strong></span>
-              <span>الوقود<strong>{numberFormat.format(selectedSummary.liters)} لتر</strong></span>
-              <span>التموين المقرر<strong>{numberFormat.format(selectedFuelTotals.allowance)} جنيه</strong></span>
-              <span>التموين الفعلي<strong>{numberFormat.format(selectedFuelTotals.actual)} جنيه</strong></span>
-              <span>الانحراف<strong>{numberFormat.format(selectedFuelTotals.deviation)} جنيه</strong></span>
-              <span>المعدل الحقيقي<strong>{rateFormat.format(totalKmPerLiter)} كم/لتر</strong></span>
-              <span>إجمالي التكلفة<strong>{numberFormat.format(selectedSummary.cost)} جنيه</strong></span>
+            {selectedEntries.length > 0 && <div className="fleet-detail-mobile-total" aria-label="ط¥ط¬ظ…ط§ظ„ظٹ ط§ظ„ط³ظٹط§ط±ط©">
+              <strong>ط¥ط¬ظ…ط§ظ„ظٹ ط§ظ„ط³ظٹط§ط±ط©</strong>
+              <span>ط§ظ„ظ…ط³ط§ظپط©<strong>{numberFormat.format(selectedSummary.distance)} ظƒظ…</strong></span>
+              <span>ط§ظ„ظˆظ‚ظˆط¯<strong>{numberFormat.format(selectedSummary.liters)} ظ„طھط±</strong></span>
+              <span>ط§ظ„طھظ…ظˆظٹظ† ط§ظ„ظ…ظ‚ط±ط±<strong>{numberFormat.format(selectedFuelTotals.allowance)} ط¬ظ†ظٹظ‡</strong></span>
+              <span>ط§ظ„طھظ…ظˆظٹظ† ط§ظ„ظپط¹ظ„ظٹ<strong>{numberFormat.format(selectedFuelTotals.actual)} ط¬ظ†ظٹظ‡</strong></span>
+              <span>ط§ظ„ط§ظ†ط­ط±ط§ظپ<strong>{numberFormat.format(selectedFuelTotals.deviation)} ط¬ظ†ظٹظ‡</strong></span>
+              <span>ط§ظ„ظ…ط¹ط¯ظ„ ط§ظ„ط­ظ‚ظٹظ‚ظٹ<strong>{rateFormat.format(totalKmPerLiter)} ظƒظ…/ظ„طھط±</strong></span>
+              <span>ط¥ط¬ظ…ط§ظ„ظٹ ط§ظ„طھظƒظ„ظپط©<strong>{numberFormat.format(selectedSummary.cost)} ط¬ظ†ظٹظ‡</strong></span>
             </div>}
-            {selectedEntries.length === 0 && <p className="fleet-empty-state">لا توجد مصروفات مسجلة لهذه السيارة بعد.</p>}
+            {selectedEntries.length === 0 && <p className="fleet-empty-state">ظ„ط§ طھظˆط¬ط¯ ظ…طµط±ظˆظپط§طھ ظ…ط³ط¬ظ„ط© ظ„ظ‡ط°ظ‡ ط§ظ„ط³ظٹط§ط±ط© ط¨ط¹ط¯.</p>}
           </div>
         </> : <>
           <div className="fleet-section-heading fleet-vehicles-heading">
-            <div><h2>سيارات الشراكة</h2></div>
+            <div><h2>ط³ظٹط§ط±ط§طھ ط§ظ„ط´ط±ط§ظƒط©</h2></div>
             {canEditFleet && <div className="fleet-vehicle-actions">
-              <button className="fleet-button fleet-button-light fleet-vehicle-action-icon fleet-download-vehicle-action" type="button" title="تنزيل قالب جميع السيارات" aria-label="تنزيل قالب جميع السيارات" onClick={() => void downloadAllVehicleTemplate().catch((error: unknown) => { setNoticeIsError(true); setNotice(error instanceof Error ? `تعذر تنزيل قالب جميع السيارات: ${error.message}` : 'تعذر تنزيل قالب جميع السيارات.'); })}><Download size={15} strokeWidth={2} aria-hidden="true" /></button>
-                <button className="fleet-button fleet-button-light fleet-vehicle-action-icon fleet-import-vehicle-action" type="button" title={isImportingAllVehicleData ? 'جاري استيراد السيارات' : 'استيراد جميع السيارات'} aria-label={isImportingAllVehicleData ? 'جاري استيراد السيارات' : 'استيراد جميع السيارات'} disabled={isImportingAllVehicleData} onClick={() => allVehiclesImportRef.current?.click()}>{isImportingAllVehicleData ? <RefreshCw size={15} strokeWidth={2} aria-hidden="true" /> : <Upload size={15} strokeWidth={2} aria-hidden="true" />}</button>
-                <input ref={allVehiclesImportRef} className="fleet-file-input" type="file" accept=".xlsx" aria-label="اختر قالب جميع السيارات للاستيراد" onChange={importAllVehicleTemplate} />
-              <button className="fleet-button fleet-button-primary fleet-vehicle-action-icon fleet-add-vehicle-action" type="button" title="إضافة سيارة" aria-label="إضافة سيارة" onClick={() => setVehicleDialog(true)}><CarFront size={15} strokeWidth={2} aria-hidden="true" /><Plus className="fleet-add-vehicle-plus" size={11} strokeWidth={3} aria-hidden="true" /></button>
+              <button className="fleet-button fleet-button-light fleet-vehicle-action-icon fleet-download-vehicle-action" type="button" title="طھظ†ط²ظٹظ„ ظ‚ط§ظ„ط¨ ط¬ظ…ظٹط¹ ط§ظ„ط³ظٹط§ط±ط§طھ" aria-label="طھظ†ط²ظٹظ„ ظ‚ط§ظ„ط¨ ط¬ظ…ظٹط¹ ط§ظ„ط³ظٹط§ط±ط§طھ" onClick={() => void downloadAllVehicleTemplate().catch((error: unknown) => { setNoticeIsError(true); setNotice(error instanceof Error ? `طھط¹ط°ط± طھظ†ط²ظٹظ„ ظ‚ط§ظ„ط¨ ط¬ظ…ظٹط¹ ط§ظ„ط³ظٹط§ط±ط§طھ: ${error.message}` : 'طھط¹ط°ط± طھظ†ط²ظٹظ„ ظ‚ط§ظ„ط¨ ط¬ظ…ظٹط¹ ط§ظ„ط³ظٹط§ط±ط§طھ.'); })}><Download size={15} strokeWidth={2} aria-hidden="true" /></button>
+                <button className="fleet-button fleet-button-light fleet-vehicle-action-icon fleet-import-vehicle-action" type="button" title={isImportingAllVehicleData ? 'ط¬ط§ط±ظٹ ط§ط³طھظٹط±ط§ط¯ ط§ظ„ط³ظٹط§ط±ط§طھ' : 'ط§ط³طھظٹط±ط§ط¯ ط¬ظ…ظٹط¹ ط§ظ„ط³ظٹط§ط±ط§طھ'} aria-label={isImportingAllVehicleData ? 'ط¬ط§ط±ظٹ ط§ط³طھظٹط±ط§ط¯ ط§ظ„ط³ظٹط§ط±ط§طھ' : 'ط§ط³طھظٹط±ط§ط¯ ط¬ظ…ظٹط¹ ط§ظ„ط³ظٹط§ط±ط§طھ'} disabled={isImportingAllVehicleData} onClick={() => allVehiclesImportRef.current?.click()}>{isImportingAllVehicleData ? <RefreshCw size={15} strokeWidth={2} aria-hidden="true" /> : <Upload size={15} strokeWidth={2} aria-hidden="true" />}</button>
+                <input ref={allVehiclesImportRef} className="fleet-file-input" type="file" accept=".xlsx" aria-label="ط§ط®طھط± ظ‚ط§ظ„ط¨ ط¬ظ…ظٹط¹ ط§ظ„ط³ظٹط§ط±ط§طھ ظ„ظ„ط§ط³طھظٹط±ط§ط¯" onChange={importAllVehicleTemplate} />
+              <button className="fleet-button fleet-button-primary fleet-vehicle-action-icon fleet-add-vehicle-action" type="button" title="ط¥ط¶ط§ظپط© ط³ظٹط§ط±ط©" aria-label="ط¥ط¶ط§ظپط© ط³ظٹط§ط±ط©" onClick={() => setVehicleDialog(true)}><CarFront size={15} strokeWidth={2} aria-hidden="true" /><Plus className="fleet-add-vehicle-plus" size={11} strokeWidth={3} aria-hidden="true" /></button>
             </div>}
           </div>
-          {canEditFleet && <div className="fleet-vehicle-type-colors" aria-label="ألوان أنواع السيارات">
-            <span className="fleet-vehicle-type-colors-title">ألوان أنواع السيارات</span>
+          {canEditFleet && <div className="fleet-vehicle-type-colors" aria-label="ط£ظ„ظˆط§ظ† ط£ظ†ظˆط§ط¹ ط§ظ„ط³ظٹط§ط±ط§طھ">
+            <span className="fleet-vehicle-type-colors-title">ط£ظ„ظˆط§ظ† ط£ظ†ظˆط§ط¹ ط§ظ„ط³ظٹط§ط±ط§طھ</span>
             <div className="fleet-vehicle-type-color-options">
               {vehicleTypeOptions.map(({ value, label }) => <label className="fleet-vehicle-type-color-option" key={value}>
                 <input
                   type="color"
-                  aria-label={`تغيير لون ${label}`}
+                  aria-label={`طھط؛ظٹظٹط± ظ„ظˆظ† ${label}`}
                   value={normalizeVehicleTypeColors(data.vehicleTypeColors)[value]}
                   onChange={(event) => setData((current) => ({
                     ...current,
@@ -5161,7 +5161,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                 <span>{label}</span>
               </label>)}
             </div>
-            <small>تظهر الألوان المحددة على السيارات لجميع المستخدمين، وتُحفظ تلقائيًا.</small>
+            <small>طھط¸ظ‡ط± ط§ظ„ط£ظ„ظˆط§ظ† ط§ظ„ظ…ط­ط¯ط¯ط© ط¹ظ„ظ‰ ط§ظ„ط³ظٹط§ط±ط§طھ ظ„ط¬ظ…ظٹط¹ ط§ظ„ظ…ط³طھط®ط¯ظ…ظٹظ†طŒ ظˆطھظڈط­ظپط¸ طھظ„ظ‚ط§ط¦ظٹظ‹ط§.</small>
           </div>}
           <div className="fleet-vehicle-grid">{summaries.map((summary) => {
             const { vehicle, lastOdometer, entries, distance, liters, expected, deviation, cost, kmPerLiter } = summary;
@@ -5178,17 +5178,17 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
               }}
             >
               <div className="fleet-vehicle-summary-row">
-                <button type="button" className="fleet-vehicle-summary-toggle" aria-label={`افتح تفاصيل السيارة ${vehicle.plate} بالنقر مرتين`} onClick={(event) => event.stopPropagation()} onDoubleClick={() => setSelectedVehicleId(vehicle.id)}>
+                <button type="button" className="fleet-vehicle-summary-toggle" aria-label={`ط§ظپطھط­ طھظپط§طµظٹظ„ ط§ظ„ط³ظٹط§ط±ط© ${vehicle.plate} ط¨ط§ظ„ظ†ظ‚ط± ظ…ط±طھظٹظ†`} onClick={(event) => event.stopPropagation()} onDoubleClick={() => setSelectedVehicleId(vehicle.id)}>
                   <span className="fleet-car-icon"><VehicleIcon size={25} strokeWidth={2.1} aria-hidden="true" /></span>
                   <span className="fleet-vehicle-summary-copy"><strong>{vehicle.plate}</strong><small>{vehicle.name}</small></span>
                 </button>
-                {canEditFleet && <button type="button" className="fleet-vehicle-edit-icon" aria-label={`تعديل السيارة ${vehicle.name}`} title="تعديل السيارة" onClick={() => openVehicleEditor(vehicle)}><Settings size={14} strokeWidth={2.2} aria-hidden="true" /></button>}
+                {canEditFleet && <button type="button" className="fleet-vehicle-edit-icon" aria-label={`طھط¹ط¯ظٹظ„ ط§ظ„ط³ظٹط§ط±ط© ${vehicle.name}`} title="طھط¹ط¯ظٹظ„ ط§ظ„ط³ظٹط§ط±ط©" onClick={() => openVehicleEditor(vehicle)}><Settings size={14} strokeWidth={2.2} aria-hidden="true" /></button>}
                 <span className="fleet-vehicle-summary-spacer" />
-                {Math.abs(deviation) >= 0.5 && <span className={`fleet-gap ${deviation > 250 ? 'gap-high' : deviation < 0 ? 'gap-low' : 'gap-normal'}`}>الانحراف: {currencyFormat.format(deviation)}</span>}
+                {Math.abs(deviation) >= 0.5 && <span className={`fleet-gap ${deviation > 250 ? 'gap-high' : deviation < 0 ? 'gap-low' : 'gap-normal'}`}>ط§ظ„ط§ظ†ط­ط±ط§ظپ: {currencyFormat.format(deviation)}</span>}
               </div>
               {isExpanded && <div className="fleet-vehicle-expanded" id={`vehicle-card-details-${vehicle.id}`}>
-                <div className="fleet-vehicle-data"><span>السائق<strong>{vehicle.driver || 'غير محدد'}</strong></span><span>معدل اللترات<strong>{numberFormat.format(vehicleFuelRate(vehicle))} لتر / {numberFormat.format(vehicleDistanceBase(vehicle))} كم</strong></span><span>العداد الحالي<strong>{numberFormat.format(lastOdometer)} كم</strong></span><span className="fleet-fixed-reading">{canEditFleet ? <label>القراءة السابقة<input type="number" min="0" value={openingOdometerDrafts[vehicle.id] ?? String(vehicle.openingOdometer)} aria-label={`القراءة السابقة لـ ${vehicle.name}`} onChange={(event) => setOpeningOdometerDrafts((current) => ({ ...current, [vehicle.id]: event.target.value }))} /><button type="button" onClick={() => saveOpeningOdometer(vehicle, entries.length)}>حفظ القراءة</button></label> : <>القراءة السابقة<strong>{numberFormat.format(vehicle.openingOdometer)} كم</strong></>}</span><span>المسافة المسجلة<strong>{numberFormat.format(distance)} كم</strong></span><span>كم/لتر الإجمالي<strong>{rateFormat.format(kmPerLiter)}</strong></span><span>إجمالي الانحراف<strong className={`fleet-gap${deviation > 250 ? ' gap-high' : deviation < 0 ? ' gap-low' : ''}`}>{currencyFormat.format(deviation)}</strong></span><span>إجمالي التكلفة<strong>{currencyFormat.format(cost)}</strong></span></div>
-                <div className="fleet-card-actions"><button type="button" className="fleet-open-details" onClick={() => setSelectedVehicleId(vehicle.id)}>عرض تفاصيل السيارة <span aria-hidden="true">←</span></button></div>
+                <div className="fleet-vehicle-data"><span>ط§ظ„ط³ط§ط¦ظ‚<strong>{vehicle.driver || 'ط؛ظٹط± ظ…ط­ط¯ط¯'}</strong></span><span>ظ…ط¹ط¯ظ„ ط§ظ„ظ„طھط±ط§طھ<strong>{numberFormat.format(vehicleFuelRate(vehicle))} ظ„طھط± / {numberFormat.format(vehicleDistanceBase(vehicle))} ظƒظ…</strong></span><span>ط§ظ„ط¹ط¯ط§ط¯ ط§ظ„ط­ط§ظ„ظٹ<strong>{numberFormat.format(lastOdometer)} ظƒظ…</strong></span><span className="fleet-fixed-reading">{canEditFleet ? <label>ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط³ط§ط¨ظ‚ط©<input type="number" min="0" value={openingOdometerDrafts[vehicle.id] ?? String(vehicle.openingOdometer)} aria-label={`ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط³ط§ط¨ظ‚ط© ظ„ظ€ ${vehicle.name}`} onChange={(event) => setOpeningOdometerDrafts((current) => ({ ...current, [vehicle.id]: event.target.value }))} /><button type="button" onClick={() => saveOpeningOdometer(vehicle, entries.length)}>ط­ظپط¸ ط§ظ„ظ‚ط±ط§ط،ط©</button></label> : <>ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط³ط§ط¨ظ‚ط©<strong>{numberFormat.format(vehicle.openingOdometer)} ظƒظ…</strong></>}</span><span>ط§ظ„ظ…ط³ط§ظپط© ط§ظ„ظ…ط³ط¬ظ„ط©<strong>{numberFormat.format(distance)} ظƒظ…</strong></span><span>ظƒظ…/ظ„طھط± ط§ظ„ط¥ط¬ظ…ط§ظ„ظٹ<strong>{rateFormat.format(kmPerLiter)}</strong></span><span>ط¥ط¬ظ…ط§ظ„ظٹ ط§ظ„ط§ظ†ط­ط±ط§ظپ<strong className={`fleet-gap${deviation > 250 ? ' gap-high' : deviation < 0 ? ' gap-low' : ''}`}>{currencyFormat.format(deviation)}</strong></span><span>ط¥ط¬ظ…ط§ظ„ظٹ ط§ظ„طھظƒظ„ظپط©<strong>{currencyFormat.format(cost)}</strong></span></div>
+                <div className="fleet-card-actions"><button type="button" className="fleet-open-details" onClick={() => setSelectedVehicleId(vehicle.id)}>ط¹ط±ط¶ طھظپط§طµظٹظ„ ط§ظ„ط³ظٹط§ط±ط© <span aria-hidden="true">â†گ</span></button></div>
               </div>}
             </article>;
           })}</div>
@@ -5196,29 +5196,29 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
       </section>}
 
       {tab === 'entries' && canAccessEntries && <section className="fleet-section fleet-entry-screen">
-        <div className="fleet-section-heading entries-page-heading"><div><span className="fleet-overline">حركات الوقود والمصروفات</span><div className="entries-page-title"><h2>سجل التعبئة</h2>{canEditFleet && <button type="button" className="fleet-clear-entries-heading" aria-label="مسح الحركات" title="مسح الحركات" disabled={data.entries.length === 0 || !cloudLoaded || isClearingAllEntries} onClick={() => {
+        <div className="fleet-section-heading entries-page-heading"><div><span className="fleet-overline">ط­ط±ظƒط§طھ ط§ظ„ظˆظ‚ظˆط¯ ظˆط§ظ„ظ…طµط±ظˆظپط§طھ</span><div className="entries-page-title"><h2>ط³ط¬ظ„ ط§ظ„طھط¹ط¨ط¦ط©</h2>{canEditFleet && <button type="button" className="fleet-clear-entries-heading" aria-label="ظ…ط³ط­ ط§ظ„ط­ط±ظƒط§طھ" title="ظ…ط³ط­ ط§ظ„ط­ط±ظƒط§طھ" disabled={data.entries.length === 0 || !cloudLoaded || isClearingAllEntries} onClick={() => {
           setClearEntriesConfirmationPassword('');
           setClearEntriesMode('all');
           setClearEntriesMonth(dateInputValue(new Date()).slice(0, 7));
           setIsClearEntriesMonthPickerOpen(false);
           setIsClearEntriesConfirmationOpen(true);
-        }}><Trash2 size={14} aria-hidden="true" /></button>}</div></div><span className="entries-count">عرض آخر {latestEntries.length} من {data.entries.length} حركة</span></div>
+        }}><Trash2 size={14} aria-hidden="true" /></button>}</div></div><span className="entries-count">ط¹ط±ط¶ ط¢ط®ط± {latestEntries.length} ظ…ظ† {data.entries.length} ط­ط±ظƒط©</span></div>
         <div className="doc-summary-card">
-          <div className="doc-summary-item"><span className="doc-summary-label">آخر رقم مستند</span><strong className="doc-summary-value">{data.entries[0]?.documentNumber || '—'}</strong></div>
-          <div className="doc-summary-item"><span className="doc-summary-label">المستند السابق</span><strong className="doc-summary-value">{data.entries[1]?.documentNumber || '—'}</strong></div>
+          <div className="doc-summary-item"><span className="doc-summary-label">ط¢ط®ط± ط±ظ‚ظ… ظ…ط³طھظ†ط¯</span><strong className="doc-summary-value">{data.entries[0]?.documentNumber || 'â€”'}</strong></div>
+          <div className="doc-summary-item"><span className="doc-summary-label">ط§ظ„ظ…ط³طھظ†ط¯ ط§ظ„ط³ط§ط¨ظ‚</span><strong className="doc-summary-value">{data.entries[1]?.documentNumber || 'â€”'}</strong></div>
         </div>
         <div className="entries-actions">
           {canEditFleet && <>
-            <button className="fleet-button fleet-button-primary fleet-icon-button" type="button" aria-label="تسجيل تعبئة" title="تسجيل تعبئة" onClick={() => startEntry()}><Fuel size={19} aria-hidden="true" /></button>
-            <button className="fleet-button fleet-button-light fleet-icon-button" type="button" aria-label="إضافة صيانة" title="إضافة صيانة" onClick={openMaintenanceDialog}><Wrench size={18} aria-hidden="true" /></button>
+            <button className="fleet-button fleet-button-primary fleet-icon-button" type="button" aria-label="طھط³ط¬ظٹظ„ طھط¹ط¨ط¦ط©" title="طھط³ط¬ظٹظ„ طھط¹ط¨ط¦ط©" onClick={() => startEntry()}><Fuel size={19} aria-hidden="true" /></button>
+            <button className="fleet-button fleet-button-light fleet-icon-button" type="button" aria-label="ط¥ط¶ط§ظپط© طµظٹط§ظ†ط©" title="ط¥ط¶ط§ظپط© طµظٹط§ظ†ط©" onClick={openMaintenanceDialog}><Wrench size={18} aria-hidden="true" /></button>
           </>}
-          <button className="fleet-button fleet-button-light fleet-icon-button driver-settlement-open" type="button" aria-label="تصفية عهدة سائق" title="تصفية عهدة سائق" onClick={() => {
+          <button className="fleet-button fleet-button-light fleet-icon-button driver-settlement-open" type="button" aria-label="طھطµظپظٹط© ط¹ظ‡ط¯ط© ط³ط§ط¦ظ‚" title="طھطµظپظٹط© ط¹ظ‡ط¯ط© ط³ط§ط¦ظ‚" onClick={() => {
             setDriverSettlementDriver(driverSettlementDrivers[0] || '');
             setDriverSettlementFromDraft(formatEntryDateInput(driverSettlementFrom));
             setDriverSettlementToDraft(formatEntryDateInput(driverSettlementTo));
             setIsDriverSettlementOpen(true);
           }}><ClipboardList size={18} aria-hidden="true" /></button>
-          <button className="fleet-button fleet-button-light fleet-icon-button" type="button" aria-label="تصدير Excel" title="تصدير Excel" onClick={() => void exportExcel()}><svg className="excel-export-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2.75h9l5 5v13.5H5z" fill="#fff" stroke="#217346" strokeWidth="1.5" strokeLinejoin="round" /><path d="M14 2.75v5h5" fill="#d9f0e2" stroke="#217346" strokeWidth="1.5" strokeLinejoin="round" /><path d="M2 8h11v12H2z" rx="1.5" fill="#217346" /><path d="m5 11 5 6m0-6-5 6" fill="none" stroke="#fff" strokeWidth="1.7" strokeLinecap="round" /></svg></button>
+          <button className="fleet-button fleet-button-light fleet-icon-button" type="button" aria-label="طھطµط¯ظٹط± Excel" title="طھطµط¯ظٹط± Excel" onClick={() => void exportExcel()}><svg className="excel-export-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2.75h9l5 5v13.5H5z" fill="#fff" stroke="#217346" strokeWidth="1.5" strokeLinejoin="round" /><path d="M14 2.75v5h5" fill="#d9f0e2" stroke="#217346" strokeWidth="1.5" strokeLinejoin="round" /><path d="M2 8h11v12H2z" rx="1.5" fill="#217346" /><path d="m5 11 5 6m0-6-5 6" fill="none" stroke="#fff" strokeWidth="1.7" strokeLinecap="round" /></svg></button>
           <div className="entries-column-picker">
             <button
               className="fleet-button fleet-button-light entries-column-toggle"
@@ -5227,14 +5227,14 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
               aria-haspopup="dialog"
               onClick={() => setIsEntryColumnsPanelOpen((open) => !open)}
             >
-              <Settings size={16} aria-hidden="true" /> الأعمدة
+              <Settings size={16} aria-hidden="true" /> ط§ظ„ط£ط¹ظ…ط¯ط©
             </button>
             {isEntryColumnsPanelOpen && <>
-              <button type="button" className="entries-column-backdrop" aria-label="إغلاق قائمة الأعمدة" onClick={() => setIsEntryColumnsPanelOpen(false)} />
-              <div className="entries-column-panel" role="dialog" aria-modal="true" aria-label="إظهار وإخفاء أعمدة سجل التعبئة">
+              <button type="button" className="entries-column-backdrop" aria-label="ط¥ط؛ظ„ط§ظ‚ ظ‚ط§ط¦ظ…ط© ط§ظ„ط£ط¹ظ…ط¯ط©" onClick={() => setIsEntryColumnsPanelOpen(false)} />
+              <div className="entries-column-panel" role="dialog" aria-modal="true" aria-label="ط¥ط¸ظ‡ط§ط± ظˆط¥ط®ظپط§ط، ط£ط¹ظ…ط¯ط© ط³ط¬ظ„ ط§ظ„طھط¹ط¨ط¦ط©">
               <div className="entries-column-header">
-                <strong>الأعمدة الظاهرة</strong>
-                <button type="button" aria-label="إغلاق قائمة الأعمدة" onClick={() => setIsEntryColumnsPanelOpen(false)}>×</button>
+                <strong>ط§ظ„ط£ط¹ظ…ط¯ط© ط§ظ„ط¸ط§ظ‡ط±ط©</strong>
+                <button type="button" aria-label="ط¥ط؛ظ„ط§ظ‚ ظ‚ط§ط¦ظ…ط© ط§ظ„ط£ط¹ظ…ط¯ط©" onClick={() => setIsEntryColumnsPanelOpen(false)}>أ—</button>
               </div>
               <div className="entries-column-list">
                 {entryColumns.map(({ key, label }) => <label key={key}>
@@ -5247,14 +5247,14 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                 </label>)}
               </div>
               <div className="entries-column-bulk-actions">
-                <button type="button" className="entries-column-reset" onClick={() => setEntryColumnVisibility(defaultEntryColumnVisibility)}>إظهار الكل</button>
-                <button type="button" className="entries-column-reset" onClick={() => setEntryColumnVisibility(Object.fromEntries(entryColumns.map(({ key }) => [key, false])) as Record<EntryColumnKey, boolean>)}>إخفاء الكل</button>
+                <button type="button" className="entries-column-reset" onClick={() => setEntryColumnVisibility(defaultEntryColumnVisibility)}>ط¥ط¸ظ‡ط§ط± ط§ظ„ظƒظ„</button>
+                <button type="button" className="entries-column-reset" onClick={() => setEntryColumnVisibility(Object.fromEntries(entryColumns.map(({ key }) => [key, false])) as Record<EntryColumnKey, boolean>)}>ط¥ط®ظپط§ط، ط§ظ„ظƒظ„</button>
               </div>
               </div>
             </>}
           </div>
         </div>
-        <div className="fleet-table-wrap"><table className="fleet-table fleet-entry-table" style={{ '--entries-table-min-width': `${Math.max(520, visibleEntryColumns.length * 115 + (canEditFleet ? 100 : 0))}px` } as React.CSSProperties}><thead><tr>{visibleEntryColumns.map(({ key, label }) => <th key={key}>{label}</th>)}{canEditFleet && <th>إجراء</th>}</tr></thead><tbody>
+        <div className="fleet-table-wrap"><table className="fleet-table fleet-entry-table" style={{ '--entries-table-min-width': `${Math.max(520, visibleEntryColumns.length * 115 + (canEditFleet ? 100 : 0))}px` } as React.CSSProperties}><thead><tr>{visibleEntryColumns.map(({ key, label }) => <th key={key}>{label}</th>)}{canEditFleet && <th>ط¥ط¬ط±ط§ط،</th>}</tr></thead><tbody>
           {latestEntries.map((entry) => {
             const vehicle = data.vehicles.find((item) => item.id === entry.vehicleId);
             const distance = Math.max(0, entry.currentOdometer - entry.startOdometer);
@@ -5263,13 +5263,13 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
             const deviation = entryDeviation(entry, fuelAllowanceRate(data), liters);
             const cells: Record<EntryColumnKey, React.ReactNode> = {
               date: formatDateArabic(entry.date),
-              documentNumber: entry.documentNumber || '—',
-              vehicle: <><strong>{vehicle?.name || 'سيارة محذوفة'}</strong><small>{vehicle?.plate}</small></>,
+              documentNumber: entry.documentNumber || 'â€”',
+              vehicle: <><strong>{vehicle?.name || 'ط³ظٹط§ط±ط© ظ…ط­ط°ظˆظپط©'}</strong><small>{vehicle?.plate}</small></>,
               startOdometer: numberFormat.format(entry.startOdometer),
               currentOdometer: numberFormat.format(entry.currentOdometer),
-              distance: `${numberFormat.format(distance)} كم`,
-              expectedFuel: `${numberFormat.format(expected)} لتر`,
-              fuel: `${numberFormat.format(liters)} لتر`,
+              distance: `${numberFormat.format(distance)} ظƒظ…`,
+              expectedFuel: `${numberFormat.format(expected)} ظ„طھط±`,
+              fuel: `${numberFormat.format(liters)} ظ„طھط±`,
               deviation: <td className={deviationClass(deviation)}>{currencyFormat.format(deviation)}</td>,
               totalCost: currencyFormat.format(entryTotalCost(entry)),
             };
@@ -5277,35 +5277,35 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
             const isCardExpanded = expandedMovementCards.has(cardKey);
             return <tr key={entry.id} className={`fleet-vehicle-tone${isCardExpanded ? ' is-card-expanded' : ''}`} style={vehicleToneStyle(entry.vehicleId, data.vehicles, normalizeVehicleTypeColors(data.vehicleTypeColors))}>
               <td className="ledger-card-summary">
-                <button type="button" aria-label={`${isCardExpanded ? 'طي' : 'فتح'} تفاصيل حركة ${entry.documentNumber || formatDateArabic(entry.date)}`} aria-expanded={isCardExpanded} onClick={() => setExpandedMovementCards((current) => {
+                <button type="button" aria-label={`${isCardExpanded ? 'ط·ظٹ' : 'ظپطھط­'} طھظپط§طµظٹظ„ ط­ط±ظƒط© ${entry.documentNumber || formatDateArabic(entry.date)}`} aria-expanded={isCardExpanded} onClick={() => setExpandedMovementCards((current) => {
                   const next = new Set(current);
                   if (next.has(cardKey)) next.delete(cardKey);
                   else next.add(cardKey);
                   return next;
                 })}>
-                  <span className="ledger-card-document">مستند {entry.documentNumber || '—'}</span>
-                  <span className={`ledger-card-deviation ${deviationClass(deviation)}`}>الانحراف: {currencyFormat.format(deviation)}</span>
+                  <span className="ledger-card-document">ظ…ط³طھظ†ط¯ {entry.documentNumber || 'â€”'}</span>
+                  <span className={`ledger-card-deviation ${deviationClass(deviation)}`}>ط§ظ„ط§ظ†ط­ط±ط§ظپ: {currencyFormat.format(deviation)}</span>
                   <ChevronDown aria-hidden="true" />
                 </button>
               </td>
               {visibleEntryColumns.map(({ key }) => key === 'deviation'
                 ? <React.Fragment key={key}>{React.cloneElement(cells[key] as React.ReactElement, { 'data-label': entryColumns.find((column) => column.key === key)?.label })}</React.Fragment>
                 : <td key={key} data-label={entryColumns.find((column) => column.key === key)?.label}>{cells[key]}</td>)}
-              {canEditFleet && <td className="ledger-actions" data-label="إجراء"><button type="button" className="entry-edit-button fleet-icon-action" aria-label="تعديل حركة الوقود" title="تعديل" onClick={() => editEntry(entry)}><Pencil size={15} aria-hidden="true" /><span className="fleet-movement-action-label">تعديل</span></button><button type="button" className="entry-delete-button fleet-icon-action" aria-label="حذف حركة الوقود" title="حذف" onClick={() => openDeleteConfirmation(entry)}><Trash2 size={15} aria-hidden="true" /><span className="fleet-movement-action-label">حذف</span></button></td>}
+              {canEditFleet && <td className="ledger-actions" data-label="ط¥ط¬ط±ط§ط،"><button type="button" className="entry-edit-button fleet-icon-action" aria-label="طھط¹ط¯ظٹظ„ ط­ط±ظƒط© ط§ظ„ظˆظ‚ظˆط¯" title="طھط¹ط¯ظٹظ„" onClick={() => editEntry(entry)}><Pencil size={15} aria-hidden="true" /><span className="fleet-movement-action-label">طھط¹ط¯ظٹظ„</span></button><button type="button" className="entry-delete-button fleet-icon-action" aria-label="ط­ط°ظپ ط­ط±ظƒط© ط§ظ„ظˆظ‚ظˆط¯" title="ط­ط°ظپ" onClick={() => openDeleteConfirmation(entry)}><Trash2 size={15} aria-hidden="true" /><span className="fleet-movement-action-label">ط­ط°ظپ</span></button></td>}
             </tr>;
           })}
-          {latestEntries.length === 0 && <tr><td colSpan={visibleEntryColumns.length + (canEditFleet ? 1 : 0)} className="entries-pagination-empty">لا توجد حركات مسجلة.</td></tr>}
+          {latestEntries.length === 0 && <tr><td colSpan={visibleEntryColumns.length + (canEditFleet ? 1 : 0)} className="entries-pagination-empty">ظ„ط§ طھظˆط¬ط¯ ط­ط±ظƒط§طھ ظ…ط³ط¬ظ„ط©.</td></tr>}
         </tbody></table></div>
       </section>}
 
-      <footer className="fleet-footer"><div className="floating-text"><span><strong style={{ color: '#e67e22' }}>مراقبة</strong> <strong style={{ color: '#2980b9' }}>سيارات</strong> <strong style={{ color: '#27ae60' }}>شركة</strong> <strong style={{ color: '#c0392b' }}>أبو غالي</strong></span></div></footer>
+      <footer className="fleet-footer"><div className="floating-text"><span><strong style={{ color: '#e67e22' }}>ظ…ط±ط§ظ‚ط¨ط©</strong> <strong style={{ color: '#2980b9' }}>ط³ظٹط§ط±ط§طھ</strong> <strong style={{ color: '#27ae60' }}>ط´ط±ظƒط©</strong> <strong style={{ color: '#c0392b' }}>ط£ط¨ظˆ ط؛ط§ظ„ظٹ</strong></span></div></footer>
 
-      {!entryDialog && <nav className="fleet-mobile-nav" aria-label="التنقل الرئيسي">
+      {!entryDialog && <nav className="fleet-mobile-nav" aria-label="ط§ظ„طھظ†ظ‚ظ„ ط§ظ„ط±ط¦ظٹط³ظٹ">
         {[
-          { key: 'home' as const, label: 'الرئيسية', Icon: Home },
-          { key: 'overview' as const, label: 'نظرة عامة', Icon: LayoutDashboard },
-          { key: 'vehicles' as const, label: 'السيارات', Icon: Car },
-          { key: 'entries' as const, label: 'التعبئة', Icon: Fuel },
+          { key: 'home' as const, label: 'ط§ظ„ط±ط¦ظٹط³ظٹط©', Icon: Home },
+          { key: 'overview' as const, label: 'ظ†ط¸ط±ط© ط¹ط§ظ…ط©', Icon: LayoutDashboard },
+          { key: 'vehicles' as const, label: 'ط§ظ„ط³ظٹط§ط±ط§طھ', Icon: Car },
+          { key: 'entries' as const, label: 'ط§ظ„طھط¹ط¨ط¦ط©', Icon: Fuel },
           { key: 'routes' as const, label: 'GPS', Icon: MapPinned },
         ].map(({ key, Icon }) => (
           <button
@@ -5313,8 +5313,8 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
             type="button"
             className={tab === key ? 'is-active' : ''}
             aria-current={tab === key ? 'page' : undefined}
-            aria-label={key === 'overview' ? 'نظرة عامة' : key === 'home' ? 'الرئيسية' : key === 'vehicles' ? 'السيارات' : key === 'routes' ? 'GPS' : 'سجل التعبئة'}
-            title={key === 'overview' ? 'نظرة عامة' : key === 'home' ? 'الرئيسية' : key === 'vehicles' ? 'السيارات' : key === 'routes' ? 'GPS' : 'سجل التعبئة'}
+            aria-label={key === 'overview' ? 'ظ†ط¸ط±ط© ط¹ط§ظ…ط©' : key === 'home' ? 'ط§ظ„ط±ط¦ظٹط³ظٹط©' : key === 'vehicles' ? 'ط§ظ„ط³ظٹط§ط±ط§طھ' : key === 'routes' ? 'GPS' : 'ط³ط¬ظ„ ط§ظ„طھط¹ط¨ط¦ط©'}
+            title={key === 'overview' ? 'ظ†ط¸ط±ط© ط¹ط§ظ…ط©' : key === 'home' ? 'ط§ظ„ط±ط¦ظٹط³ظٹط©' : key === 'vehicles' ? 'ط§ظ„ط³ظٹط§ط±ط§طھ' : key === 'routes' ? 'GPS' : 'ط³ط¬ظ„ ط§ظ„طھط¹ط¨ط¦ط©'}
             onClick={() => {
               if (key === 'entries' && !canAccessEntries) {
                 notifyAccessDenied();
@@ -5333,57 +5333,57 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
       {editingDeviationNote && editingDeviationVehicle && <div className="deviation-note-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && setEditingDeviationNote(null)}>
         <form className="deviation-note-modal" role="dialog" aria-modal="true" aria-labelledby="deviation-note-title" onSubmit={(event) => { event.preventDefault(); saveDeviationNote(); }}>
           <div className="fleet-modal-title">
-            <div><span className="fleet-overline">ملاحظة شهرية · {editingDeviationNote.month}</span><h2 id="deviation-note-title">ملاحظة الانحراف</h2></div>
-            <button type="button" aria-label="إغلاق" onClick={() => setEditingDeviationNote(null)}>×</button>
+            <div><span className="fleet-overline">ظ…ظ„ط§ط­ط¸ط© ط´ظ‡ط±ظٹط© آ· {editingDeviationNote.month}</span><h2 id="deviation-note-title">ظ…ظ„ط§ط­ط¸ط© ط§ظ„ط§ظ†ط­ط±ط§ظپ</h2></div>
+            <button type="button" aria-label="ط¥ط؛ظ„ط§ظ‚" onClick={() => setEditingDeviationNote(null)}>أ—</button>
           </div>
           <dl className="deviation-note-vehicle">
-            <div><dt>السيارة</dt><dd>{editingDeviationVehicle.name}</dd></div>
-            <div><dt>رقم اللوحة</dt><dd>{editingDeviationVehicle.plate}</dd></div>
-            <div><dt>السائق</dt><dd>{editingDeviationVehicle.driver || 'غير محدد'}</dd></div>
+            <div><dt>ط§ظ„ط³ظٹط§ط±ط©</dt><dd>{editingDeviationVehicle.name}</dd></div>
+            <div><dt>ط±ظ‚ظ… ط§ظ„ظ„ظˆط­ط©</dt><dd>{editingDeviationVehicle.plate}</dd></div>
+            <div><dt>ط§ظ„ط³ط§ط¦ظ‚</dt><dd>{editingDeviationVehicle.driver || 'ط؛ظٹط± ظ…ط­ط¯ط¯'}</dd></div>
           </dl>
-          <label className="deviation-note-input">الملاحظة
-            <textarea autoFocus rows={5} value={deviationNoteDraft} onChange={(event) => setDeviationNoteDraft(event.target.value)} placeholder="اكتب ملاحظة هذا الشهر..." />
+          <label className="deviation-note-input">ط§ظ„ظ…ظ„ط§ط­ط¸ط©
+            <textarea autoFocus rows={5} value={deviationNoteDraft} onChange={(event) => setDeviationNoteDraft(event.target.value)} placeholder="ط§ظƒطھط¨ ظ…ظ„ط§ط­ط¸ط© ظ‡ط°ط§ ط§ظ„ط´ظ‡ط±..." />
           </label>
           {deviationNotes[editingDeviationNote.month]?.[editingDeviationNote.vehicleId] && <p className="deviation-note-created">
-            تاريخ الإنشاء: {new Intl.DateTimeFormat('ar-EG', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(deviationNotes[editingDeviationNote.month][editingDeviationNote.vehicleId].createdAt))}
+            طھط§ط±ظٹط® ط§ظ„ط¥ظ†ط´ط§ط،: {new Intl.DateTimeFormat('ar-EG', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(deviationNotes[editingDeviationNote.month][editingDeviationNote.vehicleId].createdAt))}
           </p>}
           <div className="deviation-note-actions">
-            <button type="button" className="fleet-button" onClick={() => setEditingDeviationNote(null)}>إلغاء</button>
-            <button type="submit" className="fleet-button fleet-button-primary">حفظ الملاحظة</button>
+            <button type="button" className="fleet-button" onClick={() => setEditingDeviationNote(null)}>ط¥ظ„ط؛ط§ط،</button>
+            <button type="submit" className="fleet-button fleet-button-primary">ط­ظپط¸ ط§ظ„ظ…ظ„ط§ط­ط¸ط©</button>
           </div>
         </form>
       </div>}
 
-      {vehicleDialog && <div className="fleet-modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && setVehicleDialog(false)}><form className="fleet-modal" onSubmit={saveVehicle}><div className="fleet-modal-title"><div><span className="fleet-overline">بيانات المركبة</span><h2>{editingVehicleId ? 'تعديل بيانات السيارة' : 'إضافة سيارة'}</h2></div><button type="button" aria-label="إغلاق" onClick={() => { setVehicleDialog(false); setEditingVehicleId(null); }}>×</button></div><label>نوع السيارة<select required value={vehicleForm.vehicleType} onChange={(event) => { if (isVehicleType(event.target.value)) setVehicleForm({ ...vehicleForm, vehicleType: event.target.value }); }}>{vehicleTypeOptions.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}</select></label><label>اسم السيارة<input required value={vehicleForm.name} onChange={(event) => setVehicleForm({ ...vehicleForm, name: event.target.value })} placeholder="مثال: تويوتا هايلوكس" /></label><label>رقم اللوحة<input required value={vehicleForm.plate} onChange={(event) => setVehicleForm({ ...vehicleForm, plate: event.target.value })} /></label><label>اسم السائق<input value={vehicleForm.driver} onChange={(event) => setVehicleForm({ ...vehicleForm, driver: event.target.value })} /></label><div className="fleet-form-row"><label>بداية العداد<input required type="number" min="0" value={vehicleForm.openingOdometer} onChange={(event) => setVehicleForm({ ...vehicleForm, openingOdometer: event.target.value })} /></label><label>اللترات المحددة<input required type="number" min="0.1" step="0.1" value={vehicleForm.kmPerLiter} onChange={(event) => setVehicleForm({ ...vehicleForm, kmPerLiter: event.target.value })} /></label></div><div className="fleet-form-row"><label>مسافة الأساس بالكيلومتر<input required type="number" min="1" step="1" value={vehicleForm.distanceBaseKm} onChange={(event) => setVehicleForm({ ...vehicleForm, distanceBaseKm: event.target.value })} /></label><span className="fleet-rate-help">المعادلة: الفجوة ÷ مسافة الأساس × اللترات</span></div><button className="fleet-button fleet-button-primary fleet-submit" type="submit">{editingVehicleId ? 'حفظ التعديل' : 'حفظ السيارة'}</button></form></div>}
+      {vehicleDialog && <div className="fleet-modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && setVehicleDialog(false)}><form className="fleet-modal" onSubmit={saveVehicle}><div className="fleet-modal-title"><div><span className="fleet-overline">ط¨ظٹط§ظ†ط§طھ ط§ظ„ظ…ط±ظƒط¨ط©</span><h2>{editingVehicleId ? 'طھط¹ط¯ظٹظ„ ط¨ظٹط§ظ†ط§طھ ط§ظ„ط³ظٹط§ط±ط©' : 'ط¥ط¶ط§ظپط© ط³ظٹط§ط±ط©'}</h2></div><button type="button" aria-label="ط¥ط؛ظ„ط§ظ‚" onClick={() => { setVehicleDialog(false); setEditingVehicleId(null); }}>أ—</button></div><label>ظ†ظˆط¹ ط§ظ„ط³ظٹط§ط±ط©<select required value={vehicleForm.vehicleType} onChange={(event) => { if (isVehicleType(event.target.value)) setVehicleForm({ ...vehicleForm, vehicleType: event.target.value }); }}>{vehicleTypeOptions.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}</select></label><label>ط§ط³ظ… ط§ظ„ط³ظٹط§ط±ط©<input required value={vehicleForm.name} onChange={(event) => setVehicleForm({ ...vehicleForm, name: event.target.value })} placeholder="ظ…ط«ط§ظ„: طھظˆظٹظˆطھط§ ظ‡ط§ظٹظ„ظˆظƒط³" /></label><label>ط±ظ‚ظ… ط§ظ„ظ„ظˆط­ط©<input required value={vehicleForm.plate} onChange={(event) => setVehicleForm({ ...vehicleForm, plate: event.target.value })} /></label><label>ط§ط³ظ… ط§ظ„ط³ط§ط¦ظ‚<input value={vehicleForm.driver} onChange={(event) => setVehicleForm({ ...vehicleForm, driver: event.target.value })} /></label><div className="fleet-form-row"><label>ط¨ط¯ط§ظٹط© ط§ظ„ط¹ط¯ط§ط¯<input required type="number" min="0" value={vehicleForm.openingOdometer} onChange={(event) => setVehicleForm({ ...vehicleForm, openingOdometer: event.target.value })} /></label><label>ط§ظ„ظ„طھط±ط§طھ ط§ظ„ظ…ط­ط¯ط¯ط©<input required type="number" min="0.1" step="0.1" value={vehicleForm.kmPerLiter} onChange={(event) => setVehicleForm({ ...vehicleForm, kmPerLiter: event.target.value })} /></label></div><div className="fleet-form-row"><label>ظ…ط³ط§ظپط© ط§ظ„ط£ط³ط§ط³ ط¨ط§ظ„ظƒظٹظ„ظˆظ…طھط±<input required type="number" min="1" step="1" value={vehicleForm.distanceBaseKm} onChange={(event) => setVehicleForm({ ...vehicleForm, distanceBaseKm: event.target.value })} /></label><span className="fleet-rate-help">ط§ظ„ظ…ط¹ط§ط¯ظ„ط©: ط§ظ„ظپط¬ظˆط© أ· ظ…ط³ط§ظپط© ط§ظ„ط£ط³ط§ط³ أ— ط§ظ„ظ„طھط±ط§طھ</span></div><button className="fleet-button fleet-button-primary fleet-submit" type="submit">{editingVehicleId ? 'ط­ظپط¸ ط§ظ„طھط¹ط¯ظٹظ„' : 'ط­ظپط¸ ط§ظ„ط³ظٹط§ط±ط©'}</button></form></div>}
 
       {maintenanceDialog && <div className="fleet-modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && setMaintenanceDialog(false)}>
         <form className="fleet-modal" onSubmit={saveMaintenance}>
-          <div className="fleet-modal-title"><div><span className="fleet-overline">مصروف مستقل</span><h2>إضافة صيانة</h2></div><button type="button" aria-label="إغلاق" onClick={() => setMaintenanceDialog(false)}>×</button></div>
-          <label>السيارة<input type="search" value={maintenanceVehicleSearch} onChange={(event) => updateMaintenanceVehicleSearch(event.target.value)} placeholder="ابحث بالاسم أو رقم اللوحة" /><select required value={visibleMaintenanceVehicleId} onChange={(event) => setMaintenanceForm((current) => ({ ...current, vehicleId: event.target.value }))}>
+          <div className="fleet-modal-title"><div><span className="fleet-overline">ظ…طµط±ظˆظپ ظ…ط³طھظ‚ظ„</span><h2>ط¥ط¶ط§ظپط© طµظٹط§ظ†ط©</h2></div><button type="button" aria-label="ط¥ط؛ظ„ط§ظ‚" onClick={() => setMaintenanceDialog(false)}>أ—</button></div>
+          <label>ط§ظ„ط³ظٹط§ط±ط©<input type="search" value={maintenanceVehicleSearch} onChange={(event) => updateMaintenanceVehicleSearch(event.target.value)} placeholder="ط§ط¨ط­ط« ط¨ط§ظ„ط§ط³ظ… ط£ظˆ ط±ظ‚ظ… ط§ظ„ظ„ظˆط­ط©" /><select required value={visibleMaintenanceVehicleId} onChange={(event) => setMaintenanceForm((current) => ({ ...current, vehicleId: event.target.value }))}>
             {maintenanceDropdownVehicles.length
-              ? <>{!visibleMaintenanceVehicleId && <option value="" disabled>{normalizedMaintenanceSearch ? 'اختر سيارة من النتائج' : 'اختر سيارة'}</option>}{maintenanceDropdownVehicles.map((vehicle) => <option key={vehicle.id} value={vehicle.id}>{vehicle.plate} · {vehicle.name}</option>)}</>
-              : <option value="" disabled>{data.vehicles.length ? 'لا توجد سيارات مطابقة' : 'لا توجد سيارات'}</option>}
+              ? <>{!visibleMaintenanceVehicleId && <option value="" disabled>{normalizedMaintenanceSearch ? 'ط§ط®طھط± ط³ظٹط§ط±ط© ظ…ظ† ط§ظ„ظ†طھط§ط¦ط¬' : 'ط§ط®طھط± ط³ظٹط§ط±ط©'}</option>}{maintenanceDropdownVehicles.map((vehicle) => <option key={vehicle.id} value={vehicle.id}>{vehicle.plate} آ· {vehicle.name}</option>)}</>
+              : <option value="" disabled>{data.vehicles.length ? 'ظ„ط§ طھظˆط¬ط¯ ط³ظٹط§ط±ط§طھ ظ…ط·ط§ط¨ظ‚ط©' : 'ظ„ط§ طھظˆط¬ط¯ ط³ظٹط§ط±ط§طھ'}</option>}
           </select></label>
           <div className="maintenance-amount-field">
-            <label className="entry-field-label" htmlFor="maintenance-amount-input">مبلغ الصيانة بالجنيه</label>
-            <div className="entry-amount-total"><span>الإجمالي</span><output aria-live="polite">{numberFormat.format(parseAmountExpression(maintenanceForm.amount) ?? 0)}</output></div>
-            <div className="entry-amount-entry"><input id="maintenance-amount-input" dir="ltr" type="text" inputMode="decimal" value={maintenanceForm.amountDraft} onChange={(event) => setMaintenanceForm((current) => ({ ...current, amountDraft: event.target.value }))} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); addMaintenanceAmount(); } }} placeholder="أدخل مبلغًا" /><button type="button" className="entry-amount-add" onClick={addMaintenanceAmount}>إضافة</button></div>
-            <div className="entry-amount-list" aria-label="مبالغ الصيانة المضافة">{splitAmountExpression(maintenanceForm.amount).map((amount, index) => <span className="entry-amount-chip" key={`${amount}-${index}`}><span dir="ltr">{amount}</span><button type="button" aria-label={`حذف مبلغ الصيانة ${amount}`} onClick={() => removeMaintenanceAmount(index)}>×</button></span>)}</div>
+            <label className="entry-field-label" htmlFor="maintenance-amount-input">ظ…ط¨ظ„ط؛ ط§ظ„طµظٹط§ظ†ط© ط¨ط§ظ„ط¬ظ†ظٹظ‡</label>
+            <div className="entry-amount-total"><span>ط§ظ„ط¥ط¬ظ…ط§ظ„ظٹ</span><output aria-live="polite">{numberFormat.format(parseAmountExpression(maintenanceForm.amount) ?? 0)}</output></div>
+            <div className="entry-amount-entry"><input id="maintenance-amount-input" dir="ltr" type="text" inputMode="decimal" value={maintenanceForm.amountDraft} onChange={(event) => setMaintenanceForm((current) => ({ ...current, amountDraft: event.target.value }))} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); addMaintenanceAmount(); } }} placeholder="ط£ط¯ط®ظ„ ظ…ط¨ظ„ط؛ظ‹ط§" /><button type="button" className="entry-amount-add" onClick={addMaintenanceAmount}>ط¥ط¶ط§ظپط©</button></div>
+            <div className="entry-amount-list" aria-label="ظ…ط¨ط§ظ„ط؛ ط§ظ„طµظٹط§ظ†ط© ط§ظ„ظ…ط¶ط§ظپط©">{splitAmountExpression(maintenanceForm.amount).map((amount, index) => <span className="entry-amount-chip" key={`${amount}-${index}`}><span dir="ltr">{amount}</span><button type="button" aria-label={`ط­ط°ظپ ظ…ط¨ظ„ط؛ ط§ظ„طµظٹط§ظ†ط© ${amount}`} onClick={() => removeMaintenanceAmount(index)}>أ—</button></span>)}</div>
           </div>
-          <p className="maintenance-entry-help">سيُضاف المبلغ إلى بند الصيانة في آخر سجل للسيارة المختارة.</p>
-          <button className="fleet-button fleet-button-primary fleet-submit" type="submit" disabled={!data.vehicles.length}>حفظ الصيانة</button>
+          <p className="maintenance-entry-help">ط³ظٹظڈط¶ط§ظپ ط§ظ„ظ…ط¨ظ„ط؛ ط¥ظ„ظ‰ ط¨ظ†ط¯ ط§ظ„طµظٹط§ظ†ط© ظپظٹ ط¢ط®ط± ط³ط¬ظ„ ظ„ظ„ط³ظٹط§ط±ط© ط§ظ„ظ…ط®طھط§ط±ط©.</p>
+          <button className="fleet-button fleet-button-primary fleet-submit" type="submit" disabled={!data.vehicles.length}>ط­ظپط¸ ط§ظ„طµظٹط§ظ†ط©</button>
         </form>
       </div>}
 
-      {entryDialog && <section className="fleet-entry-page" aria-label="صفحة تسجيل حركة المصروفات">
+      {entryDialog && <section className="fleet-entry-page" aria-label="طµظپط­ط© طھط³ط¬ظٹظ„ ط­ط±ظƒط© ط§ظ„ظ…طµط±ظˆظپط§طھ">
         <form className="fleet-modal fleet-entry-modal" noValidate onSubmit={saveEntry} onChange={() => { entryDraftSuppressedRef.current = false; if (entryFormError) setEntryFormError(''); }}>
           <header className="entry-form-header">
-            <h2>{editingEntryId ? 'تعديل حركة مسجلة' : 'تسجيل تعبئة جديدة'}</h2>
-            <button type="button" className="entry-page-back" aria-label="رجوع" title="رجوع" onClick={closeEntryPage}><ArrowLeft size={20} aria-hidden="true" /></button>
+            <h2>{editingEntryId ? 'طھط¹ط¯ظٹظ„ ط­ط±ظƒط© ظ…ط³ط¬ظ„ط©' : 'طھط³ط¬ظٹظ„ طھط¹ط¨ط¦ط© ط¬ط¯ظٹط¯ط©'}</h2>
+            <button type="button" className="entry-page-back" aria-label="ط±ط¬ظˆط¹" title="ط±ط¬ظˆط¹" onClick={closeEntryPage}><ArrowLeft size={20} aria-hidden="true" /></button>
           </header>
-          {/* زر التبديل */}
+          {/* ط²ط± ط§ظ„طھط¨ط¯ظٹظ„ */}
           <div className="entry-mode-toggle">
-            <button type="button" className={entryMode === 'quick' ? 'is-active' : ''} onClick={() => setEntryMode('quick')}>إدخال سريع</button>
+            <button type="button" className={entryMode === 'quick' ? 'is-active' : ''} onClick={() => setEntryMode('quick')}>ط¥ط¯ط®ط§ظ„ ط³ط±ظٹط¹</button>
             <button type="button" className={entryMode === 'full' ? 'is-active' : ''} onClick={() => {
               if (quickFuelAmountDraft.trim() && !commitQuickFuelAmount()) {
                 quickFuelInputRef.current?.focus();
@@ -5400,9 +5400,9 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
               setQuickExpensesMenuOpen(false);
               setQuickExpenseType(null);
               setEntryMode('full');
-            }}>النموذج الكامل</button>
+            }}>ط§ظ„ظ†ظ…ظˆط°ط¬ ط§ظ„ظƒط§ظ…ظ„</button>
           </div>
-          {/* جدول الإدخال السريع */}
+          {/* ط¬ط¯ظˆظ„ ط§ظ„ط¥ط¯ط®ط§ظ„ ط§ظ„ط³ط±ظٹط¹ */}
           {entryMode === 'quick' && (
             <div className="quick-table-wrapper" onKeyDown={(e) => {
               if (e.key === 'Enter' && e.ctrlKey) {
@@ -5415,14 +5415,14 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
               const col = target.getAttribute('data-quick-col');
               if (!col) return;
 
-              // التنقل بـ Enter أو Tab
+              // ط§ظ„طھظ†ظ‚ظ„ ط¨ظ€ Enter ط£ظˆ Tab
               if (e.key === 'Enter' || e.key === 'Tab') {
                 e.preventDefault();
                 const colOrder: string[] = ['vehicle', 'documentNumber', 'date', 'driver', 'route', 'currentOdometer', 'fuel', 'expenses'];
                 const currentIndex = colOrder.indexOf(col);
                 if (currentIndex === -1) return;
 
-                // خلية Vehicle: لو Enter، لازم نختار سيارة
+                // ط®ظ„ظٹط© Vehicle: ظ„ظˆ EnterطŒ ظ„ط§ط²ظ… ظ†ط®طھط§ط± ط³ظٹط§ط±ط©
                 if (col === 'vehicle' && e.key === 'Enter') {
                   const matches = filterVehicles(quickVehicleSearch, data.vehicles);
                   if (matches.length === 1) {
@@ -5431,19 +5431,19 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                     setQuickCellError('');
                     quickDocumentInputRef.current?.focus();
                   } else if (matches.length === 0 && quickVehicleSearch.trim()) {
-                    setQuickCellError('لا توجد سيارة بهذا الاسم أو اللوحة');
+                    setQuickCellError('ظ„ط§ طھظˆط¬ط¯ ط³ظٹط§ط±ط© ط¨ظ‡ط°ط§ ط§ظ„ط§ط³ظ… ط£ظˆ ط§ظ„ظ„ظˆط­ط©');
                   } else if (matches.length > 1) {
-                    setQuickCellError('أكتب أكتر عشان نختار سيارة واحدة بس');
+                    setQuickCellError('ط£ظƒطھط¨ ط£ظƒطھط± ط¹ط´ط§ظ† ظ†ط®طھط§ط± ط³ظٹط§ط±ط© ظˆط§ط­ط¯ط© ط¨ط³');
                   } else if (!entryForm.vehicleId) {
-                    setQuickCellError('اختر سيارة الأول');
+                    setQuickCellError('ط§ط®طھط± ط³ظٹط§ط±ط© ط§ظ„ط£ظˆظ„');
                   } else {
-                    // في سيارة محددة والبحث فاضي → انتقل
+                    // ظپظٹ ط³ظٹط§ط±ط© ظ…ط­ط¯ط¯ط© ظˆط§ظ„ط¨ط­ط« ظپط§ط¶ظٹ â†’ ط§ظ†طھظ‚ظ„
                     quickDocumentInputRef.current?.focus();
                   }
                   return;
                 }
 
-                // خلية الوقود: تثبيت المبلغ قبل أي انتقال
+                // ط®ظ„ظٹط© ط§ظ„ظˆظ‚ظˆط¯: طھط«ط¨ظٹطھ ط§ظ„ظ…ط¨ظ„ط؛ ظ‚ط¨ظ„ ط£ظٹ ط§ظ†طھظ‚ط§ظ„
                 if (col === 'fuel') {
                   const hasFuelDraft = quickFuelAmountDraft.trim() !== '';
                   if (e.shiftKey) {
@@ -5458,16 +5458,16 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                     quickFuelInputRef.current?.focus();
                     return;
                   }
-                  // Enter بمبلغ ناجح: يفضل في الخلية فاضيًا لمبلغ تاني
+                  // Enter ط¨ظ…ط¨ظ„ط؛ ظ†ط§ط¬ط­: ظٹظپط¶ظ„ ظپظٹ ط§ظ„ط®ظ„ظٹط© ظپط§ط¶ظٹظ‹ط§ ظ„ظ…ط¨ظ„ط؛ طھط§ظ†ظٹ
                   if (hasFuelDraft && e.key === 'Enter') {
                     quickFuelInputRef.current?.focus();
                     return;
                   }
-                  // Tab بعد التثبيت، أو Enter/Tab وهي فاضية: الانتقال للمصاريف
+                  // Tab ط¨ط¹ط¯ ط§ظ„طھط«ط¨ظٹطھطŒ ط£ظˆ Enter/Tab ظˆظ‡ظٹ ظپط§ط¶ظٹط©: ط§ظ„ط§ظ†طھظ‚ط§ظ„ ظ„ظ„ظ…طµط§ط±ظٹظپ
                   quickExpensesBtnRef.current?.focus();
                   return;
                 }
-                // خلية المصاريف: Enter يفتح قائمة الأنواع، وShift+Tab يرجع للوقود
+                // ط®ظ„ظٹط© ط§ظ„ظ…طµط§ط±ظٹظپ: Enter ظٹظپطھط­ ظ‚ط§ط¦ظ…ط© ط§ظ„ط£ظ†ظˆط§ط¹طŒ ظˆShift+Tab ظٹط±ط¬ط¹ ظ„ظ„ظˆظ‚ظˆط¯
                 if (col === 'expenses') {
                   if (e.key === 'Tab' && e.shiftKey) {
                     if (quickFuelAmountDraft.trim() && !commitQuickFuelAmount()) {
@@ -5483,10 +5483,10 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                     setQuickExpenseHighlight(0);
                     window.setTimeout(() => quickExpenseListRef.current?.focus(), 0);
                   }
-                  // Tab للمغادرة: آخر خلية، يفضل التركيز هنا
+                  // Tab ظ„ظ„ظ…ط؛ط§ط¯ط±ط©: ط¢ط®ط± ط®ظ„ظٹط©طŒ ظٹظپط¶ظ„ ط§ظ„طھط±ظƒظٹط² ظ‡ظ†ط§
                   return;
                 }
-                // باقي الخلايا: Enter أو Tab → التالي
+                // ط¨ط§ظ‚ظٹ ط§ظ„ط®ظ„ط§ظٹط§: Enter ط£ظˆ Tab â†’ ط§ظ„طھط§ظ„ظٹ
                 const nextIndex = e.shiftKey ? currentIndex - 1 : currentIndex + 1;
                 if (nextIndex >= 0 && nextIndex < colOrder.length) {
                   const nextCol = colOrder[nextIndex];
@@ -5504,27 +5504,41 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
               }
             }}>
               {quickCellError && <div className="quick-table-error">{quickCellError}</div>}
-              <div className="quick-table-hint">Tab للخانة اللي بعدها · Enter للتثبيت والانتقال · Ctrl+Enter للحفظ</div>
+              <div className="quick-table-hint">Tab ظ„ظ„ط®ط§ظ†ط© ط§ظ„ظ„ظٹ ط¨ط¹ط¯ظ‡ط§ آ· Enter ظ„ظ„طھط«ط¨ظٹطھ ظˆط§ظ„ط§ظ†طھظ‚ط§ظ„ آ· Ctrl+Enter ظ„ظ„ط­ظپط¸</div>
               <table className="quick-entry-table">
+                <colgroup>
+                  <col className="qc-vehicle" />
+                  <col className="qc-docnum" />
+                  <col className="qc-date" />
+                  <col className="qc-driver" />
+                  <col className="qc-route" />
+                  <col className="qc-startodo" />
+                  <col className="qc-curodo" />
+                  <col className="qc-distance" />
+                  <col className="qc-liters" />
+                  <col className="qc-fuel" />
+                  <col className="qc-expenses" />
+                  <col className="qc-total" />
+                </colgroup>
                 <thead>
                   <tr>
-                    <th>السيارة</th>
-                    <th>رقم المستند</th>
-                    <th>التاريخ</th>
-                    <th>السائق</th>
-                    <th>خط السير</th>
-                    <th>القراءة السابقة</th>
-                    <th>القراءة الحالية</th>
-                    <th>المسافة</th>
-                    <th>اللترات</th>
-                    <th>مصروف الوقود</th>
-                    <th>المصاريف</th>
-                    <th>الإجمالي</th>
+                    <th>ط§ظ„ط³ظٹط§ط±ط©</th>
+                    <th>ط±ظ‚ظ… ط§ظ„ظ…ط³طھظ†ط¯</th>
+                    <th>ط§ظ„طھط§ط±ظٹط®</th>
+                    <th>ط§ظ„ط³ط§ط¦ظ‚</th>
+                    <th>ط®ط· ط§ظ„ط³ظٹط±</th>
+                    <th>ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط³ط§ط¨ظ‚ط©</th>
+                    <th>ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط­ط§ظ„ظٹط©</th>
+                    <th>ط§ظ„ظ…ط³ط§ظپط©</th>
+                    <th>ط§ظ„ظ„طھط±ط§طھ</th>
+                    <th>ظ…طµط±ظˆظپ ط§ظ„ظˆظ‚ظˆط¯</th>
+                    <th>ط§ظ„ظ…طµط§ط±ظٹظپ</th>
+                    <th>ط§ظ„ط¥ط¬ظ…ط§ظ„ظٹ</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
-                    {/* السيارة */}
+                    {/* ط§ظ„ط³ظٹط§ط±ط© */}
                     <td>
                       <input
                         data-quick-col="vehicle"
@@ -5540,16 +5554,16 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                             setQuickCellError('');
                             quickDocumentInputRef.current?.focus();
                           } else if (matches.length === 0 && quickVehicleSearch.trim()) {
-                            setQuickCellError('لا توجد سيارة بهذا الاسم أو اللوحة');
+                            setQuickCellError('ظ„ط§ طھظˆط¬ط¯ ط³ظٹط§ط±ط© ط¨ظ‡ط°ط§ ط§ظ„ط§ط³ظ… ط£ظˆ ط§ظ„ظ„ظˆط­ط©');
                           } else if (matches.length > 1) {
-                            setQuickCellError('اختر سيارة من النتائج');
+                            setQuickCellError('ط§ط®طھط± ط³ظٹط§ط±ط© ظ…ظ† ط§ظ„ظ†طھط§ط¦ط¬');
                           }
                         }}
-                        placeholder={entryForm.vehicleId ? data.vehicles.find(v => v.id === entryForm.vehicleId)?.plate || '' : 'ابحث...'}
+                        placeholder={entryForm.vehicleId ? data.vehicles.find(v => v.id === entryForm.vehicleId)?.plate || '' : 'ط§ط¨ط­ط«...'}
                       />
                     </td>
-                    {/* رقم المستند */}
-                    <td data-label="رقم المستند">
+                    {/* ط±ظ‚ظ… ط§ظ„ظ…ط³طھظ†ط¯ */}
+                    <td data-label="ط±ظ‚ظ… ط§ظ„ظ…ط³طھظ†ط¯">
                       <input
                         data-quick-col="documentNumber"
                         ref={quickDocumentInputRef}
@@ -5558,8 +5572,8 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                         onChange={(e) => setEntryForm(current => ({ ...current, documentNumber: e.target.value }))}
                       />
                     </td>
-                    {/* التاريخ */}
-                    <td data-label="التاريخ">
+                    {/* ط§ظ„طھط§ط±ظٹط® */}
+                    <td data-label="ط§ظ„طھط§ط±ظٹط®">
                       <input
                         data-quick-col="date"
                         ref={quickDateInputRef}
@@ -5574,7 +5588,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                             setQuickDateDraft('');
                             setQuickCellError('');
                           } else if (quickDateDraft.trim()) {
-                            setQuickCellError('صيغة التاريخ غير صحيحة');
+                            setQuickCellError('طµظٹط؛ط© ط§ظ„طھط§ط±ظٹط® ط؛ظٹط± طµط­ظٹط­ط©');
                           } else {
                             setQuickDateDraft('');
                           }
@@ -5582,8 +5596,8 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                         placeholder="DD/MM/YYYY"
                       />
                     </td>
-                    {/* السائق */}
-                    <td data-label="السائق">
+                    {/* ط§ظ„ط³ط§ط¦ظ‚ */}
+                    <td data-label="ط§ظ„ط³ط§ط¦ظ‚">
                       <input
                         data-quick-col="driver"
                         ref={quickDriverInputRef}
@@ -5592,8 +5606,8 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                         onChange={(e) => setEntryForm(current => ({ ...current, driver: e.target.value }))}
                       />
                     </td>
-                    {/* خط السير */}
-                    <td data-label="خط السير">
+                    {/* ط®ط· ط§ظ„ط³ظٹط± */}
+                    <td data-label="ط®ط· ط§ظ„ط³ظٹط±">
                       <input
                         data-quick-col="route"
                         ref={quickRouteInputRef}
@@ -5602,10 +5616,10 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                         onChange={(e) => setEntryForm(current => ({ ...current, route: e.target.value }))}
                       />
                     </td>
-                    {/* القراءة السابقة -- محسوبة */}
-                    <td data-label="القراءة السابقة" className="quick-cell-computed">{entryForm.startOdometer || '—'}</td>
-                    {/* القراءة الحالية */}
-                    <td data-label="القراءة الحالية">
+                    {/* ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط³ط§ط¨ظ‚ط© -- ظ…ط­ط³ظˆط¨ط© */}
+                    <td data-label="ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط³ط§ط¨ظ‚ط©" className="quick-cell-computed">{entryForm.startOdometer || 'â€”'}</td>
+                    {/* ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط­ط§ظ„ظٹط© */}
+                    <td data-label="ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط­ط§ظ„ظٹط©">
                       <input
                         data-quick-col="currentOdometer"
                         ref={quickCurrentOdometerInputRef}
@@ -5622,11 +5636,11 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                             return;
                           }
                           if (!Number.isFinite(curr) || curr < 0) {
-                            setQuickCellError('أدخل قراءة صحيحة');
+                            setQuickCellError('ط£ط¯ط®ظ„ ظ‚ط±ط§ط،ط© طµط­ظٹط­ط©');
                             return;
                           }
                           if (curr < start) {
-                            setQuickCellError('القراءة الحالية لا يمكن أن تكون أقل من السابقة');
+                            setQuickCellError('ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط­ط§ظ„ظٹط© ظ„ط§ ظٹظ…ظƒظ† ط£ظ† طھظƒظˆظ† ط£ظ‚ظ„ ظ…ظ† ط§ظ„ط³ط§ط¨ظ‚ط©');
                             return;
                           }
                           updateCurrentOdometer(val);
@@ -5635,16 +5649,16 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                         }}
                       />
                     </td>
-                    {/* المسافة -- محسوبة */}
-                    <td data-label="المسافة" className="quick-cell-computed">
+                    {/* ط§ظ„ظ…ط³ط§ظپط© -- ظ…ط­ط³ظˆط¨ط© */}
+                    <td data-label="ط§ظ„ظ…ط³ط§ظپط©" className="quick-cell-computed">
                       {Number.isFinite(Number(entryForm.currentOdometer)) && Number.isFinite(Number(entryForm.startOdometer))
                         ? (Number(entryForm.currentOdometer) - Number(entryForm.startOdometer)).toFixed(0)
-                        : '—'}
+                        : 'â€”'}
                     </td>
-                    {/* اللترات -- محسوبة */}
-                    <td data-label="اللترات" className="quick-cell-computed">{entryForm.liters || '—'}</td>
-                    {/* مصروف الوقود -- خانة كتابة مبلغ */}
-                    <td data-label="مصروف الوقود">
+                    {/* ط§ظ„ظ„طھط±ط§طھ -- ظ…ط­ط³ظˆط¨ط© */}
+                    <td data-label="ط§ظ„ظ„طھط±ط§طھ" className="quick-cell-computed">{entryForm.liters || 'â€”'}</td>
+                    {/* ظ…طµط±ظˆظپ ط§ظ„ظˆظ‚ظˆط¯ -- ط®ط§ظ†ط© ظƒطھط§ط¨ط© ظ…ط¨ظ„ط؛ */}
+                    <td data-label="ظ…طµط±ظˆظپ ط§ظ„ظˆظ‚ظˆط¯">
                       <input
                         data-quick-col="fuel"
                         ref={quickFuelInputRef}
@@ -5652,7 +5666,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                         inputMode="decimal"
                         value={quickFuelAmountDraft}
                         onChange={(e) => setQuickFuelAmountDraft(e.target.value)}
-                        placeholder="مبلغ"
+                        placeholder="ظ…ط¨ظ„ط؛"
                       />
                       {(() => {
                         const slices = splitAmountExpression(entryForm.fuelActualValue);
@@ -5662,8 +5676,8 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                           : null;
                       })()}
                     </td>
-                    {/* المصاريف -- زر إضافة وقائمة الأنواع */}
-                    <td data-label="المصاريف" className="quick-expense-cell">
+                    {/* ط§ظ„ظ…طµط§ط±ظٹظپ -- ط²ط± ط¥ط¶ط§ظپط© ظˆظ‚ط§ط¦ظ…ط© ط§ظ„ط£ظ†ظˆط§ط¹ */}
+                    <td data-label="ط§ظ„ظ…طµط§ط±ظٹظپ" className="quick-expense-cell">
                       <button
                         type="button"
                         data-quick-col="expenses"
@@ -5674,7 +5688,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                           setQuickExpenseHighlight(0);
                           window.setTimeout(() => quickExpenseListRef.current?.focus(), 0);
                         }}
-                      >+ مصروف</button>
+                      >+ ظ…طµط±ظˆظپ</button>
                       {(() => {
                         const expenseTotals = Object.values(entryForm.expenses).map(v => parseAmountExpression(v) ?? 0);
                         const expenseCount = Object.values(entryForm.expenses).filter(v => v.trim()).length;
@@ -5684,109 +5698,142 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                           : null;
                       })()}
                       {quickExpensesMenuOpen && (
-                        <div className={quickExpenseMenuAbove ? 'quick-expense-menu is-above' : 'quick-expense-menu'} ref={quickExpenseMenuRef} onBlur={(menuEvent) => {
-                          if (!menuEvent.currentTarget.contains(menuEvent.relatedTarget as Node | null)) {
-                            setQuickExpensesMenuOpen(false);
-                            setQuickExpenseType(null);
-                          }
-                        }}>
-                          {quickExpenseType ? (
-                            <div className="quick-expense-amount">
-                              <span>{expenseFields.find(field => field.key === quickExpenseType)?.label}</span>
-                              <input
-                                ref={quickExpenseAmountInputRef}
-                                type="text"
-                                inputMode="decimal"
-                                value={quickExpenseAmountDraft}
-                                onChange={(e) => setQuickExpenseAmountDraft(e.target.value)}
-                                onKeyDown={(e) => {
-                                  if (e.key === 'Enter') {
-                                    e.preventDefault();
-                                    e.stopPropagation();
-                                    if (commitQuickExpenseAmount()) {
-                                      setQuickExpenseType(null);
-                                      setQuickExpenseHighlight(0);
-                                      window.setTimeout(() => quickExpenseListRef.current?.focus(), 0);
-                                    } else {
-                                      quickExpenseAmountInputRef.current?.focus();
-                                    }
-                                  } else if (e.key === 'Escape') {
-                                    e.preventDefault();
-                                    e.stopPropagation();
-                                    setQuickExpenseType(null);
-                                    setQuickExpenseAmountDraft('');
-                                    window.setTimeout(() => quickExpenseListRef.current?.focus(), 0);
-                                  }
-                                }}
-                                placeholder="مبلغ"
-                                autoFocus
-                              />
-                            </div>
-                          ) : (
-                            <div
-                              className="quick-expense-list"
-                              ref={quickExpenseListRef}
-                              tabIndex={-1}
-                              role="listbox"
-                              onKeyDown={(e) => {
-                                if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-                                  e.preventDefault();
-                                  e.stopPropagation();
-                                  setQuickExpenseHighlight(current => expenseFields.length
-                                    ? (current + (e.key === 'ArrowDown' ? 1 : -1) + expenseFields.length) % expenseFields.length
-                                    : 0);
-                                } else if (e.key === 'Enter') {
-                                  e.preventDefault();
-                                  e.stopPropagation();
-                                  const field = expenseFields[quickExpenseHighlight >= 0 ? quickExpenseHighlight : 0];
-                                  if (field) {
+                        <div
+                          className={quickExpenseMenuAbove ? 'quick-expense-panel is-above' : 'quick-expense-panel'}
+                          ref={quickExpenseMenuRef}
+                          onBlur={(menuEvent) => {
+                            if (!menuEvent.currentTarget.contains(menuEvent.relatedTarget as Node | null)) {
+                              if (quickExpenseAmountDraft.trim() && quickExpenseType) {
+                                if (!commitQuickExpenseAmount()) {
+                                  quickExpenseAmountInputRef.current?.focus();
+                                  return;
+                                }
+                              }
+                              setQuickExpensesMenuOpen(false);
+                              setQuickExpenseType(null);
+                            }
+                          }}
+                        >
+                          {/* شبكة الأنواع */}
+                          <div
+                            className="quick-expense-grid"
+                            ref={quickExpenseListRef}
+                            tabIndex={-1}
+                            role="listbox"
+                            onKeyDown={(e) => {
+                              const cols = 3;
+                              const total = expenseFields.length;
+                              const cur = quickExpenseHighlight < 0 ? 0 : quickExpenseHighlight;
+                              if (e.key === 'ArrowRight') {
+                                e.preventDefault(); e.stopPropagation();
+                                setQuickExpenseHighlight((cur - 1 + total) % total);
+                              } else if (e.key === 'ArrowLeft') {
+                                e.preventDefault(); e.stopPropagation();
+                                setQuickExpenseHighlight((cur + 1) % total);
+                              } else if (e.key === 'ArrowDown') {
+                                e.preventDefault(); e.stopPropagation();
+                                setQuickExpenseHighlight((cur + cols) % total);
+                              } else if (e.key === 'ArrowUp') {
+                                e.preventDefault(); e.stopPropagation();
+                                setQuickExpenseHighlight((cur - cols + total) % total);
+                              } else if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault(); e.stopPropagation();
+                                const field = expenseFields[cur];
+                                if (field) {
+                                  setQuickExpenseType(field.key);
+                                  setQuickExpenseHighlight(cur);
+                                  setQuickExpenseAmountDraft('');
+                                  window.setTimeout(() => quickExpenseAmountInputRef.current?.focus(), 0);
+                                }
+                              } else if (e.key === 'Escape') {
+                                e.preventDefault(); e.stopPropagation();
+                                setQuickExpensesMenuOpen(false);
+                                setQuickExpenseHighlight(-1);
+                                quickExpensesBtnRef.current?.focus();
+                              }
+                            }}
+                          >
+                            {expenseFields.map((field, index) => {
+                              const fieldTotal = parseAmountExpression(entryForm.expenses[field.key]);
+                              const fieldSlices = splitAmountExpression(entryForm.expenses[field.key]).filter(s => s.trim());
+                              const hasAmount = fieldTotal !== null && fieldSlices.length > 0;
+                              const isSelected = field.key === quickExpenseType;
+                              const isHighlighted = index === quickExpenseHighlight;
+                              return (
+                                <button
+                                  type="button"
+                                  key={field.key}
+                                  role="option"
+                                  aria-selected={isSelected}
+                                  className={['quick-expense-tile', isSelected ? 'is-selected' : '', isHighlighted ? 'is-highlighted' : ''].filter(Boolean).join(' ')}
+                                  onClick={() => {
                                     setQuickExpenseType(field.key);
+                                    setQuickExpenseHighlight(index);
+                                    setQuickExpenseAmountDraft('');
+                                    window.setTimeout(() => quickExpenseAmountInputRef.current?.focus(), 0);
+                                  }}
+                                >
+                                  <span className="quick-expense-tile-label">{field.label}</span>
+                                  {hasAmount && (
+                                    <span className="quick-expense-tile-badge" dir="ltr">
+                                      {`${numberFormat.format(fieldTotal!)} (${fieldSlices.length})`}
+                                    </span>
+                                  )}
+                                </button>
+                              );
+                            })}
+                          </div>
+                          {/* صف المبلغ الثابت تحت الشبكة */}
+                          <div className="quick-expense-input-row">
+                            <span className="quick-expense-input-label">
+                              {quickExpenseType ? expenseFields.find(f => f.key === quickExpenseType)?.label : 'اختر نوعًا'}
+                            </span>
+                            <input
+                              ref={quickExpenseAmountInputRef}
+                              type="text"
+                              inputMode="decimal"
+                              value={quickExpenseAmountDraft}
+                              disabled={!quickExpenseType}
+                              onChange={(e) => setQuickExpenseAmountDraft(e.target.value)}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                  e.preventDefault(); e.stopPropagation();
+                                  if (commitQuickExpenseAmount()) {
                                     setQuickExpenseAmountDraft('');
                                     window.setTimeout(() => quickExpenseAmountInputRef.current?.focus(), 0);
                                   }
                                 } else if (e.key === 'Escape') {
-                                  e.preventDefault();
-                                  e.stopPropagation();
-                                  setQuickExpensesMenuOpen(false);
-                                  setQuickExpenseHighlight(-1);
-                                  quickExpensesBtnRef.current?.focus();
+                                  e.preventDefault(); e.stopPropagation();
+                                  setQuickExpenseAmountDraft('');
+                                  window.setTimeout(() => quickExpenseListRef.current?.focus(), 0);
                                 }
                               }}
-                            >
-                              {expenseFields.map((field, index) => {
-                                const fieldTotal = parseAmountExpression(entryForm.expenses[field.key]);
-                                const fieldCount = splitAmountExpression(entryForm.expenses[field.key]).length;
-                                return (
-                                  <button
-                                    type="button"
-                                    key={field.key}
-                                    className={index === quickExpenseHighlight ? 'is-highlighted' : ''}
-                                    onClick={() => {
-                                      setQuickExpenseType(field.key);
-                                      setQuickExpenseAmountDraft('');
-                                      window.setTimeout(() => quickExpenseAmountInputRef.current?.focus(), 0);
-                                    }}
-                                  >
-                                    <span>{field.label}</span>
-                                    {fieldTotal !== null && fieldCount > 0
-                                      ? <span dir="ltr" className="quick-expense-item-total">{`${numberFormat.format(fieldTotal)} (${fieldCount})`}</span>
-                                      : null}
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          )}
+                              placeholder="المبلغ"
+                              className="quick-expense-amount-input"
+                            />
+                            <button
+                              type="button"
+                              className="quick-expense-add-btn"
+                              disabled={!quickExpenseType}
+                              onClick={() => {
+                                if (commitQuickExpenseAmount()) {
+                                  setQuickExpenseAmountDraft('');
+                                  window.setTimeout(() => quickExpenseAmountInputRef.current?.focus(), 0);
+                                }
+                              }}
+                            >إضافة</button>
+                          </div>
                         </div>
                       )}
                     </td>
-                    {/* الإجمالي -- محسوب */}
-                    <td data-label="الإجمالي" className="quick-cell-computed">
+                    {/* ط§ظ„ط¥ط¬ظ…ط§ظ„ظٹ -- ظ…ط­ط³ظˆط¨ */}
+                    <td data-label="ط§ظ„ط¥ط¬ظ…ط§ظ„ظٹ" className="quick-cell-computed">
                       {(() => {
                         const fuelTotal = parseAmountExpression(entryForm.fuelActualValue) ?? 0;
                         const expenseTotals = Object.values(entryForm.expenses).map(v => parseAmountExpression(v) ?? 0);
                         const expenseTotal = expenseTotals.reduce((sum, val) => sum + val, 0);
                         const grandTotal = Math.round(fuelTotal + expenseTotal);
-                        return grandTotal > 0 ? numberFormat.format(grandTotal) : '—';
+                        return grandTotal > 0 ? numberFormat.format(grandTotal) : 'â€”';
                       })()}
                     </td>
                   </tr>
@@ -5796,22 +5843,22 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
           )}
           <div className="entry-form-body" style={{ display: entryMode === 'full' ? 'grid' : 'none' }}>
             <section className="entry-form-section">
-              <div className="entry-section-title"><span>01</span><div><h3>بيانات العهدة</h3></div></div>
+              <div className="entry-section-title"><span>01</span><div><h3>ط¨ظٹط§ظ†ط§طھ ط§ظ„ط¹ظ‡ط¯ط©</h3></div></div>
               <div className="entry-form-grid entry-trip-grid">
-                <label className="entry-field entry-vehicle-search-field entry-editable-field"><span>اختيار السيارة</span><input type="search" value={entryPlateSearch} onChange={(event) => updateEntryVehicleSearch(event.target.value)} placeholder="ابحث بالاسم أو رقم اللوحة" /><select required value={visibleEntryVehicleId} onChange={(event) => selectEntryVehicle(event.target.value)}>
+                <label className="entry-field entry-vehicle-search-field entry-editable-field"><span>ط§ط®طھظٹط§ط± ط§ظ„ط³ظٹط§ط±ط©</span><input type="search" value={entryPlateSearch} onChange={(event) => updateEntryVehicleSearch(event.target.value)} placeholder="ط§ط¨ط­ط« ط¨ط§ظ„ط§ط³ظ… ط£ظˆ ط±ظ‚ظ… ط§ظ„ظ„ظˆط­ط©" /><select required value={visibleEntryVehicleId} onChange={(event) => selectEntryVehicle(event.target.value)}>
                   {entryDropdownVehicles.length
-                    ? <>{!visibleEntryVehicleId && <option value="" disabled>{normalizedVehicleSearch ? 'اختر سيارة من النتائج' : 'اختر سيارة'}</option>}{entryDropdownVehicles.map((vehicle) => <option key={vehicle.id} value={vehicle.id}>{vehicle.plate} · {vehicle.name}</option>)}</>
-                    : <option value="" disabled>{data.vehicles.length ? 'لا توجد سيارات مطابقة' : 'لا توجد سيارات'}</option>}
+                    ? <>{!visibleEntryVehicleId && <option value="" disabled>{normalizedVehicleSearch ? 'ط§ط®طھط± ط³ظٹط§ط±ط© ظ…ظ† ط§ظ„ظ†طھط§ط¦ط¬' : 'ط§ط®طھط± ط³ظٹط§ط±ط©'}</option>}{entryDropdownVehicles.map((vehicle) => <option key={vehicle.id} value={vehicle.id}>{vehicle.plate} آ· {vehicle.name}</option>)}</>
+                    : <option value="" disabled>{data.vehicles.length ? 'ظ„ط§ طھظˆط¬ط¯ ط³ظٹط§ط±ط§طھ ظ…ط·ط§ط¨ظ‚ط©' : 'ظ„ط§ طھظˆط¬ط¯ ط³ظٹط§ط±ط§طھ'}</option>}
                 </select></label>
-                <label className="entry-field entry-compact-field entry-editable-field"><span>رقم المستند</span><input required value={entryForm.documentNumber} onChange={(event) => setEntryForm((current) => ({ ...current, documentNumber: event.target.value }))} placeholder="أدخل رقم مستند التعبئة" /><small className="entry-field-help">رقم المستند مطلوب ويمكن البحث به في السجلات</small></label>
+                <label className="entry-field entry-compact-field entry-editable-field"><span>ط±ظ‚ظ… ط§ظ„ظ…ط³طھظ†ط¯</span><input required value={entryForm.documentNumber} onChange={(event) => setEntryForm((current) => ({ ...current, documentNumber: event.target.value }))} placeholder="ط£ط¯ط®ظ„ ط±ظ‚ظ… ظ…ط³طھظ†ط¯ ط§ظ„طھط¹ط¨ط¦ط©" /><small className="entry-field-help">ط±ظ‚ظ… ط§ظ„ظ…ط³طھظ†ط¯ ظ…ط·ظ„ظˆط¨ ظˆظٹظ…ظƒظ† ط§ظ„ط¨ط­ط« ط¨ظ‡ ظپظٹ ط§ظ„ط³ط¬ظ„ط§طھ</small></label>
                 <label className="entry-field entry-date-field entry-editable-field">
-                  <span>التاريخ</span>
+                  <span>ط§ظ„طھط§ط±ظٹط®</span>
                   <div className="entry-date-input-wrap">
-                    <input required type="text" inputMode="numeric" dir="ltr" maxLength={10} placeholder="يوم/شهر/سنة" autoComplete="off" value={entryForm.date} onChange={(event) => setEntryForm((current) => ({ ...current, date: event.target.value }))} onBlur={() => {
+                    <input required type="text" inputMode="numeric" dir="ltr" maxLength={10} placeholder="ظٹظˆظ…/ط´ظ‡ط±/ط³ظ†ط©" autoComplete="off" value={entryForm.date} onChange={(event) => setEntryForm((current) => ({ ...current, date: event.target.value }))} onBlur={() => {
                       const isoDate = parseEntryDateInput(entryForm.date);
                       if (isoDate) setEntryForm((current) => ({ ...current, date: formatEntryDateInput(isoDate) }));
                     }} />
-                    <button type="button" className="entry-date-picker-button" aria-label="اختيار التاريخ من التقويم" title="اختيار التاريخ من التقويم" onClick={() => {
+                    <button type="button" className="entry-date-picker-button" aria-label="ط§ط®طھظٹط§ط± ط§ظ„طھط§ط±ظٹط® ظ…ظ† ط§ظ„طھظ‚ظˆظٹظ…" title="ط§ط®طھظٹط§ط± ط§ظ„طھط§ط±ظٹط® ظ…ظ† ط§ظ„طھظ‚ظˆظٹظ…" onClick={() => {
                       const picker = entryDatePickerRef.current;
                       if (!picker) return;
                       if (typeof picker.showPicker === 'function') picker.showPicker();
@@ -5820,26 +5867,26 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                         picker.click();
                       }
                     }}><CalendarDays size={18} aria-hidden="true" /></button>
-                    <input ref={entryDatePickerRef} className="entry-date-native-picker" type="date" aria-label="التاريخ من التقويم" tabIndex={-1} value={parseEntryDateInput(entryForm.date) ?? ''} onChange={(event) => {
+                    <input ref={entryDatePickerRef} className="entry-date-native-picker" type="date" aria-label="ط§ظ„طھط§ط±ظٹط® ظ…ظ† ط§ظ„طھظ‚ظˆظٹظ…" tabIndex={-1} value={parseEntryDateInput(entryForm.date) ?? ''} onChange={(event) => {
                       if (event.target.value) setEntryForm((current) => ({ ...current, date: formatEntryDateInput(event.target.value) }));
                     }} />
                   </div>
-                  <small className="entry-field-help">أدخل يوم/شهر، وسيُكمل التطبيق السنة الحالية تلقائيًا، أو أدخل السنة كاملة</small>
+                  <small className="entry-field-help">ط£ط¯ط®ظ„ ظٹظˆظ…/ط´ظ‡ط±طŒ ظˆط³ظٹظڈظƒظ…ظ„ ط§ظ„طھط·ط¨ظٹظ‚ ط§ظ„ط³ظ†ط© ط§ظ„ط­ط§ظ„ظٹط© طھظ„ظ‚ط§ط¦ظٹظ‹ط§طŒ ط£ظˆ ط£ط¯ط®ظ„ ط§ظ„ط³ظ†ط© ظƒط§ظ…ظ„ط©</small>
                 </label>
-                <label className="entry-field entry-compact-field entry-editable-field"><span>اسم السائق</span><input value={entryForm.driver} onChange={(event) => setEntryForm({ ...entryForm, driver: event.target.value })} /></label>
-                <label className="entry-field entry-compact-field entry-editable-field"><span>خط السير</span><input value={entryForm.route} onChange={(event) => setEntryForm({ ...entryForm, route: event.target.value })} placeholder="نقطة الانطلاق والوجهة" /></label>
+                <label className="entry-field entry-compact-field entry-editable-field"><span>ط§ط³ظ… ط§ظ„ط³ط§ط¦ظ‚</span><input value={entryForm.driver} onChange={(event) => setEntryForm({ ...entryForm, driver: event.target.value })} /></label>
+                <label className="entry-field entry-compact-field entry-editable-field"><span>ط®ط· ط§ظ„ط³ظٹط±</span><input value={entryForm.route} onChange={(event) => setEntryForm({ ...entryForm, route: event.target.value })} placeholder="ظ†ظ‚ط·ط© ط§ظ„ط§ظ†ط·ظ„ط§ظ‚ ظˆط§ظ„ظˆط¬ظ‡ط©" /></label>
               </div>
             </section>
 
             <section className="entry-form-section entry-fuel-section">
               <button type="button" className="entry-section-title entry-section-toggle" aria-expanded={isFuelSectionExpanded} aria-controls="entry-fuel-content" onClick={() => setIsFuelSectionExpanded((expanded) => !expanded)}>
-                <span>02</span><div><h3>العداد والتموين</h3>{!isFuelSectionExpanded && entryOdometerSummary && <small className="entry-section-summary">{entryOdometerSummary}</small>}</div><ChevronDown aria-hidden="true" />
+                <span>02</span><div><h3>ط§ظ„ط¹ط¯ط§ط¯ ظˆط§ظ„طھظ…ظˆظٹظ†</h3>{!isFuelSectionExpanded && entryOdometerSummary && <small className="entry-section-summary">{entryOdometerSummary}</small>}</div><ChevronDown aria-hidden="true" />
               </button>
               {isFuelSectionExpanded && <div className="entry-form-grid entry-fuel-grid" id="entry-fuel-content">
                 <div className="entry-field entry-field-readonly">
                   <span>
-                    القراءة السابقة · آخر قراءة
-                    {startOdometerManuallySet && !startOdometerEditMode && <span className="entry-start-odometer-badge" aria-label="تم تعديلها يدويًا"> معدّلة يدويًا</span>}
+                    ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط³ط§ط¨ظ‚ط© آ· ط¢ط®ط± ظ‚ط±ط§ط،ط©
+                    {startOdometerManuallySet && !startOdometerEditMode && <span className="entry-start-odometer-badge" aria-label="طھظ… طھط¹ط¯ظٹظ„ظ‡ط§ ظٹط¯ظˆظٹظ‹ط§"> ظ…ط¹ط¯ظ‘ظ„ط© ظٹط¯ظˆظٹظ‹ط§</span>}
                   </span>
                   <div className="entry-start-odometer-row">
                     <input
@@ -5865,7 +5912,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                           setStartOdometerEditMode(true);
                         }}
                       >
-                        تعديل
+                        طھط¹ط¯ظٹظ„
                       </button>
                     )}
                     {startOdometerEditMode && (<>
@@ -5875,12 +5922,12 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                         onClick={() => {
                           const val = Number(startOdometerEditDraft);
                           if (!Number.isFinite(val) || val < 0) {
-                            setStartOdometerEditError('القراءة السابقة لا يجوز أن تكون سالبة');
+                            setStartOdometerEditError('ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط³ط§ط¨ظ‚ط© ظ„ط§ ظٹط¬ظˆط² ط£ظ† طھظƒظˆظ† ط³ط§ظ„ط¨ط©');
                             return;
                           }
                           const currentVal = Number(entryForm.currentOdometer);
                           if (entryForm.currentOdometer && Number.isFinite(currentVal) && val > currentVal) {
-                            setStartOdometerEditError('القراءة السابقة أكبر من القراءة الحالية');
+                            setStartOdometerEditError('ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط³ط§ط¨ظ‚ط© ط£ظƒط¨ط± ظ…ظ† ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط­ط§ظ„ظٹط©');
                             return;
                           }
                           const newStartOdometer = String(val);
@@ -5895,7 +5942,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                           setStartOdometerEditError('');
                         }}
                       >
-                        تأكيد
+                        طھط£ظƒظٹط¯
                       </button>
                       <button
                         type="button"
@@ -5904,7 +5951,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                           setStartOdometerEditMode(false);
                           setStartOdometerEditDraft('');
                           setStartOdometerEditError('');
-                          // الإلغاء يرجع القيمة قبل فتح وضع التعديل
+                          // ط§ظ„ط¥ظ„ط؛ط§ط، ظٹط±ط¬ط¹ ط§ظ„ظ‚ظٹظ…ط© ظ‚ط¨ظ„ ظپطھط­ ظˆط¶ط¹ ط§ظ„طھط¹ط¯ظٹظ„
                           setEntryForm((current) => {
                             const restored = startOdometerBeforeEditRef.current;
                             return {
@@ -5915,34 +5962,34 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                           });
                         }}
                       >
-                        إلغاء
+                        ط¥ظ„ط؛ط§ط،
                       </button>
                     </>)}
                   </div>
                   {startOdometerEditError && <small className="entry-field-error" role="alert">{startOdometerEditError}</small>}
                 </div>
-                <label className="entry-field entry-field-primary entry-editable-field"><span>القراءة الحالية</span><input required type="number" min="0" value={entryForm.currentOdometer} onChange={(event) => { const currentOdometer = event.target.value; setEntryForm({ ...entryForm, currentOdometer, liters: calculateFuelLiters(entryForm.vehicleId, Number(entryForm.startOdometer), Number(currentOdometer)).toFixed(1) }); }} /></label>
-                <div className="entry-distance"><span>المسافة</span><strong>{numberFormat.format(entryDistance)} <small>كم</small></strong></div>
-                <label className="entry-field entry-field-readonly"><span>التموين الفعلي (لتر)</span><input type="number" min="0" step="0.1" value={entryForm.liters} readOnly /><small className="entry-field-help">يُحسب من فرق العداد ومعدل استهلاك السيارة</small></label>
-                <label className="entry-field entry-field-readonly"><span>قيمة التموين وفقًا للتر (جنيه)</span><input type="number" min="0" step="1" value={calculateAllowanceValue(entryForm.vehicleId, calculateFuelLiters(entryForm.vehicleId, Number(entryForm.startOdometer), Number(entryForm.currentOdometer)), editingEntryAllowancePrice)} readOnly /><small className="entry-field-help">{rateFormat.format(editingEntryAllowancePrice)} جنيه لكل لتر لجميع السيارات</small></label>
+                <label className="entry-field entry-field-primary entry-editable-field"><span>ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط­ط§ظ„ظٹط©</span><input required type="number" min="0" value={entryForm.currentOdometer} onChange={(event) => { const currentOdometer = event.target.value; setEntryForm({ ...entryForm, currentOdometer, liters: calculateFuelLiters(entryForm.vehicleId, Number(entryForm.startOdometer), Number(currentOdometer)).toFixed(1) }); }} /></label>
+                <div className="entry-distance"><span>ط§ظ„ظ…ط³ط§ظپط©</span><strong>{numberFormat.format(entryDistance)} <small>ظƒظ…</small></strong></div>
+                <label className="entry-field entry-field-readonly"><span>ط§ظ„طھظ…ظˆظٹظ† ط§ظ„ظپط¹ظ„ظٹ (ظ„طھط±)</span><input type="number" min="0" step="0.1" value={entryForm.liters} readOnly /><small className="entry-field-help">ظٹظڈط­ط³ط¨ ظ…ظ† ظپط±ظ‚ ط§ظ„ط¹ط¯ط§ط¯ ظˆظ…ط¹ط¯ظ„ ط§ط³طھظ‡ظ„ط§ظƒ ط§ظ„ط³ظٹط§ط±ط©</small></label>
+                <label className="entry-field entry-field-readonly"><span>ظ‚ظٹظ…ط© ط§ظ„طھظ…ظˆظٹظ† ظˆظپظ‚ظ‹ط§ ظ„ظ„طھط± (ط¬ظ†ظٹظ‡)</span><input type="number" min="0" step="1" value={calculateAllowanceValue(entryForm.vehicleId, calculateFuelLiters(entryForm.vehicleId, Number(entryForm.startOdometer), Number(entryForm.currentOdometer)), editingEntryAllowancePrice)} readOnly /><small className="entry-field-help">{rateFormat.format(editingEntryAllowancePrice)} ط¬ظ†ظٹظ‡ ظ„ظƒظ„ ظ„طھط± ظ„ط¬ظ…ظٹط¹ ط§ظ„ط³ظٹط§ط±ط§طھ</small></label>
                 <div className="entry-field entry-field-primary entry-editable-field">
-                  <label className="entry-field-label" htmlFor="fuel-amount-input">مصروف الوقود الفعلي (جنيه)</label>
-                  <div className={`entry-amount-total${fuelActualValuePreview !== null && fuelActualValuePreview > 0 ? ' has-value' : ''}`}><span>الإجمالي</span><output aria-live="polite">{fuelActualValuePreview === null ? '—' : currencyFormat.format(fuelActualValuePreview)}</output></div>
-                  <div className="entry-amount-entry"><input id="fuel-amount-input" dir="ltr" type="text" inputMode="decimal" value={fuelAmountDraft} onChange={(event) => setFuelAmountDraft(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); addFuelAmount(); } }} /><button type="button" className="entry-amount-add" onClick={addFuelAmount}>إضافة</button></div>
-                  <div className="entry-amount-list" aria-label="المبالغ المضافة لمصروف الوقود">{splitAmountExpression(entryForm.fuelActualValue).length
+                  <label className="entry-field-label" htmlFor="fuel-amount-input">ظ…طµط±ظˆظپ ط§ظ„ظˆظ‚ظˆط¯ ط§ظ„ظپط¹ظ„ظٹ (ط¬ظ†ظٹظ‡)</label>
+                  <div className={`entry-amount-total${fuelActualValuePreview !== null && fuelActualValuePreview > 0 ? ' has-value' : ''}`}><span>ط§ظ„ط¥ط¬ظ…ط§ظ„ظٹ</span><output aria-live="polite">{fuelActualValuePreview === null ? 'â€”' : currencyFormat.format(fuelActualValuePreview)}</output></div>
+                  <div className="entry-amount-entry"><input id="fuel-amount-input" dir="ltr" type="text" inputMode="decimal" value={fuelAmountDraft} onChange={(event) => setFuelAmountDraft(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); addFuelAmount(); } }} /><button type="button" className="entry-amount-add" onClick={addFuelAmount}>ط¥ط¶ط§ظپط©</button></div>
+                  <div className="entry-amount-list" aria-label="ط§ظ„ظ…ط¨ط§ظ„ط؛ ط§ظ„ظ…ط¶ط§ظپط© ظ„ظ…طµط±ظˆظپ ط§ظ„ظˆظ‚ظˆط¯">{splitAmountExpression(entryForm.fuelActualValue).length
                     ? splitAmountExpression(entryForm.fuelActualValue).map((amount, index, amounts) => {
                       const isRecentlyAdded = recentlyAddedAmount?.target === `fuel:${index}` && index === amounts.length - 1;
-                      return <span className={`entry-amount-chip${isRecentlyAdded ? ' is-recently-added' : ''}`} key={`${amount}-${index}-${isRecentlyAdded ? recentlyAddedAmount.token : ''}`}><span dir="ltr">{amount}</span><button type="button" aria-label={`حذف مبلغ ${amount} من الوقود`} onClick={() => removeFuelAmount(index)}>×</button></span>;
+                      return <span className={`entry-amount-chip${isRecentlyAdded ? ' is-recently-added' : ''}`} key={`${amount}-${index}-${isRecentlyAdded ? recentlyAddedAmount.token : ''}`}><span dir="ltr">{amount}</span><button type="button" aria-label={`ط­ط°ظپ ظ…ط¨ظ„ط؛ ${amount} ظ…ظ† ط§ظ„ظˆظ‚ظˆط¯`} onClick={() => removeFuelAmount(index)}>أ—</button></span>;
                     })
-                    : <span className="entry-amount-empty">لا توجد مبالغ مضافة</span>}</div>
-                  {fuelActualValuePreview === null && <small className="entry-field-help" role="alert">راجع المبالغ المضافة</small>}
+                    : <span className="entry-amount-empty">ظ„ط§ طھظˆط¬ط¯ ظ…ط¨ط§ظ„ط؛ ظ…ط¶ط§ظپط©</span>}</div>
+                  {fuelActualValuePreview === null && <small className="entry-field-help" role="alert">ط±ط§ط¬ط¹ ط§ظ„ظ…ط¨ط§ظ„ط؛ ط§ظ„ظ…ط¶ط§ظپط©</small>}
                 </div>
               </div>}
             </section>
 
             <section className="entry-form-section">
               <button type="button" className="entry-section-title entry-section-toggle" aria-expanded={isExpenseSectionExpanded} aria-controls="entry-expense-content" onClick={() => setIsExpenseSectionExpanded((expanded) => !expanded)}>
-                <span>03</span><div><h3>المصاريف الإضافية</h3>{!isExpenseSectionExpanded && entryExpenseTotal > 0 && <small className="entry-section-summary">إجمالي المصاريف: {currencyFormat.format(entryExpenseTotal)}</small>}</div><ChevronDown aria-hidden="true" />
+                <span>03</span><div><h3>ط§ظ„ظ…طµط§ط±ظٹظپ ط§ظ„ط¥ط¶ط§ظپظٹط©</h3>{!isExpenseSectionExpanded && entryExpenseTotal > 0 && <small className="entry-section-summary">ط¥ط¬ظ…ط§ظ„ظٹ ط§ظ„ظ…طµط§ط±ظٹظپ: {currencyFormat.format(entryExpenseTotal)}</small>}</div><ChevronDown aria-hidden="true" />
               </button>
               {isExpenseSectionExpanded && <div className="entry-expense-grid" id="entry-expense-content">{expenseFields.map((field) => {
                 const amount = expenseAmountPreviews[field.key];
@@ -5956,109 +6003,109 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                     onClick={() => setExpandedExpenseKey((current) => current === field.key ? null : field.key)}
                   >
                     <span className="entry-expense-name">{field.label}</span>
-                    <span className={`entry-expense-total${amount !== null && amount > 0 ? ' has-value' : ''}`}>{amount === null ? 'مبلغ غير صالح' : numberFormat.format(amount)}</span>
-                    <span className="entry-expense-chevron" aria-hidden="true">{isExpanded ? '−' : '+'}</span>
+                    <span className={`entry-expense-total${amount !== null && amount > 0 ? ' has-value' : ''}`}>{amount === null ? 'ظ…ط¨ظ„ط؛ ط؛ظٹط± طµط§ظ„ط­' : numberFormat.format(amount)}</span>
+                    <span className="entry-expense-chevron" aria-hidden="true">{isExpanded ? 'âˆ’' : '+'}</span>
                   </button>
                   {isExpanded && <div className="entry-expense-panel" id={`expense-panel-${field.key}`}>
-                    <div className="entry-amount-entry"><input id={`expense-amount-${field.key}`} dir="ltr" type="text" inputMode="decimal" aria-label={`${field.label} بالجنيه`} value={expenseAmountDrafts[field.key]} onChange={(event) => setExpenseAmountDrafts((current) => ({ ...current, [field.key]: event.target.value }))} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); addExpenseAmount(field.key); } }} /><button type="button" className="entry-amount-add" onClick={() => addExpenseAmount(field.key)}>إضافة</button></div>
-                    <div className="entry-amount-list" aria-label={`المبالغ المضافة: ${field.label}`}>{splitAmountExpression(entryForm.expenses[field.key]).length
+                    <div className="entry-amount-entry"><input id={`expense-amount-${field.key}`} dir="ltr" type="text" inputMode="decimal" aria-label={`${field.label} ط¨ط§ظ„ط¬ظ†ظٹظ‡`} value={expenseAmountDrafts[field.key]} onChange={(event) => setExpenseAmountDrafts((current) => ({ ...current, [field.key]: event.target.value }))} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); addExpenseAmount(field.key); } }} /><button type="button" className="entry-amount-add" onClick={() => addExpenseAmount(field.key)}>ط¥ط¶ط§ظپط©</button></div>
+                    <div className="entry-amount-list" aria-label={`ط§ظ„ظ…ط¨ط§ظ„ط؛ ط§ظ„ظ…ط¶ط§ظپط©: ${field.label}`}>{splitAmountExpression(entryForm.expenses[field.key]).length
                       ? splitAmountExpression(entryForm.expenses[field.key]).map((part, index, amounts) => {
                         const isRecentlyAdded = recentlyAddedAmount?.target === `expense:${field.key}:${index}` && index === amounts.length - 1;
-                        return <span className={`entry-amount-chip${isRecentlyAdded ? ' is-recently-added' : ''}`} key={`${part}-${index}-${isRecentlyAdded ? recentlyAddedAmount.token : ''}`}><span dir="ltr">{part}</span><button type="button" aria-label={`حذف ${part} من ${field.label}`} onClick={() => removeExpenseAmount(field.key, index)}>×</button></span>;
+                        return <span className={`entry-amount-chip${isRecentlyAdded ? ' is-recently-added' : ''}`} key={`${part}-${index}-${isRecentlyAdded ? recentlyAddedAmount.token : ''}`}><span dir="ltr">{part}</span><button type="button" aria-label={`ط­ط°ظپ ${part} ظ…ظ† ${field.label}`} onClick={() => removeExpenseAmount(field.key, index)}>أ—</button></span>;
                       })
-                      : <span className="entry-amount-empty">لا توجد مبالغ مضافة</span>}</div>
-                    {amount === null && <small className="entry-field-help" role="alert">راجع المبالغ المضافة</small>}
+                      : <span className="entry-amount-empty">ظ„ط§ طھظˆط¬ط¯ ظ…ط¨ط§ظ„ط؛ ظ…ط¶ط§ظپط©</span>}</div>
+                    {amount === null && <small className="entry-field-help" role="alert">ط±ط§ط¬ط¹ ط§ظ„ظ…ط¨ط§ظ„ط؛ ط§ظ„ظ…ط¶ط§ظپط©</small>}
                   </div>}
                 </div>;
               })}</div>}
             </section>
           </div>
           {entryFormError && <p className="entry-form-error" role="alert" aria-live="assertive">{entryFormError}</p>}
-          <footer className="entry-form-actions"><div><span>إجمالي الحركة</span><strong>{hasInvalidAmount ? 'راجع المبالغ' : hasUnaddedAmounts ? 'اضغط إضافة أولًا' : currencyFormat.format(entryCostPreview)}</strong></div><button type="button" className="entry-cancel-button" onClick={closeEntryPage}>العودة</button>{!editingEntryId && hasEnteredEntryData && <button type="button" className="entry-clear-button" onClick={clearEntryForm}><RotateCcw size={15} aria-hidden="true" />مسح البيانات</button>}<button className="fleet-button fleet-button-primary entry-save-button" type="submit">{editingEntryId ? 'حفظ التعديل' : 'حفظ الحركة'}</button></footer>
+          <footer className="entry-form-actions"><div><span>ط¥ط¬ظ…ط§ظ„ظٹ ط§ظ„ط­ط±ظƒط©</span><strong>{hasInvalidAmount ? 'ط±ط§ط¬ط¹ ط§ظ„ظ…ط¨ط§ظ„ط؛' : hasUnaddedAmounts ? 'ط§ط¶ط؛ط· ط¥ط¶ط§ظپط© ط£ظˆظ„ظ‹ط§' : currencyFormat.format(entryCostPreview)}</strong></div><button type="button" className="entry-cancel-button" onClick={closeEntryPage}>ط§ظ„ط¹ظˆط¯ط©</button>{!editingEntryId && hasEnteredEntryData && <button type="button" className="entry-clear-button" onClick={clearEntryForm}><RotateCcw size={15} aria-hidden="true" />ظ…ط³ط­ ط§ظ„ط¨ظٹط§ظ†ط§طھ</button>}<button className="fleet-button fleet-button-primary entry-save-button" type="submit">{editingEntryId ? 'ط­ظپط¸ ط§ظ„طھط¹ط¯ظٹظ„' : 'ط­ظپط¸ ط§ظ„ط­ط±ظƒط©'}</button></footer>
         </form>
       </section>}
-      {pendingDeleteEntry && <div className="fleet-confirm-backdrop" role="presentation"><div className="fleet-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="delete-entry-title"><span className="fleet-confirm-icon">!</span><h2 id="delete-entry-title">تأكيد حذف السجل</h2><p>لحذف حركة التعبئة بتاريخ <strong>{formatDateArabic(pendingDeleteEntry.date)}</strong> اكتب كلمة <strong>موافق</strong> ثم اضغط تأكيد.</p><input className="fleet-confirm-input" aria-label="اكتب موافق للتأكيد" value={deleteConfirmationText} onChange={(event) => setDeleteConfirmationText(event.target.value)} autoFocus placeholder="اكتب: موافق" /><div><button type="button" className="fleet-confirm-cancel" onClick={cancelDeleteConfirmation}>إلغاء</button><button type="button" className="fleet-confirm-ok" disabled={deleteConfirmationText.trim() !== 'موافق'} onClick={confirmDeleteEntry}>تأكيد الحذف</button></div></div></div>}
+      {pendingDeleteEntry && <div className="fleet-confirm-backdrop" role="presentation"><div className="fleet-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="delete-entry-title"><span className="fleet-confirm-icon">!</span><h2 id="delete-entry-title">طھط£ظƒظٹط¯ ط­ط°ظپ ط§ظ„ط³ط¬ظ„</h2><p>ظ„ط­ط°ظپ ط­ط±ظƒط© ط§ظ„طھط¹ط¨ط¦ط© ط¨طھط§ط±ظٹط® <strong>{formatDateArabic(pendingDeleteEntry.date)}</strong> ط§ظƒطھط¨ ظƒظ„ظ…ط© <strong>ظ…ظˆط§ظپظ‚</strong> ط«ظ… ط§ط¶ط؛ط· طھط£ظƒظٹط¯.</p><input className="fleet-confirm-input" aria-label="ط§ظƒطھط¨ ظ…ظˆط§ظپظ‚ ظ„ظ„طھط£ظƒظٹط¯" value={deleteConfirmationText} onChange={(event) => setDeleteConfirmationText(event.target.value)} autoFocus placeholder="ط§ظƒطھط¨: ظ…ظˆط§ظپظ‚" /><div><button type="button" className="fleet-confirm-cancel" onClick={cancelDeleteConfirmation}>ط¥ظ„ط؛ط§ط،</button><button type="button" className="fleet-confirm-ok" disabled={deleteConfirmationText.trim() !== 'ظ…ظˆط§ظپظ‚'} onClick={confirmDeleteEntry}>طھط£ظƒظٹط¯ ط§ظ„ط­ط°ظپ</button></div></div></div>}
       {isClearEntriesConfirmationOpen && canEditFleet && <div className="fleet-confirm-backdrop" role="presentation"><div className="fleet-confirm-dialog clear-entries-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="clear-entries-title">
         <span className="fleet-confirm-icon">!</span>
-        <h2 id="clear-entries-title">تأكيد مسح الحركات</h2>
+        <h2 id="clear-entries-title">طھط£ظƒظٹط¯ ظ…ط³ط­ ط§ظ„ط­ط±ظƒط§طھ</h2>
         <p>{clearEntriesMode === 'all'
-          ? 'سيتم مسح كل الحركات نهائيًا. ستبقى السيارات وإعدادات سعر اللتر كما هي.'
-          : 'سيتم مسح الحركات المسجلة في الشهر المحدد فقط، وستبقى الحركات الأخرى والسيارات وإعدادات سعر اللتر كما هي.'}</p>
-        <div className="clear-entries-mode-options" role="radiogroup" aria-label="نطاق مسح الحركات">
+          ? 'ط³ظٹطھظ… ظ…ط³ط­ ظƒظ„ ط§ظ„ط­ط±ظƒط§طھ ظ†ظ‡ط§ط¦ظٹظ‹ط§. ط³طھط¨ظ‚ظ‰ ط§ظ„ط³ظٹط§ط±ط§طھ ظˆط¥ط¹ط¯ط§ط¯ط§طھ ط³ط¹ط± ط§ظ„ظ„طھط± ظƒظ…ط§ ظ‡ظٹ.'
+          : 'ط³ظٹطھظ… ظ…ط³ط­ ط§ظ„ط­ط±ظƒط§طھ ط§ظ„ظ…ط³ط¬ظ„ط© ظپظٹ ط§ظ„ط´ظ‡ط± ط§ظ„ظ…ط­ط¯ط¯ ظپظ‚ط·طŒ ظˆط³طھط¨ظ‚ظ‰ ط§ظ„ط­ط±ظƒط§طھ ط§ظ„ط£ط®ط±ظ‰ ظˆط§ظ„ط³ظٹط§ط±ط§طھ ظˆط¥ط¹ط¯ط§ط¯ط§طھ ط³ط¹ط± ط§ظ„ظ„طھط± ظƒظ…ط§ ظ‡ظٹ.'}</p>
+        <div className="clear-entries-mode-options" role="radiogroup" aria-label="ظ†ط·ط§ظ‚ ظ…ط³ط­ ط§ظ„ط­ط±ظƒط§طھ">
           <label className={clearEntriesMode === 'all' ? 'is-selected' : ''}>
             <input type="radio" name="clear-entries-mode" value="all" checked={clearEntriesMode === 'all'} onChange={() => setClearEntriesMode('all')} disabled={isClearingAllEntries} />
-            <span>مسح كل الحركات</span>
+            <span>ظ…ط³ط­ ظƒظ„ ط§ظ„ط­ط±ظƒط§طھ</span>
           </label>
           <label className={clearEntriesMode === 'month' ? 'is-selected' : ''}>
             <input type="radio" name="clear-entries-mode" value="month" checked={clearEntriesMode === 'month'} onChange={() => setClearEntriesMode('month')} disabled={isClearingAllEntries} />
-            <span>مسح حركات شهر معين</span>
+            <span>ظ…ط³ط­ ط­ط±ظƒط§طھ ط´ظ‡ط± ظ…ط¹ظٹظ†</span>
           </label>
         </div>
         {clearEntriesMode === 'month' && <div className="clear-entries-month-field">
-          <span>الشهر والسنة</span>
+          <span>ط§ظ„ط´ظ‡ط± ظˆط§ظ„ط³ظ†ط©</span>
           <MonthYearPicker
             selectedMonth={clearEntriesMonth}
             onSelectMonth={setClearEntriesMonth}
-            ariaLabel="اختيار شهر حركات التعبئة المراد مسحها"
+            ariaLabel="ط§ط®طھظٹط§ط± ط´ظ‡ط± ط­ط±ظƒط§طھ ط§ظ„طھط¹ط¨ط¦ط© ط§ظ„ظ…ط±ط§ط¯ ظ…ط³ط­ظ‡ط§"
             isOpen={isClearEntriesMonthPickerOpen}
             onOpenChange={setIsClearEntriesMonthPickerOpen}
             isActive
             className="clear-entries-month-picker"
             portalStyle={monthPickerPortalStyle}
           />
-          <small>{numberFormat.format(data.entries.filter((entry) => entry.date.slice(0, 7) === clearEntriesMonth).length)} حركة في الشهر المحدد</small>
+          <small>{numberFormat.format(data.entries.filter((entry) => entry.date.slice(0, 7) === clearEntriesMonth).length)} ط­ط±ظƒط© ظپظٹ ط§ظ„ط´ظ‡ط± ط§ظ„ظ…ط­ط¯ط¯</small>
         </div>}
-        <label className="clear-entries-password-label" htmlFor="clear-entries-password">اكتب كلمة التأكيد</label>
-        <input id="clear-entries-password" className="fleet-confirm-input" type="password" autoComplete="new-password" aria-label="كلمة التأكيد لمسح الحركات" value={clearEntriesConfirmationPassword} onChange={(event) => setClearEntriesConfirmationPassword(event.target.value)} autoFocus placeholder="كلمة التأكيد" disabled={isClearingAllEntries} />
+        <label className="clear-entries-password-label" htmlFor="clear-entries-password">ط§ظƒطھط¨ ظƒظ„ظ…ط© ط§ظ„طھط£ظƒظٹط¯</label>
+        <input id="clear-entries-password" className="fleet-confirm-input" type="password" autoComplete="new-password" aria-label="ظƒظ„ظ…ط© ط§ظ„طھط£ظƒظٹط¯ ظ„ظ…ط³ط­ ط§ظ„ط­ط±ظƒط§طھ" value={clearEntriesConfirmationPassword} onChange={(event) => setClearEntriesConfirmationPassword(event.target.value)} autoFocus placeholder="ظƒظ„ظ…ط© ط§ظ„طھط£ظƒظٹط¯" disabled={isClearingAllEntries} />
         <div><button type="button" className="fleet-confirm-cancel" disabled={isClearingAllEntries} onClick={() => {
           setIsClearEntriesConfirmationOpen(false);
           setClearEntriesConfirmationPassword('');
           setIsClearEntriesMonthPickerOpen(false);
-        }}>إلغاء</button><button type="button" className="fleet-confirm-ok" disabled={isClearingAllEntries || !isClearEntriesPasswordValid || !cloudLoaded || (clearEntriesMode === 'month' && !data.entries.some((entry) => entry.date.slice(0, 7) === clearEntriesMonth))} onClick={() => void clearAllEntries()}>{isClearingAllEntries ? 'جارٍ المسح...' : 'تأكيد المسح'}</button></div>
+        }}>ط¥ظ„ط؛ط§ط،</button><button type="button" className="fleet-confirm-ok" disabled={isClearingAllEntries || !isClearEntriesPasswordValid || !cloudLoaded || (clearEntriesMode === 'month' && !data.entries.some((entry) => entry.date.slice(0, 7) === clearEntriesMonth))} onClick={() => void clearAllEntries()}>{isClearingAllEntries ? 'ط¬ط§ط±ظچ ط§ظ„ظ…ط³ط­...' : 'طھط£ظƒظٹط¯ ط§ظ„ظ…ط³ط­'}</button></div>
       </div></div>}
       {isClearAuditLogConfirmOpen && <div className="fleet-confirm-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && setIsClearAuditLogConfirmOpen(false)}>
         <div className="fleet-confirm-dialog clear-audit-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="clear-audit-title">
           <span className="fleet-confirm-icon">!</span>
-          <h2 id="clear-audit-title">تأكيد مسح سجل العمليات</h2>
-          <p>هل أنت متأكد من مسح كل سجل العمليات؟ لا يمكن التراجع عن هذه الخطوة.</p>
-          <label className="clear-entries-password-label" htmlFor="clear-auditlog-password">اكتب كلمة التأكيد</label>
-          <input id="clear-auditlog-password" className="fleet-confirm-input" type="password" autoComplete="new-password" aria-label="كلمة التأكيد لمسح سجل العمليات" value={clearAuditLogConfirmationPassword} onChange={(event) => setClearAuditLogConfirmationPassword(event.target.value)} autoFocus placeholder="اكتب: موافق" disabled={isClearingAuditLog} />
+          <h2 id="clear-audit-title">طھط£ظƒظٹط¯ ظ…ط³ط­ ط³ط¬ظ„ ط§ظ„ط¹ظ…ظ„ظٹط§طھ</h2>
+          <p>ظ‡ظ„ ط£ظ†طھ ظ…طھط£ظƒط¯ ظ…ظ† ظ…ط³ط­ ظƒظ„ ط³ط¬ظ„ ط§ظ„ط¹ظ…ظ„ظٹط§طھطں ظ„ط§ ظٹظ…ظƒظ† ط§ظ„طھط±ط§ط¬ط¹ ط¹ظ† ظ‡ط°ظ‡ ط§ظ„ط®ط·ظˆط©.</p>
+          <label className="clear-entries-password-label" htmlFor="clear-auditlog-password">ط§ظƒطھط¨ ظƒظ„ظ…ط© ط§ظ„طھط£ظƒظٹط¯</label>
+          <input id="clear-auditlog-password" className="fleet-confirm-input" type="password" autoComplete="new-password" aria-label="ظƒظ„ظ…ط© ط§ظ„طھط£ظƒظٹط¯ ظ„ظ…ط³ط­ ط³ط¬ظ„ ط§ظ„ط¹ظ…ظ„ظٹط§طھ" value={clearAuditLogConfirmationPassword} onChange={(event) => setClearAuditLogConfirmationPassword(event.target.value)} autoFocus placeholder="ط§ظƒطھط¨: ظ…ظˆط§ظپظ‚" disabled={isClearingAuditLog} />
           <div><button type="button" className="fleet-confirm-cancel" disabled={isClearingAuditLog} onClick={() => {
             setIsClearAuditLogConfirmOpen(false);
             setClearAuditLogConfirmationPassword('');
-          }}>إلغاء</button><button type="button" className="fleet-confirm-ok" disabled={isClearingAuditLog || !isClearAuditLogPasswordValid || !cloudLoaded} onClick={() => void handleClearAuditLog()}>{isClearingAuditLog ? 'جارٍ المسح...' : 'تأكيد المسح'}</button></div>
+          }}>ط¥ظ„ط؛ط§ط،</button><button type="button" className="fleet-confirm-ok" disabled={isClearingAuditLog || !isClearAuditLogPasswordValid || !cloudLoaded} onClick={() => void handleClearAuditLog()}>{isClearingAuditLog ? 'ط¬ط§ط±ظچ ط§ظ„ظ…ط³ط­...' : 'طھط£ظƒظٹط¯ ط§ظ„ظ…ط³ط­'}</button></div>
         </div>
       </div>}
       {isDriverSettlementOpen && <div className="fleet-modal-backdrop driver-settlement-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && setIsDriverSettlementOpen(false)}>
         <section className="fleet-modal driver-settlement-modal" role="dialog" aria-modal="true" aria-labelledby="driver-settlement-title">
           <header className="fleet-modal-title">
-            <h2 id="driver-settlement-title">تصفية عهدة سواق</h2>
-            <button type="button" aria-label="إغلاق تصفية عهدة السائق" onClick={() => setIsDriverSettlementOpen(false)}>×</button>
+            <h2 id="driver-settlement-title">طھطµظپظٹط© ط¹ظ‡ط¯ط© ط³ظˆط§ظ‚</h2>
+            <button type="button" aria-label="ط¥ط؛ظ„ط§ظ‚ طھطµظپظٹط© ط¹ظ‡ط¯ط© ط§ظ„ط³ط§ط¦ظ‚" onClick={() => setIsDriverSettlementOpen(false)}>أ—</button>
           </header>
-          <div className="driver-settlement-period-toggle" role="group" aria-label="طريقة تحديد فترة التصفية">
+          <div className="driver-settlement-period-toggle" role="group" aria-label="ط·ط±ظٹظ‚ط© طھط­ط¯ظٹط¯ ظپطھط±ط© ط§ظ„طھطµظپظٹط©">
             <button type="button" className={driverSettlementPeriodMode === 'month' ? 'is-active' : ''} aria-pressed={driverSettlementPeriodMode === 'month'} onClick={() => {
               setDriverSettlementPeriodMode('month');
               setIsDriverSettlementMonthPickerOpen(false);
-            }}>شهر</button>
+            }}>ط´ظ‡ط±</button>
             <button type="button" className={driverSettlementPeriodMode === 'date' ? 'is-active' : ''} aria-pressed={driverSettlementPeriodMode === 'date'} onClick={() => {
               setDriverSettlementPeriodMode('date');
               setIsDriverSettlementMonthPickerOpen(false);
-            }}>تاريخ معين</button>
+            }}>طھط§ط±ظٹط® ظ…ط¹ظٹظ†</button>
           </div>
           <div className={`driver-settlement-filters${driverSettlementPeriodMode === 'month' ? ' is-month-mode' : ''}`}>
-            <label>السائق
+            <label>ط§ظ„ط³ط§ط¦ظ‚
               <select value={driverSettlementDriver} onChange={(event) => setDriverSettlementDriver(event.target.value)} disabled={!driverSettlementDrivers.length}>
                 {driverSettlementDrivers.length
                   ? driverSettlementDrivers.map((driver) => <option key={driver} value={driver}>{driver}</option>)
-                  : <option value="">لا يوجد سائقون في الحركات</option>}
+                  : <option value="">ظ„ط§ ظٹظˆط¬ط¯ ط³ط§ط¦ظ‚ظˆظ† ظپظٹ ط§ظ„ط­ط±ظƒط§طھ</option>}
               </select>
             </label>
             {driverSettlementPeriodMode === 'month' ? <div className="driver-settlement-month-field">
-              <span>الشهر</span>
+              <span>ط§ظ„ط´ظ‡ط±</span>
               <MonthYearPicker
                 selectedMonth={driverSettlementMonth}
                 onSelectMonth={setDriverSettlementMonth}
-                ariaLabel="اختيار شهر تصفية عهدة السائق"
+                ariaLabel="ط§ط®طھظٹط§ط± ط´ظ‡ط± طھطµظپظٹط© ط¹ظ‡ط¯ط© ط§ظ„ط³ط§ط¦ظ‚"
                 isOpen={isDriverSettlementMonthPickerOpen}
                 onOpenChange={setIsDriverSettlementMonthPickerOpen}
                 isActive
@@ -6066,8 +6113,8 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                 portalStyle={monthPickerPortalStyle}
               />
             </div> : <>
-            <label className="driver-settlement-date-field"><span>من تاريخ</span><div className="entry-date-input-wrap driver-settlement-date-wrap">
-              <input type="text" inputMode="numeric" dir="ltr" maxLength={10} placeholder="يوم/شهر/سنة" autoComplete="off" value={driverSettlementFromDraft} aria-label="من تاريخ، يوم شهر سنة" onChange={(event) => {
+            <label className="driver-settlement-date-field"><span>ظ…ظ† طھط§ط±ظٹط®</span><div className="entry-date-input-wrap driver-settlement-date-wrap">
+              <input type="text" inputMode="numeric" dir="ltr" maxLength={10} placeholder="ظٹظˆظ…/ط´ظ‡ط±/ط³ظ†ط©" autoComplete="off" value={driverSettlementFromDraft} aria-label="ظ…ظ† طھط§ط±ظٹط®طŒ ظٹظˆظ… ط´ظ‡ط± ط³ظ†ط©" onChange={(event) => {
                 const value = event.target.value;
                 const parsedDate = parseDriverSettlementDate(value);
                 setDriverSettlementFromDraft(value);
@@ -6075,7 +6122,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
               }} onBlur={() => {
                 if (parsedDriverSettlementFrom) setDriverSettlementFromDraft(formatEntryDateInput(parsedDriverSettlementFrom));
               }} />
-              <button type="button" className="entry-date-picker-button" aria-label="اختيار تاريخ البداية من التقويم" title="اختيار تاريخ البداية من التقويم" onClick={() => {
+              <button type="button" className="entry-date-picker-button" aria-label="ط§ط®طھظٹط§ط± طھط§ط±ظٹط® ط§ظ„ط¨ط¯ط§ظٹط© ظ…ظ† ط§ظ„طھظ‚ظˆظٹظ…" title="ط§ط®طھظٹط§ط± طھط§ط±ظٹط® ط§ظ„ط¨ط¯ط§ظٹط© ظ…ظ† ط§ظ„طھظ‚ظˆظٹظ…" onClick={() => {
                 const picker = driverSettlementFromPickerRef.current;
                 if (!picker) return;
                 if (typeof picker.showPicker === 'function') picker.showPicker();
@@ -6084,14 +6131,14 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                   picker.click();
                 }
               }}><CalendarDays size={18} aria-hidden="true" /></button>
-              <input ref={driverSettlementFromPickerRef} className="entry-date-native-picker" type="date" aria-label="تقويم تاريخ البداية" tabIndex={-1} value={driverSettlementFrom} onChange={(event) => {
+              <input ref={driverSettlementFromPickerRef} className="entry-date-native-picker" type="date" aria-label="طھظ‚ظˆظٹظ… طھط§ط±ظٹط® ط§ظ„ط¨ط¯ط§ظٹط©" tabIndex={-1} value={driverSettlementFrom} onChange={(event) => {
                 const value = event.target.value;
                 setDriverSettlementFrom(value);
                 setDriverSettlementFromDraft(formatEntryDateInput(value));
               }} />
             </div></label>
-            <label className="driver-settlement-date-field"><span>إلى تاريخ</span><div className="entry-date-input-wrap driver-settlement-date-wrap">
-              <input type="text" inputMode="numeric" dir="ltr" maxLength={10} placeholder="يوم/شهر/سنة" autoComplete="off" value={driverSettlementToDraft} aria-label="إلى تاريخ، يوم شهر سنة" onChange={(event) => {
+            <label className="driver-settlement-date-field"><span>ط¥ظ„ظ‰ طھط§ط±ظٹط®</span><div className="entry-date-input-wrap driver-settlement-date-wrap">
+              <input type="text" inputMode="numeric" dir="ltr" maxLength={10} placeholder="ظٹظˆظ…/ط´ظ‡ط±/ط³ظ†ط©" autoComplete="off" value={driverSettlementToDraft} aria-label="ط¥ظ„ظ‰ طھط§ط±ظٹط®طŒ ظٹظˆظ… ط´ظ‡ط± ط³ظ†ط©" onChange={(event) => {
                 const value = event.target.value;
                 const parsedDate = parseDriverSettlementDate(value);
                 setDriverSettlementToDraft(value);
@@ -6099,7 +6146,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
               }} onBlur={() => {
                 if (parsedDriverSettlementTo) setDriverSettlementToDraft(formatEntryDateInput(parsedDriverSettlementTo));
               }} />
-              <button type="button" className="entry-date-picker-button" aria-label="اختيار تاريخ النهاية من التقويم" title="اختيار تاريخ النهاية من التقويم" onClick={() => {
+              <button type="button" className="entry-date-picker-button" aria-label="ط§ط®طھظٹط§ط± طھط§ط±ظٹط® ط§ظ„ظ†ظ‡ط§ظٹط© ظ…ظ† ط§ظ„طھظ‚ظˆظٹظ…" title="ط§ط®طھظٹط§ط± طھط§ط±ظٹط® ط§ظ„ظ†ظ‡ط§ظٹط© ظ…ظ† ط§ظ„طھظ‚ظˆظٹظ…" onClick={() => {
                 const picker = driverSettlementToPickerRef.current;
                 if (!picker) return;
                 if (typeof picker.showPicker === 'function') picker.showPicker();
@@ -6108,7 +6155,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                   picker.click();
                 }
               }}><CalendarDays size={18} aria-hidden="true" /></button>
-              <input ref={driverSettlementToPickerRef} className="entry-date-native-picker" type="date" aria-label="تقويم تاريخ النهاية" tabIndex={-1} value={driverSettlementTo} onChange={(event) => {
+              <input ref={driverSettlementToPickerRef} className="entry-date-native-picker" type="date" aria-label="طھظ‚ظˆظٹظ… طھط§ط±ظٹط® ط§ظ„ظ†ظ‡ط§ظٹط©" tabIndex={-1} value={driverSettlementTo} onChange={(event) => {
                 const value = event.target.value;
                 setDriverSettlementTo(value);
                 setDriverSettlementToDraft(formatEntryDateInput(value));
@@ -6117,20 +6164,20 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
             </>}
           </div>
           {driverSettlementDateRangeInvalid
-            ? <p className="driver-settlement-empty" role="alert">{driverSettlementDateInputInvalid ? 'أدخل تاريخًا صحيحًا بصيغة يوم/شهر/سنة.' : 'تاريخ البداية يجب أن يسبق تاريخ النهاية.'}</p>
+            ? <p className="driver-settlement-empty" role="alert">{driverSettlementDateInputInvalid ? 'ط£ط¯ط®ظ„ طھط§ط±ظٹط®ظ‹ط§ طµط­ظٹط­ظ‹ط§ ط¨طµظٹط؛ط© ظٹظˆظ…/ط´ظ‡ط±/ط³ظ†ط©.' : 'طھط§ط±ظٹط® ط§ظ„ط¨ط¯ط§ظٹط© ظٹط¬ط¨ ط£ظ† ظٹط³ط¨ظ‚ طھط§ط±ظٹط® ط§ظ„ظ†ظ‡ط§ظٹط©.'}</p>
             : driverSettlementEntries.length
               ? <>
-                <p className="driver-settlement-entry-count">عدد الحركات في الفترة: {numberFormat.format(driverSettlementEntries.length)}</p>
+                <p className="driver-settlement-entry-count">ط¹ط¯ط¯ ط§ظ„ط­ط±ظƒط§طھ ظپظٹ ط§ظ„ظپطھط±ط©: {numberFormat.format(driverSettlementEntries.length)}</p>
                 <div className="driver-settlement-totals">
-                  <article><span>إجمالي المسافة</span><strong>{numberFormat.format(driverSettlementTotals.distance)} <small>كم</small></strong></article>
-                  <article><span>التموين الفعلي المدفوع</span><strong>{currencyFormat.format(driverSettlementTotals.actual)}</strong></article>
-                  <article><span>التموين المقرر</span><strong>{currencyFormat.format(driverSettlementTotals.allowance)}</strong></article>
-                  <article><span>الانحراف الإجمالي</span><strong>{currencyFormat.format(driverSettlementTotals.deviation)}</strong></article>
+                  <article><span>ط¥ط¬ظ…ط§ظ„ظٹ ط§ظ„ظ…ط³ط§ظپط©</span><strong>{numberFormat.format(driverSettlementTotals.distance)} <small>ظƒظ…</small></strong></article>
+                  <article><span>ط§ظ„طھظ…ظˆظٹظ† ط§ظ„ظپط¹ظ„ظٹ ط§ظ„ظ…ط¯ظپظˆط¹</span><strong>{currencyFormat.format(driverSettlementTotals.actual)}</strong></article>
+                  <article><span>ط§ظ„طھظ…ظˆظٹظ† ط§ظ„ظ…ظ‚ط±ط±</span><strong>{currencyFormat.format(driverSettlementTotals.allowance)}</strong></article>
+                  <article><span>ط§ظ„ط§ظ†ط­ط±ط§ظپ ط§ظ„ط¥ط¬ظ…ط§ظ„ظٹ</span><strong>{currencyFormat.format(driverSettlementTotals.deviation)}</strong></article>
                 </div>
               </>
-              : <p className="driver-settlement-empty">{driverSettlementDrivers.length ? 'لا توجد حركات للسائق في الفترة المحددة.' : 'لا توجد حركات مسجلة لعرض التصفية.'}</p>}
+              : <p className="driver-settlement-empty">{driverSettlementDrivers.length ? 'ظ„ط§ طھظˆط¬ط¯ ط­ط±ظƒط§طھ ظ„ظ„ط³ط§ط¦ظ‚ ظپظٹ ط§ظ„ظپطھط±ط© ط§ظ„ظ…ط­ط¯ط¯ط©.' : 'ظ„ط§ طھظˆط¬ط¯ ط­ط±ظƒط§طھ ظ…ط³ط¬ظ„ط© ظ„ط¹ط±ط¶ ط§ظ„طھطµظپظٹط©.'}</p>}
           <footer className="driver-settlement-actions">
-            <button type="button" className="fleet-button fleet-button-primary driver-settlement-close" onClick={() => setIsDriverSettlementOpen(false)}>إغلاق</button>
+            <button type="button" className="fleet-button fleet-button-primary driver-settlement-close" onClick={() => setIsDriverSettlementOpen(false)}>ط¥ط؛ظ„ط§ظ‚</button>
           </footer>
         </section>
       </div>}

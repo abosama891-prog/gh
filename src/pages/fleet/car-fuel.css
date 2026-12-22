@@ -847,48 +847,78 @@
 .entry-form-header .entry-page-back { flex: 0 0 42px; min-width: 42px; padding: 0; }
 
 /* --- ط²ط± ط§ظ„طھط¨ط¯ظٹظ„ --- */
-.entry-mode-toggle { display: flex; gap: 4px; padding: 8px 18px; border-bottom: 1px solid var(--line); background: var(--surface-soft); }
-.entry-mode-toggle button { flex: 1; height: 36px; border: 1px solid var(--line); border-radius: 6px; font: inherit; font-size: calc(12px * var(--fleet-font-scale, 1)); font-weight: 600; color: var(--ink-muted); background: var(--surface); cursor: pointer; transition: all 0.15s ease; }
+.entry-mode-toggle { display: inline-flex; gap: 4px; padding: 8px 18px; border-bottom: 1px solid var(--line); background: var(--surface-soft); align-self: flex-start; }
+.entry-mode-toggle button { flex: none; min-width: 90px; height: 36px; padding: 0 18px; border: 1px solid var(--line); border-radius: 6px; font: inherit; font-size: calc(12px * var(--fleet-font-scale, 1)); font-weight: 600; color: var(--ink-muted); background: var(--surface); cursor: pointer; transition: all 0.15s ease; }
 .entry-mode-toggle button:hover { border-color: var(--teal); color: var(--teal); }
 .entry-mode-toggle button.is-active { border-color: var(--teal); color: #fff; background: var(--teal); }
 
 /* --- ط¬ط¯ظˆظ„ ط§ظ„ط¥ط¯ط®ط§ظ„ ط§ظ„ط³ط±ظٹط¹ --- */
 /* --- جدول الإدخال السريع --- */
-.quick-table-wrapper { padding: 15px 18px; overflow-x: auto; }
+/* 1. حاوية الجدول: بلا تمرير أفقي */
+.quick-table-wrapper { padding: 15px 18px; overflow: visible; }
 .quick-table-error { margin-bottom: 10px; padding: 8px 12px; border-radius: 4px; color: #b93c2c; background: #fdecea; font-size: calc(11px * var(--fleet-font-scale, 1)); }
-.quick-table-hint { padding: 6px 12px; border-radius: 4px; color: var(--ink-muted); background: var(--surface-soft); font-size: calc(11px * var(--fleet-font-scale, 1)); text-align: center; }
-.quick-entry-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: calc(13px * var(--fleet-font-scale, 1)); }
-.quick-entry-table th { padding: 10px 10px; border: 1px solid var(--line); border-bottom: 2px solid var(--teal); background: var(--surface-soft); color: var(--ink); font-weight: 700; text-align: center; white-space: nowrap; font-size: calc(12px * var(--fleet-font-scale, 1)); }
-.quick-entry-table td { padding: 6px; border: 1px solid var(--line); background: var(--surface); text-align: center; vertical-align: middle; min-height: 44px; }
-.quick-entry-table td input { display: block; width: 100%; min-width: 72px; height: 38px; padding: 0 10px; border: 1.5px solid var(--line); border-radius: 4px; font: inherit; font-size: calc(13px * var(--fleet-font-scale, 1)); background: var(--surface); color: var(--ink); text-align: center; box-sizing: border-box; }
+.quick-table-hint { margin-top: 8px; padding: 6px 12px; border-radius: 4px; color: var(--ink-muted); background: var(--surface-soft); font-size: calc(11px * var(--fleet-font-scale, 1)); text-align: center; }
+/* 2. الجدول بعرض ثابت وتوزيع نسبي للأعمدة */
+.quick-entry-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: calc(12px * var(--fleet-font-scale, 1)); table-layout: fixed; }
+/* نسب الأعمدة الـ12: مجموعها 100 */
+.quick-entry-table col.qc-vehicle     { width: 11%; }
+.quick-entry-table col.qc-docnum      { width: 7%;  }
+.quick-entry-table col.qc-date        { width: 8%;  }
+.quick-entry-table col.qc-driver      { width: 9%;  }
+.quick-entry-table col.qc-route       { width: 9%;  }
+.quick-entry-table col.qc-startodo    { width: 7%;  }
+.quick-entry-table col.qc-curodo      { width: 7%;  }
+.quick-entry-table col.qc-distance    { width: 5%;  }
+.quick-entry-table col.qc-liters      { width: 5%;  }
+.quick-entry-table col.qc-fuel        { width: 10%; }
+.quick-entry-table col.qc-expenses    { width: 10%; }
+.quick-entry-table col.qc-total       { width: 12%; }
+.quick-entry-table th { padding: 8px 6px; border: 1px solid var(--line); border-bottom: 2px solid var(--teal); background: var(--surface-soft); color: var(--ink); font-weight: 700; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: calc(11px * var(--fleet-font-scale, 1)); }
+.quick-entry-table td { padding: 4px; border: 1px solid var(--line); background: var(--surface); text-align: center; vertical-align: middle; overflow: visible; }
+/* 3. خانات الكتابة: عرض كامل */
+.quick-entry-table td input { display: block; width: 100%; height: 36px; padding: 0 6px; border: 1.5px solid var(--line); border-radius: 4px; font: inherit; font-size: calc(12px * var(--fleet-font-scale, 1)); background: var(--surface); color: var(--ink); text-align: center; box-sizing: border-box; }
 .quick-entry-table td input:focus { border-color: var(--teal); outline: 3px solid color-mix(in srgb, var(--teal) 22%, transparent); background: var(--surface); }
-.quick-entry-table td.quick-cell-computed { color: var(--ink-muted); background: color-mix(in srgb, var(--surface-soft) 80%, var(--surface)); font-size: calc(13px * var(--fleet-font-scale, 1)); font-weight: 600; }
-.quick-entry-table td .quick-cell-total { display: block; margin-top: 3px; color: var(--teal); font-size: calc(11px * var(--fleet-font-scale, 1)); font-weight: 700; white-space: nowrap; }
-.quick-entry-table td.quick-expense-cell { position: relative; padding: 6px 8px; }
-.quick-entry-table td.quick-expense-cell > button { height: 36px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 4px; background: var(--surface); color: var(--ink); font: inherit; font-size: calc(13px * var(--fleet-font-scale, 1)); cursor: pointer; }
+/* خلايا محسوبة */
+.quick-entry-table td.quick-cell-computed { color: var(--ink-muted); background: color-mix(in srgb, var(--surface-soft) 80%, var(--surface)); font-size: calc(12px * var(--fleet-font-scale, 1)); font-weight: 600; }
+/* إجمالي الوقود/المصاريف تحت الخانة */
+.quick-entry-table td .quick-cell-total { display: block; margin-top: 2px; color: var(--teal); font-size: calc(10px * var(--fleet-font-scale, 1)); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 4. خلية المصاريف */
+.quick-entry-table td.quick-expense-cell { position: relative; padding: 4px 6px; overflow: visible; }
+.quick-entry-table td.quick-expense-cell > button { display: block; width: 100%; height: 36px; padding: 0 6px; border: 1.5px solid var(--line); border-radius: 4px; background: var(--surface); color: var(--ink); font: inherit; font-size: calc(12px * var(--fleet-font-scale, 1)); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-sizing: border-box; }
 .quick-entry-table td.quick-expense-cell > button:focus { border-color: var(--teal); outline: 3px solid color-mix(in srgb, var(--teal) 22%, transparent); }
-.quick-expense-menu { position: absolute; z-index: 10; top: calc(100% + 4px); right: 0; min-width: 260px; max-width: 95vw; padding: 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18); }
-.quick-expense-menu.is-above { top: auto; bottom: calc(100% + 4px); }
-.quick-expense-list { display: flex; flex-direction: column; gap: 2px; max-height: 280px; overflow-y: auto; outline: none; }
-.quick-expense-list button { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; padding: 7px 10px; border: 0; border-radius: 5px; background: transparent; color: var(--ink); font: inherit; font-size: calc(13px * var(--fleet-font-scale, 1)); text-align: right; cursor: pointer; }
-.quick-expense-list button:hover { background: var(--surface-soft); }
-.quick-expense-list button.is-highlighted { background: color-mix(in srgb, var(--teal) 12%, transparent); color: var(--teal); }
-.quick-expense-item-total { color: var(--ink-muted); font-size: calc(11px * var(--fleet-font-scale, 1)); white-space: nowrap; }
-.quick-expense-amount { display: flex; flex-direction: column; gap: 6px; padding: 2px 2px 4px; }
-.quick-expense-amount > span { font-weight: 700; font-size: calc(13px * var(--fleet-font-scale, 1)); color: var(--teal); }
-.quick-expense-amount input { height: 38px; padding: 0 10px; border: 1.5px solid var(--line); border-radius: 4px; font: inherit; font-size: calc(13px * var(--fleet-font-scale, 1)); background: var(--surface); color: var(--ink); }
-.quick-expense-amount input:focus { border-color: var(--teal); outline: 3px solid color-mix(in srgb, var(--teal) 22%, transparent); }
+/* 5. قائمة المصاريف: تتفتح لليسار عشان ما تخرجش بره الشاشة */
+/* شبكة الأنواع */
+.quick-expense-panel { position: absolute; z-index: 100; top: calc(100% + 4px); left: 0; right: auto; min-width: 320px; max-width: min(380px, 95vw); padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); box-shadow: 0 8px 28px rgba(0,0,0,0.18); }
+.quick-expense-panel.is-above { top: auto; bottom: calc(100% + 4px); }
+.quick-expense-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; outline: none; }
+.quick-expense-tile { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px 6px; border: 1.5px solid var(--line); border-radius: 7px; background: var(--surface-soft); color: var(--ink); font: inherit; font-size: calc(11px * var(--fleet-font-scale, 1)); text-align: center; cursor: pointer; position: relative; transition: border-color 0.1s, background 0.1s; }
+.quick-expense-tile:hover { border-color: var(--teal); background: color-mix(in srgb, var(--teal) 8%, var(--surface)); }
+.quick-expense-tile.is-highlighted { border-color: var(--teal); background: color-mix(in srgb, var(--teal) 10%, var(--surface)); }
+.quick-expense-tile.is-selected { border-color: var(--teal); background: color-mix(in srgb, var(--teal) 15%, var(--surface)); color: var(--teal); font-weight: 700; }
+.quick-expense-tile-label { font-size: calc(11px * var(--fleet-font-scale, 1)); line-height: 1.3; word-break: break-word; }
+.quick-expense-tile-badge { display: inline-block; margin-top: 2px; padding: 1px 5px; border-radius: 999px; background: var(--teal); color: #fff; font-size: calc(9px * var(--fleet-font-scale, 1)); font-weight: 700; white-space: nowrap; }
+/* صف المبلغ الثابت */
+.quick-expense-input-row { display: flex; align-items: center; gap: 6px; padding-top: 8px; border-top: 1px solid var(--line); }
+.quick-expense-input-label { flex: none; min-width: 80px; max-width: 100px; font-size: calc(11px * var(--fleet-font-scale, 1)); font-weight: 700; color: var(--teal); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.quick-expense-amount-input { flex: 1; height: 36px; padding: 0 10px; border: 1.5px solid var(--line); border-radius: 4px; font: inherit; font-size: calc(13px * var(--fleet-font-scale, 1)); background: var(--surface); color: var(--ink); box-sizing: border-box; }
+.quick-expense-amount-input:focus { border-color: var(--teal); outline: 3px solid color-mix(in srgb, var(--teal) 22%, transparent); }
+.quick-expense-amount-input:disabled { background: var(--surface-soft); color: var(--ink-muted); cursor: not-allowed; }
+.quick-expense-add-btn { flex: none; height: 36px; padding: 0 14px; border: 1.5px solid var(--teal); border-radius: 4px; background: var(--teal); color: #fff; font: inherit; font-size: calc(12px * var(--fleet-font-scale, 1)); font-weight: 700; cursor: pointer; white-space: nowrap; }
+.quick-expense-add-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+/* 6. موبايل: خانتان في كل سطر */
 @media (max-width: 700px) {
-  .quick-table-wrapper { padding: 10px 10px; overflow-x: visible; }
-  .quick-entry-table, .quick-entry-table thead, .quick-entry-table tbody, .quick-entry-table th, .quick-entry-table td, .quick-entry-table tr { display: block; }
+  .quick-table-wrapper { padding: 10px; overflow: visible; }
+  .quick-entry-table, .quick-entry-table thead, .quick-entry-table tbody,
+  .quick-entry-table th, .quick-entry-table td, .quick-entry-table tr { display: block; }
+  .quick-entry-table colgroup, .quick-entry-table col { display: none; }
   .quick-entry-table thead { display: none; }
   .quick-entry-table tr { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 4px; margin-bottom: 10px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
-  .quick-entry-table td { text-align: right; padding: 8px 10px; min-height: 56px; border: 1px solid var(--line); position: relative; }
+  .quick-entry-table td { text-align: right; padding: 8px 10px; min-height: 56px; border: 1px solid var(--line); position: relative; overflow: visible; }
   .quick-entry-table td::before { content: attr(data-label); display: block; margin-bottom: 4px; color: var(--ink-muted); font-size: calc(10px * var(--fleet-font-scale, 1)); font-weight: 700; }
-  .quick-entry-table td input { min-width: unset; height: 40px; font-size: calc(14px * var(--fleet-font-scale, 1)); }
+  .quick-entry-table td input { height: 40px; font-size: calc(14px * var(--fleet-font-scale, 1)); }
   .quick-entry-table td.quick-expense-cell > button { height: 40px; width: 100%; font-size: calc(14px * var(--fleet-font-scale, 1)); }
-  .quick-expense-menu { position: fixed; bottom: 0; left: 0; right: 0; top: auto; min-width: unset; max-width: 100%; border-radius: 12px 12px 0 0; padding: 10px; z-index: 30; }
-  .quick-expense-menu.is-above { bottom: 0; top: auto; }
+  .quick-expense-panel { position: fixed; bottom: 0; left: 0; right: 0; top: auto; min-width: unset; max-width: 100%; border-radius: 12px 12px 0 0; padding: 12px; z-index: 30; }
+  .quick-expense-panel.is-above { bottom: 0; top: auto; }
   .quick-expense-list button { font-size: calc(14px * var(--fleet-font-scale, 1)); padding: 10px 12px; }
   .quick-expense-amount input { height: 44px; font-size: calc(14px * var(--fleet-font-scale, 1)); }
 }
