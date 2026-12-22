@@ -1,4 +1,4 @@
-html, body, #root {
+﻿html, body, #root {
   max-width: 100vw;
   overflow-x: hidden;
   margin: 0;
@@ -197,7 +197,7 @@ html, body, #root {
 .fleet-section-bar button { min-height: 36px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 0; color: var(--ink); background: transparent; font: inherit; cursor: pointer; transition: color .16s ease, background .16s ease; }
 .fleet-section-title-button { padding: 0 54px; color: var(--ink); font-size: calc(17px * var(--fleet-font-scale, 1)); font-weight: 800; text-align: center; }
 .fleet-section-bar-center[dir="rtl"] .fleet-section-back-button { position: absolute; top: 50%; right: 4px; left: auto; width: 36px !important; min-width: 36px !important; max-width: 36px; height: 36px !important; min-height: 36px !important; max-height: 36px; display: flex !important; align-items: center; justify-content: center; flex: 0 0 36px; padding: 0 !important; border: 1px solid var(--line) !important; border-radius: 50% !important; color: var(--muted) !important; background: var(--surface) !important; box-shadow: 0 2px 6px color-mix(in srgb, var(--ink) 12%, transparent); font-size: 0 !important; line-height: 1; transform: translateY(-50%) !important; }
-.fleet-section-bar-center[dir="rtl"] .fleet-section-back-button::before { content: "→"; display: block; font-size: 20px; line-height: 1; }
+.fleet-section-bar-center[dir="rtl"] .fleet-section-back-button::before { content: "â†’"; display: block; font-size: 20px; line-height: 1; }
 .fleet-section-bar button:hover { color: var(--section-accent); background: color-mix(in srgb, var(--section-accent) 8%, transparent); transform: none; }
 .fleet-section-bar button:focus-visible { outline: 2px solid color-mix(in srgb, var(--section-accent) 45%, transparent); outline-offset: 1px; }
 .fleet-section-bar button svg { width: 18px; height: 18px; }
@@ -845,7 +845,55 @@ html, body, #root {
 .entry-form-header button:hover { background: color-mix(in srgb, var(--surface-soft) 75%, var(--ink) 8%); transform: translateX(2px); }
 .entry-form-header button:focus-visible { outline: 2px solid var(--teal, #08786f); outline-offset: 2px; }
 .entry-form-header .entry-page-back { flex: 0 0 42px; min-width: 42px; padding: 0; }
-.entry-form-body { display: grid; gap: 12px; min-height: 0; padding: 15px 18px; overflow-y: auto; overscroll-behavior: contain; }
+
+/* --- ط²ط± ط§ظ„طھط¨ط¯ظٹظ„ --- */
+.entry-mode-toggle { display: flex; gap: 4px; padding: 8px 18px; border-bottom: 1px solid var(--line); background: var(--surface-soft); }
+.entry-mode-toggle button { flex: 1; height: 36px; border: 1px solid var(--line); border-radius: 6px; font: inherit; font-size: calc(12px * var(--fleet-font-scale, 1)); font-weight: 600; color: var(--ink-muted); background: var(--surface); cursor: pointer; transition: all 0.15s ease; }
+.entry-mode-toggle button:hover { border-color: var(--teal); color: var(--teal); }
+.entry-mode-toggle button.is-active { border-color: var(--teal); color: #fff; background: var(--teal); }
+
+/* --- ط¬ط¯ظˆظ„ ط§ظ„ط¥ط¯ط®ط§ظ„ ط§ظ„ط³ط±ظٹط¹ --- */
+/* --- جدول الإدخال السريع --- */
+.quick-table-wrapper { padding: 15px 18px; overflow-x: auto; }
+.quick-table-error { margin-bottom: 10px; padding: 8px 12px; border-radius: 4px; color: #b93c2c; background: #fdecea; font-size: calc(11px * var(--fleet-font-scale, 1)); }
+.quick-table-hint { padding: 6px 12px; border-radius: 4px; color: var(--ink-muted); background: var(--surface-soft); font-size: calc(11px * var(--fleet-font-scale, 1)); text-align: center; }
+.quick-entry-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: calc(13px * var(--fleet-font-scale, 1)); }
+.quick-entry-table th { padding: 10px 10px; border: 1px solid var(--line); border-bottom: 2px solid var(--teal); background: var(--surface-soft); color: var(--ink); font-weight: 700; text-align: center; white-space: nowrap; font-size: calc(12px * var(--fleet-font-scale, 1)); }
+.quick-entry-table td { padding: 6px; border: 1px solid var(--line); background: var(--surface); text-align: center; vertical-align: middle; min-height: 44px; }
+.quick-entry-table td input { display: block; width: 100%; min-width: 72px; height: 38px; padding: 0 10px; border: 1.5px solid var(--line); border-radius: 4px; font: inherit; font-size: calc(13px * var(--fleet-font-scale, 1)); background: var(--surface); color: var(--ink); text-align: center; box-sizing: border-box; }
+.quick-entry-table td input:focus { border-color: var(--teal); outline: 3px solid color-mix(in srgb, var(--teal) 22%, transparent); background: var(--surface); }
+.quick-entry-table td.quick-cell-computed { color: var(--ink-muted); background: color-mix(in srgb, var(--surface-soft) 80%, var(--surface)); font-size: calc(13px * var(--fleet-font-scale, 1)); font-weight: 600; }
+.quick-entry-table td .quick-cell-total { display: block; margin-top: 3px; color: var(--teal); font-size: calc(11px * var(--fleet-font-scale, 1)); font-weight: 700; white-space: nowrap; }
+.quick-entry-table td.quick-expense-cell { position: relative; padding: 6px 8px; }
+.quick-entry-table td.quick-expense-cell > button { height: 36px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 4px; background: var(--surface); color: var(--ink); font: inherit; font-size: calc(13px * var(--fleet-font-scale, 1)); cursor: pointer; }
+.quick-entry-table td.quick-expense-cell > button:focus { border-color: var(--teal); outline: 3px solid color-mix(in srgb, var(--teal) 22%, transparent); }
+.quick-expense-menu { position: absolute; z-index: 10; top: calc(100% + 4px); right: 0; min-width: 260px; max-width: 95vw; padding: 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18); }
+.quick-expense-menu.is-above { top: auto; bottom: calc(100% + 4px); }
+.quick-expense-list { display: flex; flex-direction: column; gap: 2px; max-height: 280px; overflow-y: auto; outline: none; }
+.quick-expense-list button { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; padding: 7px 10px; border: 0; border-radius: 5px; background: transparent; color: var(--ink); font: inherit; font-size: calc(13px * var(--fleet-font-scale, 1)); text-align: right; cursor: pointer; }
+.quick-expense-list button:hover { background: var(--surface-soft); }
+.quick-expense-list button.is-highlighted { background: color-mix(in srgb, var(--teal) 12%, transparent); color: var(--teal); }
+.quick-expense-item-total { color: var(--ink-muted); font-size: calc(11px * var(--fleet-font-scale, 1)); white-space: nowrap; }
+.quick-expense-amount { display: flex; flex-direction: column; gap: 6px; padding: 2px 2px 4px; }
+.quick-expense-amount > span { font-weight: 700; font-size: calc(13px * var(--fleet-font-scale, 1)); color: var(--teal); }
+.quick-expense-amount input { height: 38px; padding: 0 10px; border: 1.5px solid var(--line); border-radius: 4px; font: inherit; font-size: calc(13px * var(--fleet-font-scale, 1)); background: var(--surface); color: var(--ink); }
+.quick-expense-amount input:focus { border-color: var(--teal); outline: 3px solid color-mix(in srgb, var(--teal) 22%, transparent); }
+@media (max-width: 700px) {
+  .quick-table-wrapper { padding: 10px 10px; overflow-x: visible; }
+  .quick-entry-table, .quick-entry-table thead, .quick-entry-table tbody, .quick-entry-table th, .quick-entry-table td, .quick-entry-table tr { display: block; }
+  .quick-entry-table thead { display: none; }
+  .quick-entry-table tr { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 4px; margin-bottom: 10px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .quick-entry-table td { text-align: right; padding: 8px 10px; min-height: 56px; border: 1px solid var(--line); position: relative; }
+  .quick-entry-table td::before { content: attr(data-label); display: block; margin-bottom: 4px; color: var(--ink-muted); font-size: calc(10px * var(--fleet-font-scale, 1)); font-weight: 700; }
+  .quick-entry-table td input { min-width: unset; height: 40px; font-size: calc(14px * var(--fleet-font-scale, 1)); }
+  .quick-entry-table td.quick-expense-cell > button { height: 40px; width: 100%; font-size: calc(14px * var(--fleet-font-scale, 1)); }
+  .quick-expense-menu { position: fixed; bottom: 0; left: 0; right: 0; top: auto; min-width: unset; max-width: 100%; border-radius: 12px 12px 0 0; padding: 10px; z-index: 30; }
+  .quick-expense-menu.is-above { bottom: 0; top: auto; }
+  .quick-expense-list button { font-size: calc(14px * var(--fleet-font-scale, 1)); padding: 10px 12px; }
+  .quick-expense-amount input { height: 44px; font-size: calc(14px * var(--fleet-font-scale, 1)); }
+}
+
+.entry-form-body { display: grid; gap: 12px; min-height: 0; padding: 15px 18px; overflow-y: auto; overscroll-behavior: contain; grid-auto-rows: max-content; align-content: start; }
 .entry-form-section { padding: 15px; border: 1px solid #e0e7e1; border-radius: 5px; background: #fff; }
 .entry-section-title { display: flex; align-items: center; gap: 10px; padding-bottom: 12px; margin-bottom: 13px; border-bottom: 1px solid #edf0ed; }
 .entry-section-toggle { width: 100%; padding: 0 0 12px; color: inherit; background: transparent; font: inherit; text-align: right; cursor: pointer; }
@@ -928,7 +976,7 @@ html, body, #root {
 .entry-form-section .entry-compact-field .entry-field-help { margin-top: 2px; font-size: calc(8px * var(--fleet-font-scale, 1)); }
 .fleet-entry-page .entry-editable-field > span::after,
 .fleet-entry-page .entry-editable-field > .entry-field-label::after {
-  content: "  ✎ إدخال";
+  content: "  âœژ ط¥ط¯ط®ط§ظ„";
   display: inline-block;
   margin-right: 6px;
   padding: 1px 5px;
@@ -1120,7 +1168,7 @@ html, body, #root {
 .fleet-entry-page .entry-field-readonly > span { margin-bottom: 2px; color: #63747d; font-size: calc(9px * var(--fleet-font-scale, 1)); }
 .fleet-entry-page .entry-field-readonly input[readonly] { height: 27px; padding: 0 6px; border: 0; color: #435963; background: transparent; font-size: calc(12px * var(--fleet-font-scale, 1)); font-weight: 800; }
 .fleet-entry-page .entry-field-readonly .entry-field-help { margin-top: 1px; font-size: calc(8px * var(--fleet-font-scale, 1)); line-height: 1.25; }
-/* --- تعديل القراءة السابقة يدويًا --- */
+/* --- طھط¹ط¯ظٹظ„ ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط³ط§ط¨ظ‚ط© ظٹط¯ظˆظٹظ‹ط§ --- */
 .entry-start-odometer-row { width: 100%; min-width: 0; display: flex; align-items: center; gap: 5px; }
 .entry-start-odometer-row input { flex: 1 1 auto; min-width: 0; width: 100%; }
 .entry-start-odometer-edit-btn,
@@ -1135,46 +1183,6 @@ html, body, #root {
 .entry-start-odometer-editable { font-weight: 700 !important; color: #243a34 !important; border: 1px solid #4b9985 !important; border-radius: 4px !important; background: #fff !important; }
 .entry-start-odometer-badge { display: inline-block; margin-right: 5px; padding: 1px 6px; border-radius: 3px; border: 1px solid #c9a44a; color: #7a5a0a; background: #fef9ec; font-size: calc(8px * var(--fleet-font-scale, 1)); font-weight: 700; vertical-align: middle; }
 .entry-field-error { display: block; margin-top: 3px; color: #b93c2c; font-size: calc(9px * var(--fleet-font-scale, 1)); }
-
-/* --- شريط الإدخال السريع --- */
-.quick-entry-bar { padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--surface-soft, #f5f7f5); }
-.quick-entry-row { display: flex; align-items: center; gap: 6px; }
-.quick-entry-input { flex: 1 1 auto; min-width: 0; height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: 4px; font: inherit; font-size: calc(12px * var(--fleet-font-scale, 1)); background: var(--surface, #fff); color: var(--ink); }
-.quick-entry-input:focus { border-color: var(--teal); outline: 2px solid color-mix(in srgb, var(--teal) 25%, transparent); }
-.quick-entry-target-select { height: 32px; padding: 0 8px; border: 1px solid var(--line); border-radius: 4px; font: inherit; font-size: calc(11px * var(--fleet-font-scale, 1)); background: var(--surface, #fff); color: var(--ink); cursor: pointer; }
-.quick-entry-commit-btn { height: 32px; padding: 0 12px; border: 0; border-radius: 4px; font: inherit; font-size: calc(11px * var(--fleet-font-scale, 1)); font-weight: 700; color: #fff; background: var(--teal, #087f72); cursor: pointer; }
-.quick-entry-commit-btn:hover { filter: brightness(1.05); }
-.quick-entry-error { margin-right: 8px; color: #b93c2c; font-size: calc(10px * var(--fleet-font-scale, 1)); }
-.quick-entry-shortcuts { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
-.quick-entry-shortcut { height: 22px; padding: 0 8px; border: 1px solid var(--line); border-radius: 3px; font: inherit; font-size: calc(11px * var(--fleet-font-scale, 1)); font-weight: 600; background: var(--surface, #fff); color: var(--ink-muted); cursor: pointer; transition: all 0.12s ease; }
-.quick-entry-shortcut:hover { border-color: var(--teal); color: var(--teal); }
-.quick-entry-shortcut.is-active { border-color: var(--teal); color: #fff; background: var(--teal); }
-.quick-entry-shortcut.is-missing { border-style: dashed; opacity: 0.85; }
-.quick-entry-shortcut-expenses { border-color: color-mix(in srgb, var(--section-accent, #9a682c) 40%, var(--line)); color: var(--section-accent, #9a682c); }
-.quick-entry-shortcut-expenses.is-active { border-color: var(--section-accent, #9a682c); color: #fff; background: var(--section-accent, #9a682c); }
-.quick-entry-expense-types { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; padding: 6px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface, #fff); }
-.quick-entry-expense-type { height: 24px; padding: 0 8px; border: 1px solid var(--line); border-radius: 3px; font: inherit; font-size: calc(10px * var(--fleet-font-scale, 1)); font-weight: 600; background: var(--surface-soft, #f5f5f5); color: var(--ink-muted); cursor: pointer; transition: all 0.12s ease; }
-.quick-entry-expense-type:hover { border-color: var(--teal); color: var(--teal); }
-.quick-entry-expense-type.is-active { border-color: var(--teal); color: #fff; background: var(--teal); }
-.quick-entry-vehicle-results { position: absolute; z-index: 10; top: 100%; right: 0; left: 0; display: flex; flex-direction: column; gap: 2px; max-height: 150px; margin-top: 4px; overflow-y: auto; border: 1px solid var(--line); border-radius: 4px; background: var(--surface, #fff); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
-.quick-entry-vehicle-result { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border: 0; background: transparent; font: inherit; text-align: right; cursor: pointer; }
-.quick-entry-vehicle-result:hover, .quick-entry-vehicle-result.is-highlighted { background: var(--surface-soft, #f0f0f0); }
-.quick-entry-vehicle-plate { color: var(--teal); font-weight: 700; }
-.quick-entry-vehicle-name { color: var(--ink-muted); }
-.quick-entry-progress { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: calc(10px * var(--fleet-font-scale, 1)); color: var(--ink-muted); }
-.quick-entry-progress-label { font-weight: 600; }
-.quick-entry-progress-count { color: var(--teal); font-weight: 700; }
-.quick-entry-progress-missing { color: var(--ink-muted); opacity: 0.8; }
-/* تنوير الحقل بعد التثبيت */
-.quick-field-flash { animation: quick-flash-anim 0.8s ease-out; }
-@keyframes quick-flash-anim { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--teal) 40%, transparent); } 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--teal) 20%, transparent); } 100% { box-shadow: none; } }
-/* dark theme */
-.fleet-app.fleet-theme-dark .quick-entry-bar { background: var(--surface-soft); }
-.fleet-app.fleet-theme-dark .quick-entry-input, .fleet-app.fleet-theme-dark .quick-entry-target-select { background: var(--surface); color: var(--ink); border-color: var(--line); }
-.fleet-app.fleet-theme-dark .quick-entry-shortcut, .fleet-app.fleet-theme-dark .quick-entry-expense-type { background: var(--surface); color: var(--ink-muted); border-color: var(--line); }
-.fleet-app.fleet-theme-dark .quick-entry-shortcut.is-active, .fleet-app.fleet-theme-dark .quick-entry-expense-type.is-active { background: var(--teal); color: #fff; }
-.fleet-app.fleet-theme-dark .quick-entry-vehicle-results { background: var(--surface); border-color: var(--line); }
-.fleet-app.fleet-theme-dark .quick-entry-vehicle-result:hover, .fleet-app.fleet-theme-dark .quick-entry-vehicle-result.is-highlighted { background: var(--surface-soft); }
 
 /* dark theme overrides */
 .fleet-app.fleet-theme-dark .entry-start-odometer-edit-btn { border-color: var(--line); color: var(--inkSoft); background: var(--soft); }
@@ -2145,10 +2153,10 @@ html, body, #root {
   .fleet-entry-page .entry-date-picker-button { width: 38px; min-width: 38px; height: 42px; }
 
 /* ========================================
-   FIX: عرض الأعمدة والتخطيط + عرض الموبايل
+   FIX: ط¹ط±ط¶ ط§ظ„ط£ط¹ظ…ط¯ط© ظˆط§ظ„طھط®ط·ظٹط· + ط¹ط±ط¶ ط§ظ„ظ…ظˆط¨ط§ظٹظ„
    ======================================== */
 
-/* 1. عرض الأعمدة والتخطيط */
+/* 1. ط¹ط±ط¶ ط§ظ„ط£ط¹ظ…ط¯ط© ظˆط§ظ„طھط®ط·ظٹط· */
 .fleet-detail-ledger {
   width: 100% !important;
   min-width: 0 !important;
@@ -2172,7 +2180,7 @@ html, body, #root {
   width: 80px !important;
 }
 
-/* 2. عرض الموبايل (أقل من 768px) */
+/* 2. ط¹ط±ط¶ ط§ظ„ظ…ظˆط¨ط§ظٹظ„ (ط£ظ‚ظ„ ظ…ظ† 768px) */
 @media (max-width: 768px) {
   .fleet-detail-ledger {
     display: block !important;
@@ -2264,10 +2272,10 @@ html, body, #root {
 }
 
 /* ========================================
-   FIX: كروت الصفحة الرئيسية (نظرة عامة) - fleet-metric
+   FIX: ظƒط±ظˆطھ ط§ظ„طµظپط­ط© ط§ظ„ط±ط¦ظٹط³ظٹط© (ظ†ط¸ط±ط© ط¹ط§ظ…ط©) - fleet-metric
    ======================================== */
 
-/* 1. تصحيح تباعد النص داخل الكرت (العنوان الفرعي + الرقم + الوصف) */
+/* 1. طھطµط­ظٹط­ طھط¨ط§ط¹ط¯ ط§ظ„ظ†طµ ط¯ط§ط®ظ„ ط§ظ„ظƒط±طھ (ط§ظ„ط¹ظ†ظˆط§ظ† ط§ظ„ظپط±ط¹ظٹ + ط§ظ„ط±ظ‚ظ… + ط§ظ„ظˆطµظپ) */
 .fleet-metric {
   display: flex;
   flex-direction: column;
@@ -2276,7 +2284,7 @@ html, body, #root {
   line-height: 1.4;
 }
 
-/* العنوان الفرعي (مثل "ملخص الأداء، أكتوبر ٢٠٢٦") */
+/* ط§ظ„ط¹ظ†ظˆط§ظ† ط§ظ„ظپط±ط¹ظٹ (ظ…ط«ظ„ "ظ…ظ„ط®طµ ط§ظ„ط£ط¯ط§ط،طŒ ط£ظƒطھظˆط¨ط± ظ¢ظ ظ¢ظ¦") */
 .fleet-metric > span {
   display: block;
   margin-bottom: 6px;
@@ -2286,7 +2294,7 @@ html, body, #root {
   white-space: nowrap;
 }
 
-/* الرقم الرئيسي */
+/* ط§ظ„ط±ظ‚ظ… ط§ظ„ط±ط¦ظٹط³ظٹ */
 .fleet-metric strong {
   display: block;
   margin-top: 4px;
@@ -2295,7 +2303,7 @@ html, body, #root {
   word-wrap: break-word;
 }
 
-/* الوصف النصي تحت الرقم */
+/* ط§ظ„ظˆطµظپ ط§ظ„ظ†طµظٹ طھط­طھ ط§ظ„ط±ظ‚ظ… */
 .fleet-metric p {
   margin-top: 6px;
   line-height: 1.4;
@@ -2307,13 +2315,13 @@ html, body, #root {
   overflow: hidden;
 }
 
-/* 2. توحيد العناوين والسهم (>) على اليمين */
+/* 2. طھظˆط­ظٹط¯ ط§ظ„ط¹ظ†ط§ظˆظٹظ† ظˆط§ظ„ط³ظ‡ظ… (>) ط¹ظ„ظ‰ ط§ظ„ظٹظ…ظٹظ† */
 .fleet-section-heading {
   align-items: center;
   justify-content: space-between;
 }
 
-/* 3. تحسين التباين للكرت الأحمر (ملخص المصروفات / الطرق) */
+/* 3. طھط­ط³ظٹظ† ط§ظ„طھط¨ط§ظٹظ† ظ„ظ„ظƒط±طھ ط§ظ„ط£ط­ظ…ط± (ظ…ظ„ط®طµ ط§ظ„ظ…طµط±ظˆظپط§طھ / ط§ظ„ط·ط±ظ‚) */
 .fleet-home-section-routes .fleet-metric {
   border-top-color: #c0392b !important;
 }
@@ -2325,7 +2333,7 @@ html, body, #root {
   opacity: 1 !important;
 }
 
-/* 4. التأكد من ظهور العناوين الفرعية بوضوح */
+/* 4. ط§ظ„طھط£ظƒط¯ ظ…ظ† ط¸ظ‡ظˆط± ط§ظ„ط¹ظ†ط§ظˆظٹظ† ط§ظ„ظپط±ط¹ظٹط© ط¨ظˆط¶ظˆط­ */
 .fleet-home-section-overview .fleet-metric > span,
 .fleet-home-section-vehicles .fleet-metric > span,
 .fleet-home-section-entries .fleet-metric > span,
@@ -2362,7 +2370,7 @@ html, body, #root {
   .fleet-entry-page .entry-clear-button,
   .fleet-entry-page .entry-save-button { min-height: 38px; padding-inline: 10px; font-size: calc(11px * var(--fleet-font-scale, 1)); }
 }
-/* --- الحل النهائي لكارت رقم المستند (ملموم في النص) --- */
+/* --- ط§ظ„ط­ظ„ ط§ظ„ظ†ظ‡ط§ط¦ظٹ ظ„ظƒط§ط±طھ ط±ظ‚ظ… ط§ظ„ظ…ط³طھظ†ط¯ (ظ…ظ„ظ…ظˆظ… ظپظٹ ط§ظ„ظ†طµ) --- */
 @media (max-width: 768px) {
   .ledger-card-summary,
   button.ledger-card-summary {
@@ -2396,7 +2404,7 @@ html, body, #root {
     margin: 0 !important;
   }
 }
-/* --- إصلاح الكارت الأحمر (ملخص الانحرافات) على الموبايل --- */
+/* --- ط¥طµظ„ط§ط­ ط§ظ„ظƒط§ط±طھ ط§ظ„ط£ط­ظ…ط± (ظ…ظ„ط®طµ ط§ظ„ط§ظ†ط­ط±ط§ظپط§طھ) ط¹ظ„ظ‰ ط§ظ„ظ…ظˆط¨ط§ظٹظ„ --- */
 @media (max-width: 768px) {
   .deviation-summary-titlebar {
     display: flex !important;
@@ -2422,7 +2430,7 @@ html, body, #root {
     flex: 0 0 auto !important;
   }
 }
-/* --- كارت ملخص أرقام المستندات (سجل التعبئة) --- */
+/* --- ظƒط§ط±طھ ظ…ظ„ط®طµ ط£ط±ظ‚ط§ظ… ط§ظ„ظ…ط³طھظ†ط¯ط§طھ (ط³ط¬ظ„ ط§ظ„طھط¹ط¨ط¦ط©) --- */
 .doc-summary-card {
   display: flex;
   gap: 12px;
@@ -2458,17 +2466,17 @@ html, body, #root {
     font-size: calc(17px * var(--fleet-font-scale, 1));
   }
 }
-/* تلوين أرقام كارت المستندات */
-/* تلوين آخر رقم مستند (الأخضر) */
+/* طھظ„ظˆظٹظ† ط£ط±ظ‚ط§ظ… ظƒط§ط±طھ ط§ظ„ظ…ط³طھظ†ط¯ط§طھ */
+/* طھظ„ظˆظٹظ† ط¢ط®ط± ط±ظ‚ظ… ظ…ط³طھظ†ط¯ (ط§ظ„ط£ط®ط¶ط±) */
 .doc-summary-card > div:first-child .doc-summary-value {
-  color: #087f5b !important; /* لون أخضر غامق */
+  color: #087f5b !important; /* ظ„ظˆظ† ط£ط®ط¶ط± ط؛ط§ظ…ظ‚ */
 }
 
-/* تلوين المستند السابق (الرمادي/الأزرق) */
+/* طھظ„ظˆظٹظ† ط§ظ„ظ…ط³طھظ†ط¯ ط§ظ„ط³ط§ط¨ظ‚ (ط§ظ„ط±ظ…ط§ط¯ظٹ/ط§ظ„ط£ط²ط±ظ‚) */
 .doc-summary-card > div:last-child .doc-summary-value {
-  color: #495057 !important; /* لون رمادي غامق */
+  color: #495057 !important; /* ظ„ظˆظ† ط±ظ…ط§ط¯ظٹ ط؛ط§ظ…ظ‚ */
 }
-/* --- البيان اليومي: جدول احترافي + كروت موبايل --- */
+/* --- ط§ظ„ط¨ظٹط§ظ† ط§ظ„ظٹظˆظ…ظٹ: ط¬ط¯ظˆظ„ ط§ط­طھط±ط§ظپظٹ + ظƒط±ظˆطھ ظ…ظˆط¨ط§ظٹظ„ --- */
 .daily-stmt-board { margin-top: 18px; padding: 16px; border: 1px solid var(--line, #d9e2dc); border-radius: 14px; background: var(--surface-soft, #f4f8f6); }
 .daily-stmt-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
 .daily-stmt-count { margin-inline-start: auto; color: var(--muted, #687a73); font-size: calc(12px * var(--fleet-font-scale, 1)); font-weight: 700; }
@@ -2503,7 +2511,7 @@ html, body, #root {
   .daily-stmt-form-grid { grid-template-columns: 1fr; }
   .daily-stmt-board { padding: 12px; }
 }
-/* --- توحيد الهوية البصرية: الكروت + الفوتر --- */
+/* --- طھظˆط­ظٹط¯ ط§ظ„ظ‡ظˆظٹط© ط§ظ„ط¨طµط±ظٹط©: ط§ظ„ظƒط±ظˆطھ + ط§ظ„ظپظˆطھط± --- */
 .fleet-brand-copy small { color: #6c757d; letter-spacing: 1px; }
 .fleet-home-hero { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 6px 0 14px; text-align: center; }
 .fleet-home-logo { width: 100px; max-width: 60vw; height: auto; display: block; }

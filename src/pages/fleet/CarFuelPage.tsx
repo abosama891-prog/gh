@@ -1093,6 +1093,39 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
   // --- حالة التعارض: تصدير JSON قبل الاستبدال ---
   const [conflictPendingExport, setConflictPendingExport] = useState(false);
 
+  // --- وضع الإدخال: quick (جدول) أو full (نموذج كامل) ---
+  const [entryMode, setEntryMode] = useState<'quick' | 'full'>('quick');
+
+  // --- مسودات محلية للخلايا أثناء الكتابة ---
+  const [quickDateDraft, setQuickDateDraft] = useState('');
+  const [quickCurrentOdometerDraft, setQuickCurrentOdometerDraft] = useState('');
+  const [quickCellError, setQuickCellError] = useState('');
+  
+  // --- بحث السيارة في الجدول (state منفصل عن بحث النموذج الكامل) ---
+  const [quickVehicleSearch, setQuickVehicleSearch] = useState('');
+  const [quickVehicleHighlight, setQuickVehicleHighlight] = useState(-1);
+  
+  // --- قائمة المصاريف ومبلغ الوقود ---
+  const [quickExpensesMenuOpen, setQuickExpensesMenuOpen] = useState(false);
+  const [quickExpenseType, setQuickExpenseType] = useState<keyof ExpenseBreakdown | null>(null);
+  const [quickExpenseAmountDraft, setQuickExpenseAmountDraft] = useState('');
+  const [quickExpenseHighlight, setQuickExpenseHighlight] = useState(-1);
+  const [quickExpenseMenuAbove, setQuickExpenseMenuAbove] = useState(false);
+  const [quickFuelAmountDraft, setQuickFuelAmountDraft] = useState('');
+  
+  // --- مراجع الخلايا للتنقل ---
+  const quickVehicleInputRef = useRef<HTMLInputElement>(null);
+  const quickDocumentInputRef = useRef<HTMLInputElement>(null);
+  const quickDateInputRef = useRef<HTMLInputElement>(null);
+  const quickDriverInputRef = useRef<HTMLInputElement>(null);
+  const quickRouteInputRef = useRef<HTMLInputElement>(null);
+  const quickCurrentOdometerInputRef = useRef<HTMLInputElement>(null);
+  const quickFuelInputRef = useRef<HTMLInputElement>(null);
+  const quickExpensesBtnRef = useRef<HTMLButtonElement>(null);
+  const quickExpenseAmountInputRef = useRef<HTMLInputElement>(null);
+  const quickExpenseListRef = useRef<HTMLDivElement>(null);
+  const quickExpenseMenuRef = useRef<HTMLDivElement>(null);
+
   const exportLocalDataAsJson = () => {
     try {
       const json = JSON.stringify(data, null, 2);
@@ -1109,40 +1142,6 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     }
   };
   // -----------------------------------------------
-
-  // --- شريط الإدخال السريع ---
-  type QuickTarget = 'vehicle' | 'document' | 'date' | 'driver' | 'route' | 'currentOdometer' | 'fuel' | 'expenses';
-  const QUICK_TARGET_ORDER: QuickTarget[] = ['vehicle', 'document', 'date', 'driver', 'route', 'currentOdometer', 'fuel', 'expenses'];
-  const [quickTarget, setQuickTarget] = useState<QuickTarget>('vehicle');
-  const [quickAutoAdvance, setQuickAutoAdvance] = useState(true);
-  const [quickInputValue, setQuickInputValue] = useState('');
-  const [quickVehicleResults, setQuickVehicleResults] = useState<Vehicle[]>([]);
-  const [quickVehicleHighlight, setQuickVehicleHighlight] = useState(-1);
-  const [quickExpenseKey, setQuickExpenseKey] = useState<keyof ExpenseBreakdown | null>(null);
-  const [quickError, setQuickError] = useState('');
-  const [quickFlashingField, setQuickFlashingField] = useState<string | null>(null);
-  const quickInputRef = useRef<HTMLInputElement>(null);
-  const quickFlashTimeoutRef = useRef<number | null>(null);
-
-  // حساب الخانات الأساسية المكتملة من entryForm نفسه
-  const quickCompletion = useMemo(() => {
-    const filled: QuickTarget[] = [];
-    const missing: QuickTarget[] = [];
-    if (entryForm.vehicleId && data.vehicles.some(v => v.id === entryForm.vehicleId)) filled.push('vehicle');
-    else missing.push('vehicle');
-    if (entryForm.documentNumber.trim()) filled.push('document');
-    else missing.push('document');
-    if (entryForm.date.trim()) filled.push('date');
-    else missing.push('date');
-    if (entryForm.driver.trim()) filled.push('driver');
-    if (entryForm.route.trim()) filled.push('route');
-    if (entryForm.currentOdometer.trim() && Number.isFinite(Number(entryForm.currentOdometer))) filled.push('currentOdometer');
-    else missing.push('currentOdometer');
-    if (entryForm.fuelActualValue.trim()) filled.push('fuel');
-    else missing.push('fuel');
-    if (Object.values(entryForm.expenses).some(v => v.trim())) filled.push('expenses');
-    return { filled, missing };
-  }, [entryForm, data.vehicles]);
 
   // إعادة حساب liters عند تغيير currentOdometer (functional update)
   const updateCurrentOdometer = useCallback((value: string) => {
@@ -1183,168 +1182,188 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     return true;
   }, [entryForm.expenses]);
 
-  // تنوير حقل معين لفترة قصيرة
-  const flashQuickField = useCallback((fieldId: string) => {
-    if (quickFlashTimeoutRef.current !== null) window.clearTimeout(quickFlashTimeoutRef.current);
-    setQuickFlashingField(fieldId);
-    quickFlashTimeoutRef.current = window.setTimeout(() => {
-      setQuickFlashingField(null);
-      quickFlashTimeoutRef.current = null;
-    }, 800);
+  // --- دوال جدول الإدخال السريع ---
+  
+  // التنقل للخلية التالية/السابقة
+  const quickNavNext = useCallback(() => {
+    if (quickFuelInputRef.current === document.activeElement) {
+      quickExpensesBtnRef.current?.focus();
+    } else if (quickCurrentOdometerInputRef.current === document.activeElement) {
+      quickFuelInputRef.current?.focus();
+    } else if (quickRouteInputRef.current === document.activeElement) {
+      quickCurrentOdometerInputRef.current?.focus();
+    } else if (quickDriverInputRef.current === document.activeElement) {
+      quickRouteInputRef.current?.focus();
+    } else if (quickDateInputRef.current === document.activeElement) {
+      quickDriverInputRef.current?.focus();
+    } else if (quickDocumentInputRef.current === document.activeElement) {
+      quickDateInputRef.current?.focus();
+    } else if (quickVehicleInputRef.current === document.activeElement) {
+      quickDocumentInputRef.current?.focus();
+    }
   }, []);
 
-  // تحديث نتائج البحث عن السيارة
-  const updateQuickVehicleSearch = useCallback((query: string) => {
-    setQuickInputValue(query);
-    const results = filterVehicles(query, data.vehicles);
-    setQuickVehicleResults(results);
-    setQuickVehicleHighlight(results.length === 1 ? 0 : -1);
-  }, [data.vehicles]);
-
-  // تثبيت القيمة السريعة
-  const commitQuickValue = useCallback(() => {
-    setQuickError('');
-    const value = quickInputValue.trim();
-    if (!value) { setQuickError('أدخل قيمة أولاً'); return; }
-
-    if (quickTarget === 'vehicle') {
-      const matches = filterVehicles(value, data.vehicles);
-      if (matches.length === 0) { setQuickError('لا توجد سيارة بهذا الاسم أو اللوحة'); return; }
-      if (matches.length > 1) { setQuickError('اختر سيارة من النتائج'); return; }
-      selectEntryVehicle(matches[0].id);
-      setQuickVehicleResults([]);
-      setQuickInputValue('');
-      flashQuickField('entry-vehicle-field');
-      if (quickAutoAdvance) {
-        const nextMissing = QUICK_TARGET_ORDER.find(t => !quickCompletion.filled.includes(t) && t !== 'vehicle');
-        if (nextMissing) setQuickTarget(nextMissing);
-      }
-      quickInputRef.current?.focus();
-      return;
+  const quickNavPrev = useCallback(() => {
+    if (quickExpensesBtnRef.current === document.activeElement) {
+      quickFuelInputRef.current?.focus();
+    } else if (quickFuelInputRef.current === document.activeElement) {
+      quickCurrentOdometerInputRef.current?.focus();
+    } else if (quickCurrentOdometerInputRef.current === document.activeElement) {
+      quickRouteInputRef.current?.focus();
+    } else if (quickRouteInputRef.current === document.activeElement) {
+      quickDriverInputRef.current?.focus();
+    } else if (quickDriverInputRef.current === document.activeElement) {
+      quickDateInputRef.current?.focus();
+    } else if (quickDateInputRef.current === document.activeElement) {
+      quickDocumentInputRef.current?.focus();
+    } else if (quickDocumentInputRef.current === document.activeElement) {
+      quickVehicleInputRef.current?.focus();
     }
-
-    if (quickTarget === 'document') {
-      setEntryForm((current) => ({ ...current, documentNumber: value }));
-      flashQuickField('entry-document-field');
-      setQuickInputValue('');
-      if (quickAutoAdvance) {
-        const nextMissing = QUICK_TARGET_ORDER.find(t => !quickCompletion.filled.includes(t) && t !== 'document');
-        if (nextMissing) setQuickTarget(nextMissing);
-      }
-      quickInputRef.current?.focus();
-      return;
-    }
-
-    if (quickTarget === 'date') {
-      const isoDate = parseEntryDateInput(value);
-      if (!isoDate) { setQuickError('صيغة التاريخ غير صحيحة (يوم/شهر/سنة)'); return; }
-      setEntryForm((current) => ({ ...current, date: formatEntryDateInput(isoDate) }));
-      flashQuickField('entry-date-field');
-      setQuickInputValue('');
-      if (quickAutoAdvance) {
-        const nextMissing = QUICK_TARGET_ORDER.find(t => !quickCompletion.filled.includes(t) && t !== 'date');
-        if (nextMissing) setQuickTarget(nextMissing);
-      }
-      quickInputRef.current?.focus();
-      return;
-    }
-
-    if (quickTarget === 'driver') {
-      setEntryForm((current) => ({ ...current, driver: value }));
-      flashQuickField('entry-driver-field');
-      setQuickInputValue('');
-      if (quickAutoAdvance) {
-        const nextMissing = QUICK_TARGET_ORDER.find(t => !quickCompletion.filled.includes(t) && t !== 'driver');
-        if (nextMissing) setQuickTarget(nextMissing);
-      }
-      quickInputRef.current?.focus();
-      return;
-    }
-
-    if (quickTarget === 'route') {
-      setEntryForm((current) => ({ ...current, route: value }));
-      flashQuickField('entry-route-field');
-      setQuickInputValue('');
-      if (quickAutoAdvance) {
-        const nextMissing = QUICK_TARGET_ORDER.find(t => !quickCompletion.filled.includes(t) && t !== 'route');
-        if (nextMissing) setQuickTarget(nextMissing);
-      }
-      quickInputRef.current?.focus();
-      return;
-    }
-
-    if (quickTarget === 'currentOdometer') {
-      const curr = Number(value);
-      const start = Number(entryForm.startOdometer);
-      if (!Number.isFinite(curr) || curr < 0) { setQuickError('أدخل قراءة صحيحة'); return; }
-      if (curr < start) { setQuickError('القراءة الحالية لا يمكن أن تكون أقل من السابقة'); return; }
-      updateCurrentOdometer(value);
-      flashQuickField('entry-currentOdometer-field');
-      setQuickInputValue('');
-      if (quickAutoAdvance) {
-        const nextMissing = QUICK_TARGET_ORDER.find(t => !quickCompletion.filled.includes(t) && t !== 'currentOdometer');
-        if (nextMissing) setQuickTarget(nextMissing);
-      }
-      quickInputRef.current?.focus();
-      return;
-    }
-
-    if (quickTarget === 'fuel') {
-      if (!appendFuelAmountDirect(value)) { setQuickError('أدخل مبلغًا صحيحًا'); return; }
-      flashQuickField('entry-fuel-field');
-      setQuickInputValue('');
-      quickInputRef.current?.focus();
-      return;
-    }
-
-    if (quickTarget === 'expenses') {
-      if (!quickExpenseKey) { setQuickError('اختر نوع المصروف أولاً'); return; }
-      if (!appendExpenseAmountDirect(quickExpenseKey, value)) { setQuickError('أدخل مبلغًا صحيحًا'); return; }
-      flashQuickField(`entry-expense-${quickExpenseKey}-field`);
-      setQuickInputValue('');
-      quickInputRef.current?.focus();
-      return;
-    }
-  }, [quickInputValue, quickTarget, quickAutoAdvance, quickExpenseKey, data.vehicles, entryForm.startOdometer, quickCompletion.filled, flashQuickField, updateCurrentOdometer, appendFuelAmountDirect, appendExpenseAmountDirect]);
-
-  // اختيار وجهة يدويًا يوقف التقدم التلقائي
-  const handleQuickTargetSelect = useCallback((target: QuickTarget) => {
-    setQuickTarget(target);
-    setQuickAutoAdvance(false);
-    setQuickError('');
-    setQuickInputValue('');
-    setQuickVehicleResults([]);
-    quickInputRef.current?.focus();
   }, []);
 
-  // تفعيل وضع التالي
-  const handleQuickAutoAdvanceOn = useCallback(() => {
-    setQuickAutoAdvance(true);
-    const nextMissing = QUICK_TARGET_ORDER.find(t => quickCompletion.missing.includes(t));
-    if (nextMissing) setQuickTarget(nextMissing);
-    setQuickError('');
-    setQuickInputValue('');
-    setQuickVehicleResults([]);
-    quickInputRef.current?.focus();
-  }, [quickCompletion.missing]);
+  // تثبيت مسودة التاريخ
+  const commitQuickDate = useCallback((): boolean => {
+    if (!quickDateDraft.trim()) {
+      setQuickDateDraft('');
+      return true;
+    }
+    const isoDate = parseEntryDateInput(quickDateDraft);
+    if (isoDate) {
+      setEntryForm(current => ({ ...current, date: formatEntryDateInput(isoDate) }));
+      setQuickDateDraft('');
+      setQuickCellError('');
+      return true;
+    }
+    setQuickCellError('صيغة التاريخ غير صحيحة');
+    return false;
+  }, [quickDateDraft]);
 
-  // تحديد الوجهة الافتراضية عند فتح النموذج
+  // تثبيت مسودة القراءة الحالية
+  const commitQuickCurrentOdometer = useCallback((): boolean => {
+    const val = quickCurrentOdometerDraft.trim();
+    if (!val) {
+      setQuickCurrentOdometerDraft('');
+      return true;
+    }
+    const curr = Number(val);
+    const start = Number(entryForm.startOdometer);
+    if (!Number.isFinite(curr) || curr < 0) {
+      setQuickCellError('أدخل قراءة صحيحة');
+      return false;
+    }
+    if (curr < start) {
+      setQuickCellError('القراءة الحالية لا يمكن أن تكون أقل من السابقة');
+      return false;
+    }
+    updateCurrentOdometer(val);
+    setQuickCurrentOdometerDraft('');
+    setQuickCellError('');
+    return true;
+  }, [quickCurrentOdometerDraft, entryForm.startOdometer, updateCurrentOdometer]);
+
+  // تثبيت مبلغ الوقود
+  const commitQuickFuelAmount = useCallback((): boolean => {
+    const val = quickFuelAmountDraft.trim();
+    if (!val) return true;
+    if (!appendFuelAmountDirect(val)) {
+      setQuickCellError('أدخل مبلغًا صحيحًا');
+      return false;
+    }
+    setQuickFuelAmountDraft('');
+    setQuickCellError('');
+    return true;
+  }, [quickFuelAmountDraft, appendFuelAmountDirect]);
+
+  // تثبيت مبلغ المصروف
+  const commitQuickExpenseAmount = useCallback((): boolean => {
+    const val = quickExpenseAmountDraft.trim();
+    if (!val || !quickExpenseType) return true;
+    if (!appendExpenseAmountDirect(quickExpenseType, val)) {
+      setQuickCellError('أدخل مبلغًا صحيحًا');
+      return false;
+    }
+    setQuickExpenseAmountDraft('');
+    setQuickCellError('');
+    return true;
+  }, [quickExpenseAmountDraft, quickExpenseType, appendExpenseAmountDirect]);
+
+  // حفظ من جدول الإدخال السريع (Ctrl+Enter)
+  const saveFromQuickTable = useCallback((event: React.KeyboardEvent) => {
+    // تثبيت المسودات الأول
+    if (!commitQuickDate()) {
+      quickDateInputRef.current?.focus();
+      return;
+    }
+    if (!commitQuickCurrentOdometer()) {
+      quickCurrentOdometerInputRef.current?.focus();
+      return;
+    }
+    if (!commitQuickFuelAmount()) {
+      quickFuelInputRef.current?.focus();
+      return;
+    }
+    if (!commitQuickExpenseAmount()) {
+      quickExpenseAmountInputRef.current?.focus();
+      return; // التركيز يفضل في خانة المبلغ
+    }
+    setQuickExpensesMenuOpen(false);
+    setQuickExpenseType(null);
+    
+    // استدعاء الحفظ الحالي
+    const form = event.currentTarget.closest('form');
+    if (form) {
+      form.requestSubmit();
+    }
+    
+    // بعد الحفظ الناجح، التركيز يرجع لخلية السيارة (useEffect منفصل يتابع editingEntryId)
+  }, [commitQuickDate, commitQuickCurrentOdometer, commitQuickFuelAmount, commitQuickExpenseAmount]);
+
+  // إرجاع التركيز لخلية السيارة بعد حفظ تعبئة جديدة
   useEffect(() => {
-    if (entryDialog && !editingEntryId) {
-      setQuickTarget('vehicle');
-      setQuickAutoAdvance(true);
-      setQuickInputValue('');
-      setQuickError('');
-      setQuickVehicleResults([]);
-    } else if (entryDialog && editingEntryId) {
-      const firstMissing = QUICK_TARGET_ORDER.find(t => quickCompletion.missing.includes(t));
-      setQuickTarget(firstMissing || 'currentOdometer');
-      setQuickAutoAdvance(true);
-      setQuickInputValue('');
-      setQuickError('');
-      setQuickVehicleResults([]);
+    if (entryDialog && !editingEntryId && entryMode === 'quick') {
+      // بعد حفظ تعبئة جديدة، النموذج يفضل مفتوحًا والتركيز يرجع للسيارة
+      setTimeout(() => quickVehicleInputRef.current?.focus(), 100);
     }
-  }, [entryDialog, editingEntryId, quickCompletion.missing]);
+  }, [entryDialog, editingEntryId, entryMode]);
+
+  // رفع قائمة المصاريف فوق الخلية لو قريبة من آخر الجدول
+  useEffect(() => {
+    if (!quickExpensesMenuOpen) {
+      setQuickExpenseMenuAbove(false);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      const menu = quickExpenseMenuRef.current;
+      if (menu && menu.getBoundingClientRect().bottom > window.innerHeight - 8) {
+        setQuickExpenseMenuAbove(true);
+      }
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [quickExpensesMenuOpen]);
+
+  // ضبط وضع الإدخال عند فتح النموذج
+  useEffect(() => {
+    if (entryDialog) {
+      // تعبئة جديدة -> quick، تعديل تعبئة موجودة -> full
+      setEntryMode(editingEntryId ? 'full' : 'quick');
+      setQuickDateDraft('');
+      setQuickCurrentOdometerDraft('');
+      setQuickCellError('');
+      setQuickVehicleSearch('');
+      setQuickExpensesMenuOpen(false);
+      setQuickExpenseType(null);
+      setQuickExpenseAmountDraft('');
+      setQuickExpenseHighlight(-1);
+    }
+  }, [entryDialog, editingEntryId]);
+
+  // مزامنة المسودات مع entryForm عند تغيير السيارة أو التبديل بين الوضعين
+  useEffect(() => {
+    // تغيير السيارة يمسح القراءة الحالية، فمسودتها تتمسح
+    setQuickDateDraft('');
+    setQuickCurrentOdometerDraft('');
+    setQuickCellError('');
+  }, [entryForm.vehicleId, entryMode]);
 
   const recordAudit = (action: FleetAuditAction, itemName: string) => {
     if (!canEditFleet) return;
@@ -5362,170 +5381,420 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
             <h2>{editingEntryId ? 'تعديل حركة مسجلة' : 'تسجيل تعبئة جديدة'}</h2>
             <button type="button" className="entry-page-back" aria-label="رجوع" title="رجوع" onClick={closeEntryPage}><ArrowLeft size={20} aria-hidden="true" /></button>
           </header>
-          {/* شريط الإدخال السريع */}
-          <div className="quick-entry-bar">
-            <div className="quick-entry-row">
-              <input
-                ref={quickInputRef}
-                type="text"
-                className="quick-entry-input"
-                value={quickInputValue}
-                onChange={(e) => {
-                  if (quickTarget === 'vehicle') {
-                    updateQuickVehicleSearch(e.target.value);
-                  } else {
-                    setQuickInputValue(e.target.value);
-                  }
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    if (quickTarget === 'vehicle' && quickVehicleResults.length > 0 && quickVehicleHighlight >= 0) {
-                      const vehicle = quickVehicleResults[quickVehicleHighlight];
-                      selectEntryVehicle(vehicle.id);
-                      setQuickVehicleResults([]);
-                      setQuickInputValue('');
-                      flashQuickField('entry-vehicle-field');
-                      if (quickAutoAdvance) {
-                        const nextMissing = QUICK_TARGET_ORDER.find(t => !quickCompletion.filled.includes(t) && t !== 'vehicle');
-                        if (nextMissing) setQuickTarget(nextMissing);
-                      }
-                      quickInputRef.current?.focus();
-                    } else {
-                      commitQuickValue();
-                    }
-                  }
-                  if (e.key === 'ArrowDown' && quickTarget === 'vehicle') {
-                    e.preventDefault();
-                    setQuickVehicleHighlight((h) => Math.min(h + 1, quickVehicleResults.length - 1));
-                  }
-                  if (e.key === 'ArrowUp' && quickTarget === 'vehicle') {
-                    e.preventDefault();
-                    setQuickVehicleHighlight((h) => Math.max(h - 1, 0));
-                  }
-                  if (e.key === 'Escape') {
-                    setQuickVehicleResults([]);
-                    setQuickVehicleHighlight(-1);
-                  }
-                }}
-                placeholder={
-                  quickTarget === 'vehicle' ? 'ابحث برقم اللوحة أو اسم السيارة...' :
-                  quickTarget === 'document' ? 'أدخل رقم المستند...' :
-                  quickTarget === 'date' ? 'أدخل التاريخ (مثال: 25/12/2026 أو 2026-12-25)...' :
-                  quickTarget === 'driver' ? 'أدخل اسم السائق...' :
-                  quickTarget === 'route' ? 'أدخل خط السير...' :
-                  quickTarget === 'currentOdometer' ? 'أدخل القراءة الحالية...' :
-                  quickTarget === 'fuel' ? 'أدخل مبلغ الوقود (يُضاف للمبالغ السابقة)...' :
-                  quickTarget === 'expenses' ? 'أدخل مبلغ المصروف...' : ''
+          {/* زر التبديل */}
+          <div className="entry-mode-toggle">
+            <button type="button" className={entryMode === 'quick' ? 'is-active' : ''} onClick={() => setEntryMode('quick')}>إدخال سريع</button>
+            <button type="button" className={entryMode === 'full' ? 'is-active' : ''} onClick={() => {
+              if (quickFuelAmountDraft.trim() && !commitQuickFuelAmount()) {
+                quickFuelInputRef.current?.focus();
+                return;
+              }
+              if (quickExpenseAmountDraft.trim() && quickExpenseType) {
+                if (!commitQuickExpenseAmount()) {
+                  quickExpenseAmountInputRef.current?.focus();
+                  return;
                 }
-              />
-              <select
-                className="quick-entry-target-select"
-                value={quickTarget}
-                onChange={(e) => handleQuickTargetSelect(e.target.value as QuickTarget)}
-              >
-                <option value="vehicle">السيارة</option>
-                <option value="document">رقم المستند</option>
-                <option value="date">التاريخ</option>
-                <option value="driver">السائق</option>
-                <option value="route">خط السير</option>
-                <option value="currentOdometer">القراءة الحالية</option>
-                <option value="fuel">مصروف الوقود</option>
-                <option value="expenses">المصاريف</option>
-              </select>
-              <button type="button" className="quick-entry-commit-btn" onClick={commitQuickValue}>تثبيت</button>
-              {quickError && <span className="quick-entry-error">{quickError}</span>}
-            </div>
-            <div className="quick-entry-shortcuts">
-              <button
-                type="button"
-                className={`quick-entry-shortcut ${quickAutoAdvance ? 'is-active' : ''}`}
-                onClick={handleQuickAutoAdvanceOn}
-              >
-                التالي
-              </button>
-              {QUICK_TARGET_ORDER.filter(t => t !== 'expenses').map((target) => (
-                <button
-                  key={target}
-                  type="button"
-                  className={`quick-entry-shortcut ${quickTarget === target && !quickAutoAdvance ? 'is-active' : ''} ${quickCompletion.missing.includes(target) ? 'is-missing' : ''}`}
-                  onClick={() => handleQuickTargetSelect(target)}
-                >
-                  {target === 'vehicle' ? 'السيارة' :
-                   target === 'document' ? 'رقم المستند' :
-                   target === 'date' ? 'التاريخ' :
-                   target === 'driver' ? 'السائق' :
-                   target === 'route' ? 'خط السير' :
-                   target === 'currentOdometer' ? 'القراءة الحالية' :
-                   target === 'fuel' ? 'مصروف الوقود' : ''}
-                </button>
-              ))}
-              <button
-                type="button"
-                className={`quick-entry-shortcut quick-entry-shortcut-expenses ${quickTarget === 'expenses' && !quickAutoAdvance ? 'is-active' : ''}`}
-                onClick={() => handleQuickTargetSelect('expenses')}
-              >
-                المصاريف
-              </button>
-            </div>
-            {quickTarget === 'expenses' && (
-              <div className="quick-entry-expense-types">
-                {expenseFields.map((field) => (
-                  <button
-                    key={field.key}
-                    type="button"
-                    className={`quick-entry-expense-type ${quickExpenseKey === field.key ? 'is-active' : ''}`}
-                    onClick={() => setQuickExpenseKey(field.key)}
-                  >
-                    {field.label}
-                  </button>
-                ))}
-              </div>
-            )}
-            {quickTarget === 'vehicle' && quickVehicleResults.length > 0 && (
-              <div className="quick-entry-vehicle-results">
-                {quickVehicleResults.map((vehicle, index) => (
-                  <button
-                    key={vehicle.id}
-                    type="button"
-                    className={`quick-entry-vehicle-result ${quickVehicleHighlight === index ? 'is-highlighted' : ''}`}
-                    onClick={() => {
-                      selectEntryVehicle(vehicle.id);
-                      setQuickVehicleResults([]);
-                      setQuickInputValue('');
-                      flashQuickField('entry-vehicle-field');
-                      if (quickAutoAdvance) {
-                        const nextMissing = QUICK_TARGET_ORDER.find(t => !quickCompletion.filled.includes(t) && t !== 'vehicle');
-                        if (nextMissing) setQuickTarget(nextMissing);
-                      }
-                      quickInputRef.current?.focus();
-                    }}
-                  >
-                    <span className="quick-entry-vehicle-plate">{vehicle.plate}</span>
-                    <span className="quick-entry-vehicle-name">{vehicle.name}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-            <div className="quick-entry-progress">
-              <span className="quick-entry-progress-label">الاكتمال:</span>
-              <span className="quick-entry-progress-count">{quickCompletion.filled.length}/{quickCompletion.filled.length + quickCompletion.missing.length}</span>
-              {quickCompletion.missing.length > 0 && (
-                <span className="quick-entry-progress-missing">
-                  ناقص: {quickCompletion.missing.map((t) => {
-                    const labels: Record<QuickTarget, string> = {
-                      vehicle: 'السيارة', document: 'رقم المستند', date: 'التاريخ',
-                      driver: 'السائق', route: 'خط السير', currentOdometer: 'القراءة الحالية',
-                      fuel: 'مصروف الوقود', expenses: 'المصاريف'
-                    };
-                    return labels[t];
-                  }).join('، ')}
-                </span>
-              )}
-            </div>
+              } else if (quickExpenseAmountDraft.trim()) {
+                setQuickExpenseAmountDraft('');
+              }
+              setQuickExpensesMenuOpen(false);
+              setQuickExpenseType(null);
+              setEntryMode('full');
+            }}>النموذج الكامل</button>
           </div>
-          {/* نهاية شريط الإدخال السريع */}
-          <div className="entry-form-body">
+          {/* جدول الإدخال السريع */}
+          {entryMode === 'quick' && (
+            <div className="quick-table-wrapper" onKeyDown={(e) => {
+              if (e.key === 'Enter' && e.ctrlKey) {
+                e.preventDefault();
+                saveFromQuickTable(e);
+                return;
+              }
+
+              const target = e.target as HTMLElement;
+              const col = target.getAttribute('data-quick-col');
+              if (!col) return;
+
+              // التنقل بـ Enter أو Tab
+              if (e.key === 'Enter' || e.key === 'Tab') {
+                e.preventDefault();
+                const colOrder: string[] = ['vehicle', 'documentNumber', 'date', 'driver', 'route', 'currentOdometer', 'fuel', 'expenses'];
+                const currentIndex = colOrder.indexOf(col);
+                if (currentIndex === -1) return;
+
+                // خلية Vehicle: لو Enter، لازم نختار سيارة
+                if (col === 'vehicle' && e.key === 'Enter') {
+                  const matches = filterVehicles(quickVehicleSearch, data.vehicles);
+                  if (matches.length === 1) {
+                    selectEntryVehicle(matches[0].id);
+                    setQuickVehicleSearch('');
+                    setQuickCellError('');
+                    quickDocumentInputRef.current?.focus();
+                  } else if (matches.length === 0 && quickVehicleSearch.trim()) {
+                    setQuickCellError('لا توجد سيارة بهذا الاسم أو اللوحة');
+                  } else if (matches.length > 1) {
+                    setQuickCellError('أكتب أكتر عشان نختار سيارة واحدة بس');
+                  } else if (!entryForm.vehicleId) {
+                    setQuickCellError('اختر سيارة الأول');
+                  } else {
+                    // في سيارة محددة والبحث فاضي → انتقل
+                    quickDocumentInputRef.current?.focus();
+                  }
+                  return;
+                }
+
+                // خلية الوقود: تثبيت المبلغ قبل أي انتقال
+                if (col === 'fuel') {
+                  const hasFuelDraft = quickFuelAmountDraft.trim() !== '';
+                  if (e.shiftKey) {
+                    if (hasFuelDraft && !commitQuickFuelAmount()) {
+                      quickFuelInputRef.current?.focus();
+                      return;
+                    }
+                    quickCurrentOdometerInputRef.current?.focus();
+                    return;
+                  }
+                  if (hasFuelDraft && !commitQuickFuelAmount()) {
+                    quickFuelInputRef.current?.focus();
+                    return;
+                  }
+                  // Enter بمبلغ ناجح: يفضل في الخلية فاضيًا لمبلغ تاني
+                  if (hasFuelDraft && e.key === 'Enter') {
+                    quickFuelInputRef.current?.focus();
+                    return;
+                  }
+                  // Tab بعد التثبيت، أو Enter/Tab وهي فاضية: الانتقال للمصاريف
+                  quickExpensesBtnRef.current?.focus();
+                  return;
+                }
+                // خلية المصاريف: Enter يفتح قائمة الأنواع، وShift+Tab يرجع للوقود
+                if (col === 'expenses') {
+                  if (e.key === 'Tab' && e.shiftKey) {
+                    if (quickFuelAmountDraft.trim() && !commitQuickFuelAmount()) {
+                      quickExpensesBtnRef.current?.focus();
+                      return;
+                    }
+                    quickFuelInputRef.current?.focus();
+                    return;
+                  }
+                  if (e.key === 'Enter') {
+                    setQuickExpensesMenuOpen(true);
+                    setQuickExpenseType(null);
+                    setQuickExpenseHighlight(0);
+                    window.setTimeout(() => quickExpenseListRef.current?.focus(), 0);
+                  }
+                  // Tab للمغادرة: آخر خلية، يفضل التركيز هنا
+                  return;
+                }
+                // باقي الخلايا: Enter أو Tab → التالي
+                const nextIndex = e.shiftKey ? currentIndex - 1 : currentIndex + 1;
+                if (nextIndex >= 0 && nextIndex < colOrder.length) {
+                  const nextCol = colOrder[nextIndex];
+                  const refMap: Record<string, React.RefObject<HTMLInputElement>> = {
+                    vehicle: quickVehicleInputRef,
+                    documentNumber: quickDocumentInputRef,
+                    date: quickDateInputRef,
+                    driver: quickDriverInputRef,
+                    route: quickRouteInputRef,
+                    currentOdometer: quickCurrentOdometerInputRef,
+                    fuel: quickFuelInputRef,
+                  };
+                  refMap[nextCol]?.current?.focus();
+                }
+              }
+            }}>
+              {quickCellError && <div className="quick-table-error">{quickCellError}</div>}
+              <div className="quick-table-hint">Tab للخانة اللي بعدها · Enter للتثبيت والانتقال · Ctrl+Enter للحفظ</div>
+              <table className="quick-entry-table">
+                <thead>
+                  <tr>
+                    <th>السيارة</th>
+                    <th>رقم المستند</th>
+                    <th>التاريخ</th>
+                    <th>السائق</th>
+                    <th>خط السير</th>
+                    <th>القراءة السابقة</th>
+                    <th>القراءة الحالية</th>
+                    <th>المسافة</th>
+                    <th>اللترات</th>
+                    <th>مصروف الوقود</th>
+                    <th>المصاريف</th>
+                    <th>الإجمالي</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    {/* السيارة */}
+                    <td>
+                      <input
+                        data-quick-col="vehicle"
+                        ref={quickVehicleInputRef}
+                        type="text"
+                        value={quickVehicleSearch}
+                        onChange={(e) => setQuickVehicleSearch(e.target.value)}
+                        onBlur={() => {
+                          const matches = filterVehicles(quickVehicleSearch, data.vehicles);
+                          if (matches.length === 1) {
+                            selectEntryVehicle(matches[0].id);
+                            setQuickVehicleSearch('');
+                            setQuickCellError('');
+                            quickDocumentInputRef.current?.focus();
+                          } else if (matches.length === 0 && quickVehicleSearch.trim()) {
+                            setQuickCellError('لا توجد سيارة بهذا الاسم أو اللوحة');
+                          } else if (matches.length > 1) {
+                            setQuickCellError('اختر سيارة من النتائج');
+                          }
+                        }}
+                        placeholder={entryForm.vehicleId ? data.vehicles.find(v => v.id === entryForm.vehicleId)?.plate || '' : 'ابحث...'}
+                      />
+                    </td>
+                    {/* رقم المستند */}
+                    <td data-label="رقم المستند">
+                      <input
+                        data-quick-col="documentNumber"
+                        ref={quickDocumentInputRef}
+                        type="text"
+                        value={entryForm.documentNumber}
+                        onChange={(e) => setEntryForm(current => ({ ...current, documentNumber: e.target.value }))}
+                      />
+                    </td>
+                    {/* التاريخ */}
+                    <td data-label="التاريخ">
+                      <input
+                        data-quick-col="date"
+                        ref={quickDateInputRef}
+                        type="text"
+                        value={quickDateDraft || entryForm.date}
+                        onFocus={() => setQuickDateDraft(entryForm.date)}
+                        onChange={(e) => setQuickDateDraft(e.target.value)}
+                        onBlur={() => {
+                          const isoDate = parseEntryDateInput(quickDateDraft);
+                          if (isoDate) {
+                            setEntryForm(current => ({ ...current, date: formatEntryDateInput(isoDate) }));
+                            setQuickDateDraft('');
+                            setQuickCellError('');
+                          } else if (quickDateDraft.trim()) {
+                            setQuickCellError('صيغة التاريخ غير صحيحة');
+                          } else {
+                            setQuickDateDraft('');
+                          }
+                        }}
+                        placeholder="DD/MM/YYYY"
+                      />
+                    </td>
+                    {/* السائق */}
+                    <td data-label="السائق">
+                      <input
+                        data-quick-col="driver"
+                        ref={quickDriverInputRef}
+                        type="text"
+                        value={entryForm.driver}
+                        onChange={(e) => setEntryForm(current => ({ ...current, driver: e.target.value }))}
+                      />
+                    </td>
+                    {/* خط السير */}
+                    <td data-label="خط السير">
+                      <input
+                        data-quick-col="route"
+                        ref={quickRouteInputRef}
+                        type="text"
+                        value={entryForm.route}
+                        onChange={(e) => setEntryForm(current => ({ ...current, route: e.target.value }))}
+                      />
+                    </td>
+                    {/* القراءة السابقة -- محسوبة */}
+                    <td data-label="القراءة السابقة" className="quick-cell-computed">{entryForm.startOdometer || '—'}</td>
+                    {/* القراءة الحالية */}
+                    <td data-label="القراءة الحالية">
+                      <input
+                        data-quick-col="currentOdometer"
+                        ref={quickCurrentOdometerInputRef}
+                        type="text"
+                        value={quickCurrentOdometerDraft || entryForm.currentOdometer}
+                        onFocus={() => setQuickCurrentOdometerDraft(entryForm.currentOdometer)}
+                        onChange={(e) => setQuickCurrentOdometerDraft(e.target.value)}
+                        onBlur={() => {
+                          const val = quickCurrentOdometerDraft.trim();
+                          const curr = Number(val);
+                          const start = Number(entryForm.startOdometer);
+                          if (!val) {
+                            setQuickCurrentOdometerDraft('');
+                            return;
+                          }
+                          if (!Number.isFinite(curr) || curr < 0) {
+                            setQuickCellError('أدخل قراءة صحيحة');
+                            return;
+                          }
+                          if (curr < start) {
+                            setQuickCellError('القراءة الحالية لا يمكن أن تكون أقل من السابقة');
+                            return;
+                          }
+                          updateCurrentOdometer(val);
+                          setQuickCurrentOdometerDraft('');
+                          setQuickCellError('');
+                        }}
+                      />
+                    </td>
+                    {/* المسافة -- محسوبة */}
+                    <td data-label="المسافة" className="quick-cell-computed">
+                      {Number.isFinite(Number(entryForm.currentOdometer)) && Number.isFinite(Number(entryForm.startOdometer))
+                        ? (Number(entryForm.currentOdometer) - Number(entryForm.startOdometer)).toFixed(0)
+                        : '—'}
+                    </td>
+                    {/* اللترات -- محسوبة */}
+                    <td data-label="اللترات" className="quick-cell-computed">{entryForm.liters || '—'}</td>
+                    {/* مصروف الوقود -- خانة كتابة مبلغ */}
+                    <td data-label="مصروف الوقود">
+                      <input
+                        data-quick-col="fuel"
+                        ref={quickFuelInputRef}
+                        type="text"
+                        inputMode="decimal"
+                        value={quickFuelAmountDraft}
+                        onChange={(e) => setQuickFuelAmountDraft(e.target.value)}
+                        placeholder="مبلغ"
+                      />
+                      {(() => {
+                        const slices = splitAmountExpression(entryForm.fuelActualValue);
+                        const total = parseAmountExpression(entryForm.fuelActualValue);
+                        return slices.length > 0 && total !== null
+                          ? <span className="quick-cell-total" dir="ltr">{`${numberFormat.format(total)} (${slices.length})`}</span>
+                          : null;
+                      })()}
+                    </td>
+                    {/* المصاريف -- زر إضافة وقائمة الأنواع */}
+                    <td data-label="المصاريف" className="quick-expense-cell">
+                      <button
+                        type="button"
+                        data-quick-col="expenses"
+                        ref={quickExpensesBtnRef}
+                        onClick={() => {
+                          setQuickExpensesMenuOpen(true);
+                          setQuickExpenseType(null);
+                          setQuickExpenseHighlight(0);
+                          window.setTimeout(() => quickExpenseListRef.current?.focus(), 0);
+                        }}
+                      >+ مصروف</button>
+                      {(() => {
+                        const expenseTotals = Object.values(entryForm.expenses).map(v => parseAmountExpression(v) ?? 0);
+                        const expenseCount = Object.values(entryForm.expenses).filter(v => v.trim()).length;
+                        const expenseTotal = expenseTotals.reduce((sum, val) => sum + val, 0);
+                        return expenseCount > 0
+                          ? <span className="quick-cell-total" dir="ltr">{`${numberFormat.format(expenseTotal)} (${expenseCount})`}</span>
+                          : null;
+                      })()}
+                      {quickExpensesMenuOpen && (
+                        <div className={quickExpenseMenuAbove ? 'quick-expense-menu is-above' : 'quick-expense-menu'} ref={quickExpenseMenuRef} onBlur={(menuEvent) => {
+                          if (!menuEvent.currentTarget.contains(menuEvent.relatedTarget as Node | null)) {
+                            setQuickExpensesMenuOpen(false);
+                            setQuickExpenseType(null);
+                          }
+                        }}>
+                          {quickExpenseType ? (
+                            <div className="quick-expense-amount">
+                              <span>{expenseFields.find(field => field.key === quickExpenseType)?.label}</span>
+                              <input
+                                ref={quickExpenseAmountInputRef}
+                                type="text"
+                                inputMode="decimal"
+                                value={quickExpenseAmountDraft}
+                                onChange={(e) => setQuickExpenseAmountDraft(e.target.value)}
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Enter') {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    if (commitQuickExpenseAmount()) {
+                                      setQuickExpenseType(null);
+                                      setQuickExpenseHighlight(0);
+                                      window.setTimeout(() => quickExpenseListRef.current?.focus(), 0);
+                                    } else {
+                                      quickExpenseAmountInputRef.current?.focus();
+                                    }
+                                  } else if (e.key === 'Escape') {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    setQuickExpenseType(null);
+                                    setQuickExpenseAmountDraft('');
+                                    window.setTimeout(() => quickExpenseListRef.current?.focus(), 0);
+                                  }
+                                }}
+                                placeholder="مبلغ"
+                                autoFocus
+                              />
+                            </div>
+                          ) : (
+                            <div
+                              className="quick-expense-list"
+                              ref={quickExpenseListRef}
+                              tabIndex={-1}
+                              role="listbox"
+                              onKeyDown={(e) => {
+                                if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                                  e.preventDefault();
+                                  e.stopPropagation();
+                                  setQuickExpenseHighlight(current => expenseFields.length
+                                    ? (current + (e.key === 'ArrowDown' ? 1 : -1) + expenseFields.length) % expenseFields.length
+                                    : 0);
+                                } else if (e.key === 'Enter') {
+                                  e.preventDefault();
+                                  e.stopPropagation();
+                                  const field = expenseFields[quickExpenseHighlight >= 0 ? quickExpenseHighlight : 0];
+                                  if (field) {
+                                    setQuickExpenseType(field.key);
+                                    setQuickExpenseAmountDraft('');
+                                    window.setTimeout(() => quickExpenseAmountInputRef.current?.focus(), 0);
+                                  }
+                                } else if (e.key === 'Escape') {
+                                  e.preventDefault();
+                                  e.stopPropagation();
+                                  setQuickExpensesMenuOpen(false);
+                                  setQuickExpenseHighlight(-1);
+                                  quickExpensesBtnRef.current?.focus();
+                                }
+                              }}
+                            >
+                              {expenseFields.map((field, index) => {
+                                const fieldTotal = parseAmountExpression(entryForm.expenses[field.key]);
+                                const fieldCount = splitAmountExpression(entryForm.expenses[field.key]).length;
+                                return (
+                                  <button
+                                    type="button"
+                                    key={field.key}
+                                    className={index === quickExpenseHighlight ? 'is-highlighted' : ''}
+                                    onClick={() => {
+                                      setQuickExpenseType(field.key);
+                                      setQuickExpenseAmountDraft('');
+                                      window.setTimeout(() => quickExpenseAmountInputRef.current?.focus(), 0);
+                                    }}
+                                  >
+                                    <span>{field.label}</span>
+                                    {fieldTotal !== null && fieldCount > 0
+                                      ? <span dir="ltr" className="quick-expense-item-total">{`${numberFormat.format(fieldTotal)} (${fieldCount})`}</span>
+                                      : null}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </td>
+                    {/* الإجمالي -- محسوب */}
+                    <td data-label="الإجمالي" className="quick-cell-computed">
+                      {(() => {
+                        const fuelTotal = parseAmountExpression(entryForm.fuelActualValue) ?? 0;
+                        const expenseTotals = Object.values(entryForm.expenses).map(v => parseAmountExpression(v) ?? 0);
+                        const expenseTotal = expenseTotals.reduce((sum, val) => sum + val, 0);
+                        const grandTotal = Math.round(fuelTotal + expenseTotal);
+                        return grandTotal > 0 ? numberFormat.format(grandTotal) : '—';
+                      })()}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          )}
+          <div className="entry-form-body" style={{ display: entryMode === 'full' ? 'grid' : 'none' }}>
             <section className="entry-form-section">
               <div className="entry-section-title"><span>01</span><div><h3>بيانات العهدة</h3></div></div>
               <div className="entry-form-grid entry-trip-grid">
