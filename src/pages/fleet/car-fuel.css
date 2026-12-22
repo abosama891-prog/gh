@@ -1135,6 +1135,47 @@ html, body, #root {
 .entry-start-odometer-editable { font-weight: 700 !important; color: #243a34 !important; border: 1px solid #4b9985 !important; border-radius: 4px !important; background: #fff !important; }
 .entry-start-odometer-badge { display: inline-block; margin-right: 5px; padding: 1px 6px; border-radius: 3px; border: 1px solid #c9a44a; color: #7a5a0a; background: #fef9ec; font-size: calc(8px * var(--fleet-font-scale, 1)); font-weight: 700; vertical-align: middle; }
 .entry-field-error { display: block; margin-top: 3px; color: #b93c2c; font-size: calc(9px * var(--fleet-font-scale, 1)); }
+
+/* --- شريط الإدخال السريع --- */
+.quick-entry-bar { padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--surface-soft, #f5f7f5); }
+.quick-entry-row { display: flex; align-items: center; gap: 6px; }
+.quick-entry-input { flex: 1 1 auto; min-width: 0; height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: 4px; font: inherit; font-size: calc(12px * var(--fleet-font-scale, 1)); background: var(--surface, #fff); color: var(--ink); }
+.quick-entry-input:focus { border-color: var(--teal); outline: 2px solid color-mix(in srgb, var(--teal) 25%, transparent); }
+.quick-entry-target-select { height: 32px; padding: 0 8px; border: 1px solid var(--line); border-radius: 4px; font: inherit; font-size: calc(11px * var(--fleet-font-scale, 1)); background: var(--surface, #fff); color: var(--ink); cursor: pointer; }
+.quick-entry-commit-btn { height: 32px; padding: 0 12px; border: 0; border-radius: 4px; font: inherit; font-size: calc(11px * var(--fleet-font-scale, 1)); font-weight: 700; color: #fff; background: var(--teal, #087f72); cursor: pointer; }
+.quick-entry-commit-btn:hover { filter: brightness(1.05); }
+.quick-entry-error { margin-right: 8px; color: #b93c2c; font-size: calc(10px * var(--fleet-font-scale, 1)); }
+.quick-entry-shortcuts { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.quick-entry-shortcut { height: 22px; padding: 0 8px; border: 1px solid var(--line); border-radius: 3px; font: inherit; font-size: calc(11px * var(--fleet-font-scale, 1)); font-weight: 600; background: var(--surface, #fff); color: var(--ink-muted); cursor: pointer; transition: all 0.12s ease; }
+.quick-entry-shortcut:hover { border-color: var(--teal); color: var(--teal); }
+.quick-entry-shortcut.is-active { border-color: var(--teal); color: #fff; background: var(--teal); }
+.quick-entry-shortcut.is-missing { border-style: dashed; opacity: 0.85; }
+.quick-entry-shortcut-expenses { border-color: color-mix(in srgb, var(--section-accent, #9a682c) 40%, var(--line)); color: var(--section-accent, #9a682c); }
+.quick-entry-shortcut-expenses.is-active { border-color: var(--section-accent, #9a682c); color: #fff; background: var(--section-accent, #9a682c); }
+.quick-entry-expense-types { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; padding: 6px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface, #fff); }
+.quick-entry-expense-type { height: 24px; padding: 0 8px; border: 1px solid var(--line); border-radius: 3px; font: inherit; font-size: calc(10px * var(--fleet-font-scale, 1)); font-weight: 600; background: var(--surface-soft, #f5f5f5); color: var(--ink-muted); cursor: pointer; transition: all 0.12s ease; }
+.quick-entry-expense-type:hover { border-color: var(--teal); color: var(--teal); }
+.quick-entry-expense-type.is-active { border-color: var(--teal); color: #fff; background: var(--teal); }
+.quick-entry-vehicle-results { position: absolute; z-index: 10; top: 100%; right: 0; left: 0; display: flex; flex-direction: column; gap: 2px; max-height: 150px; margin-top: 4px; overflow-y: auto; border: 1px solid var(--line); border-radius: 4px; background: var(--surface, #fff); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+.quick-entry-vehicle-result { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border: 0; background: transparent; font: inherit; text-align: right; cursor: pointer; }
+.quick-entry-vehicle-result:hover, .quick-entry-vehicle-result.is-highlighted { background: var(--surface-soft, #f0f0f0); }
+.quick-entry-vehicle-plate { color: var(--teal); font-weight: 700; }
+.quick-entry-vehicle-name { color: var(--ink-muted); }
+.quick-entry-progress { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: calc(10px * var(--fleet-font-scale, 1)); color: var(--ink-muted); }
+.quick-entry-progress-label { font-weight: 600; }
+.quick-entry-progress-count { color: var(--teal); font-weight: 700; }
+.quick-entry-progress-missing { color: var(--ink-muted); opacity: 0.8; }
+/* تنوير الحقل بعد التثبيت */
+.quick-field-flash { animation: quick-flash-anim 0.8s ease-out; }
+@keyframes quick-flash-anim { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--teal) 40%, transparent); } 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--teal) 20%, transparent); } 100% { box-shadow: none; } }
+/* dark theme */
+.fleet-app.fleet-theme-dark .quick-entry-bar { background: var(--surface-soft); }
+.fleet-app.fleet-theme-dark .quick-entry-input, .fleet-app.fleet-theme-dark .quick-entry-target-select { background: var(--surface); color: var(--ink); border-color: var(--line); }
+.fleet-app.fleet-theme-dark .quick-entry-shortcut, .fleet-app.fleet-theme-dark .quick-entry-expense-type { background: var(--surface); color: var(--ink-muted); border-color: var(--line); }
+.fleet-app.fleet-theme-dark .quick-entry-shortcut.is-active, .fleet-app.fleet-theme-dark .quick-entry-expense-type.is-active { background: var(--teal); color: #fff; }
+.fleet-app.fleet-theme-dark .quick-entry-vehicle-results { background: var(--surface); border-color: var(--line); }
+.fleet-app.fleet-theme-dark .quick-entry-vehicle-result:hover, .fleet-app.fleet-theme-dark .quick-entry-vehicle-result.is-highlighted { background: var(--surface-soft); }
+
 /* dark theme overrides */
 .fleet-app.fleet-theme-dark .entry-start-odometer-edit-btn { border-color: var(--line); color: var(--inkSoft); background: var(--soft); }
 .fleet-app.fleet-theme-dark .entry-start-odometer-confirm-btn { background: #15635a; }
