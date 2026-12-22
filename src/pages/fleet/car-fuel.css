@@ -1121,8 +1121,8 @@ html, body, #root {
 .fleet-entry-page .entry-field-readonly input[readonly] { height: 27px; padding: 0 6px; border: 0; color: #435963; background: transparent; font-size: calc(12px * var(--fleet-font-scale, 1)); font-weight: 800; }
 .fleet-entry-page .entry-field-readonly .entry-field-help { margin-top: 1px; font-size: calc(8px * var(--fleet-font-scale, 1)); line-height: 1.25; }
 /* --- تعديل القراءة السابقة يدويًا --- */
-.entry-start-odometer-row { display: flex; align-items: center; gap: 5px; }
-.entry-start-odometer-row input { flex: 1; }
+.entry-start-odometer-row { width: 100%; min-width: 0; display: flex; align-items: center; gap: 5px; }
+.entry-start-odometer-row input { flex: 1 1 auto; min-width: 0; width: 100%; }
 .entry-start-odometer-edit-btn,
 .entry-start-odometer-confirm-btn,
 .entry-start-odometer-cancel-btn { flex: 0 0 auto; height: 27px; padding: 0 9px; border-radius: 4px; font: inherit; font-size: calc(10px * var(--fleet-font-scale, 1)); font-weight: 700; cursor: pointer; white-space: nowrap; }
