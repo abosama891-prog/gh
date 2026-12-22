@@ -1,4 +1,4 @@
-﻿html, body, #root {
+html, body, #root {
   max-width: 100vw;
   overflow-x: hidden;
   margin: 0;
@@ -846,13 +846,50 @@
 .entry-form-header button:focus-visible { outline: 2px solid var(--teal, #08786f); outline-offset: 2px; }
 .entry-form-header .entry-page-back { flex: 0 0 42px; min-width: 42px; padding: 0; }
 
-/* --- ط²ط± ط§ظ„طھط¨ط¯ظٹظ„ --- */
+/* --- زر التبديل --- */
 .entry-mode-toggle { display: inline-flex; gap: 4px; padding: 8px 18px; border-bottom: 1px solid var(--line); background: var(--surface-soft); align-self: flex-start; }
 .entry-mode-toggle button { flex: none; min-width: 90px; height: 36px; padding: 0 18px; border: 1px solid var(--line); border-radius: 6px; font: inherit; font-size: calc(12px * var(--fleet-font-scale, 1)); font-weight: 600; color: var(--ink-muted); background: var(--surface); cursor: pointer; transition: all 0.15s ease; }
 .entry-mode-toggle button:hover { border-color: var(--teal); color: var(--teal); }
 .entry-mode-toggle button.is-active { border-color: var(--teal); color: #fff; background: var(--teal); }
 
-/* --- ط¬ط¯ظˆظ„ ط§ظ„ط¥ط¯ط®ط§ظ„ ط§ظ„ط³ط±ظٹط¹ --- */
+/* --- شبكة كروت الإدخال السريع --- */
+.qc-wrapper { padding: 14px 18px; display: flex; flex-direction: column; gap: 12px; }
+.qc-progress { position: relative; height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.qc-progress-bar { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: var(--teal); transition: width .3s ease; }
+.qc-progress-label { display: block; margin-top: 4px; font-size: calc(10px * var(--fleet-font-scale,1)); color: var(--ink-muted); text-align: left; }
+.qc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.qc-card { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit; text-align: right; cursor: pointer; min-height: 72px; position: relative; transition: border-color .12s, box-shadow .12s; }
+.qc-card:hover { border-color: var(--teal); }
+.qc-card--active { border-color: var(--teal); box-shadow: 0 0 0 3px color-mix(in srgb, var(--teal) 20%, transparent); }
+.qc-card--locked { cursor: default; background: color-mix(in srgb, var(--surface-soft) 70%, var(--surface)); color: var(--ink-muted); }
+.qc-card--locked:hover { border-color: var(--line); }
+.qc-card--display { cursor: default; }
+.qc-card-icon { color: var(--teal); opacity: .75; }
+.qc-card-label { font-size: calc(10px * var(--fleet-font-scale,1)); font-weight: 700; color: var(--ink-muted); }
+.qc-card-value { font-size: calc(13px * var(--fleet-font-scale,1)); font-weight: 600; word-break: break-word; }
+.qc-card-value--empty { color: var(--ink-muted); font-weight: 400; font-style: italic; }
+.qc-card-check { position: absolute; top: 8px; left: 8px; color: var(--teal); }
+/* محرر */
+.qc-editor { padding: 12px 14px; border: 1.5px solid var(--teal); border-radius: 10px; background: var(--surface); }
+.qc-editor-header { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; }
+.qc-editor-title { font-size: calc(14px * var(--fleet-font-scale,1)); font-weight: 700; color: var(--teal); }
+.qc-editor-hint { font-size: calc(10px * var(--fleet-font-scale,1)); color: var(--ink-muted); }
+.qc-editor-error { margin-bottom: 6px; padding: 5px 10px; border-radius: 4px; color: #b93c2c; background: #fdecea; font-size: calc(11px * var(--fleet-font-scale,1)); }
+.qc-editor-row { display: flex; gap: 6px; align-items: stretch; }
+.qc-editor-input { flex: 1; height: 42px; padding: 0 12px; border: 1.5px solid var(--line); border-radius: 6px; font: inherit; font-size: calc(14px * var(--fleet-font-scale,1)); background: var(--surface); color: var(--ink); box-sizing: border-box; }
+.qc-editor-input:focus { border-color: var(--teal); outline: 3px solid color-mix(in srgb, var(--teal) 20%, transparent); }
+.qc-editor-commit { height: 42px; padding: 0 16px; border: 1.5px solid var(--teal); border-radius: 6px; background: var(--teal); color: #fff; font: inherit; font-size: calc(13px * var(--fleet-font-scale,1)); font-weight: 700; cursor: pointer; white-space: nowrap; }
+.qc-editor-cancel { height: 42px; padding: 0 12px; border: 1.5px solid var(--line); border-radius: 6px; background: transparent; color: var(--ink-muted); font: inherit; font-size: calc(13px * var(--fleet-font-scale,1)); cursor: pointer; }
+/* تذييل */
+.qc-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.qc-hint { font-size: calc(10px * var(--fleet-font-scale,1)); color: var(--ink-muted); }
+.qc-save-btn { height: 36px; padding: 0 20px; border: 1.5px solid var(--teal); border-radius: 6px; background: var(--teal); color: #fff; font: inherit; font-size: calc(13px * var(--fleet-font-scale,1)); font-weight: 700; cursor: pointer; }
+/* موبايل */
+@media (max-width: 600px) {
+  .qc-grid { grid-template-columns: 1fr 1fr; }
+  .qc-wrapper { padding: 10px; }
+}
+/* --- جدول الإدخال السريع --- */
 /* --- جدول الإدخال السريع --- */
 /* 1. حاوية الجدول: بلا تمرير أفقي */
 .quick-table-wrapper { padding: 15px 18px; overflow: visible; }
@@ -1006,7 +1043,7 @@
 .entry-form-section .entry-compact-field .entry-field-help { margin-top: 2px; font-size: calc(8px * var(--fleet-font-scale, 1)); }
 .fleet-entry-page .entry-editable-field > span::after,
 .fleet-entry-page .entry-editable-field > .entry-field-label::after {
-  content: "  âœژ ط¥ط¯ط®ط§ظ„";
+  content: "  âœژ إدخال";
   display: inline-block;
   margin-right: 6px;
   padding: 1px 5px;
@@ -1198,7 +1235,7 @@
 .fleet-entry-page .entry-field-readonly > span { margin-bottom: 2px; color: #63747d; font-size: calc(9px * var(--fleet-font-scale, 1)); }
 .fleet-entry-page .entry-field-readonly input[readonly] { height: 27px; padding: 0 6px; border: 0; color: #435963; background: transparent; font-size: calc(12px * var(--fleet-font-scale, 1)); font-weight: 800; }
 .fleet-entry-page .entry-field-readonly .entry-field-help { margin-top: 1px; font-size: calc(8px * var(--fleet-font-scale, 1)); line-height: 1.25; }
-/* --- طھط¹ط¯ظٹظ„ ط§ظ„ظ‚ط±ط§ط،ط© ط§ظ„ط³ط§ط¨ظ‚ط© ظٹط¯ظˆظٹظ‹ط§ --- */
+/* --- تعديل القراءة السابقة يدويًا --- */
 .entry-start-odometer-row { width: 100%; min-width: 0; display: flex; align-items: center; gap: 5px; }
 .entry-start-odometer-row input { flex: 1 1 auto; min-width: 0; width: 100%; }
 .entry-start-odometer-edit-btn,
@@ -2183,10 +2220,10 @@
   .fleet-entry-page .entry-date-picker-button { width: 38px; min-width: 38px; height: 42px; }
 
 /* ========================================
-   FIX: ط¹ط±ط¶ ط§ظ„ط£ط¹ظ…ط¯ط© ظˆط§ظ„طھط®ط·ظٹط· + ط¹ط±ط¶ ط§ظ„ظ…ظˆط¨ط§ظٹظ„
+   FIX: عرض الأعمدة والتخطيط + عرض الموبايل
    ======================================== */
 
-/* 1. ط¹ط±ط¶ ط§ظ„ط£ط¹ظ…ط¯ط© ظˆط§ظ„طھط®ط·ظٹط· */
+/* 1. عرض الأعمدة والتخطيط */
 .fleet-detail-ledger {
   width: 100% !important;
   min-width: 0 !important;
@@ -2210,7 +2247,7 @@
   width: 80px !important;
 }
 
-/* 2. ط¹ط±ط¶ ط§ظ„ظ…ظˆط¨ط§ظٹظ„ (ط£ظ‚ظ„ ظ…ظ† 768px) */
+/* 2. عرض الموبايل (أقل من 768px) */
 @media (max-width: 768px) {
   .fleet-detail-ledger {
     display: block !important;
@@ -2302,10 +2339,10 @@
 }
 
 /* ========================================
-   FIX: ظƒط±ظˆطھ ط§ظ„طµظپط­ط© ط§ظ„ط±ط¦ظٹط³ظٹط© (ظ†ط¸ط±ط© ط¹ط§ظ…ط©) - fleet-metric
+   FIX: كروت الصفحة الرئيسية (نظرة عامة) - fleet-metric
    ======================================== */
 
-/* 1. طھطµط­ظٹط­ طھط¨ط§ط¹ط¯ ط§ظ„ظ†طµ ط¯ط§ط®ظ„ ط§ظ„ظƒط±طھ (ط§ظ„ط¹ظ†ظˆط§ظ† ط§ظ„ظپط±ط¹ظٹ + ط§ظ„ط±ظ‚ظ… + ط§ظ„ظˆطµظپ) */
+/* 1. تصحيح تباعد النص داخل الكرت (العنوان الفرعي + الرقم + الوصف) */
 .fleet-metric {
   display: flex;
   flex-direction: column;
@@ -2314,7 +2351,7 @@
   line-height: 1.4;
 }
 
-/* ط§ظ„ط¹ظ†ظˆط§ظ† ط§ظ„ظپط±ط¹ظٹ (ظ…ط«ظ„ "ظ…ظ„ط®طµ ط§ظ„ط£ط¯ط§ط،طŒ ط£ظƒطھظˆط¨ط± ظ¢ظ ظ¢ظ¦") */
+/* العنوان الفرعي (مثل "ملخص الأداء، أكتوبر ٢٠٢٦") */
 .fleet-metric > span {
   display: block;
   margin-bottom: 6px;
@@ -2324,7 +2361,7 @@
   white-space: nowrap;
 }
 
-/* ط§ظ„ط±ظ‚ظ… ط§ظ„ط±ط¦ظٹط³ظٹ */
+/* الرقم الرئيسي */
 .fleet-metric strong {
   display: block;
   margin-top: 4px;
@@ -2333,7 +2370,7 @@
   word-wrap: break-word;
 }
 
-/* ط§ظ„ظˆطµظپ ط§ظ„ظ†طµظٹ طھط­طھ ط§ظ„ط±ظ‚ظ… */
+/* الوصف النصي تحت الرقم */
 .fleet-metric p {
   margin-top: 6px;
   line-height: 1.4;
@@ -2345,13 +2382,13 @@
   overflow: hidden;
 }
 
-/* 2. طھظˆط­ظٹط¯ ط§ظ„ط¹ظ†ط§ظˆظٹظ† ظˆط§ظ„ط³ظ‡ظ… (>) ط¹ظ„ظ‰ ط§ظ„ظٹظ…ظٹظ† */
+/* 2. توحيد العناوين والسهم (>) على اليمين */
 .fleet-section-heading {
   align-items: center;
   justify-content: space-between;
 }
 
-/* 3. طھط­ط³ظٹظ† ط§ظ„طھط¨ط§ظٹظ† ظ„ظ„ظƒط±طھ ط§ظ„ط£ط­ظ…ط± (ظ…ظ„ط®طµ ط§ظ„ظ…طµط±ظˆظپط§طھ / ط§ظ„ط·ط±ظ‚) */
+/* 3. تحسين التباين للكرت الأحمر (ملخص المصروفات / الطرق) */
 .fleet-home-section-routes .fleet-metric {
   border-top-color: #c0392b !important;
 }
@@ -2363,7 +2400,7 @@
   opacity: 1 !important;
 }
 
-/* 4. ط§ظ„طھط£ظƒط¯ ظ…ظ† ط¸ظ‡ظˆط± ط§ظ„ط¹ظ†ط§ظˆظٹظ† ط§ظ„ظپط±ط¹ظٹط© ط¨ظˆط¶ظˆط­ */
+/* 4. التأكد من ظهور العناوين الفرعية بوضوح */
 .fleet-home-section-overview .fleet-metric > span,
 .fleet-home-section-vehicles .fleet-metric > span,
 .fleet-home-section-entries .fleet-metric > span,
@@ -2400,7 +2437,7 @@
   .fleet-entry-page .entry-clear-button,
   .fleet-entry-page .entry-save-button { min-height: 38px; padding-inline: 10px; font-size: calc(11px * var(--fleet-font-scale, 1)); }
 }
-/* --- ط§ظ„ط­ظ„ ط§ظ„ظ†ظ‡ط§ط¦ظٹ ظ„ظƒط§ط±طھ ط±ظ‚ظ… ط§ظ„ظ…ط³طھظ†ط¯ (ظ…ظ„ظ…ظˆظ… ظپظٹ ط§ظ„ظ†طµ) --- */
+/* --- الحل النهائي لكارت رقم المستند (ملموم في النص) --- */
 @media (max-width: 768px) {
   .ledger-card-summary,
   button.ledger-card-summary {
@@ -2434,7 +2471,7 @@
     margin: 0 !important;
   }
 }
-/* --- ط¥طµظ„ط§ط­ ط§ظ„ظƒط§ط±طھ ط§ظ„ط£ط­ظ…ط± (ظ…ظ„ط®طµ ط§ظ„ط§ظ†ط­ط±ط§ظپط§طھ) ط¹ظ„ظ‰ ط§ظ„ظ…ظˆط¨ط§ظٹظ„ --- */
+/* --- إصلاح الكارت الأحمر (ملخص الانحرافات) على الموبايل --- */
 @media (max-width: 768px) {
   .deviation-summary-titlebar {
     display: flex !important;
@@ -2460,7 +2497,7 @@
     flex: 0 0 auto !important;
   }
 }
-/* --- ظƒط§ط±طھ ظ…ظ„ط®طµ ط£ط±ظ‚ط§ظ… ط§ظ„ظ…ط³طھظ†ط¯ط§طھ (ط³ط¬ظ„ ط§ظ„طھط¹ط¨ط¦ط©) --- */
+/* --- كارت ملخص أرقام المستندات (سجل التعبئة) --- */
 .doc-summary-card {
   display: flex;
   gap: 12px;
@@ -2496,17 +2533,17 @@
     font-size: calc(17px * var(--fleet-font-scale, 1));
   }
 }
-/* طھظ„ظˆظٹظ† ط£ط±ظ‚ط§ظ… ظƒط§ط±طھ ط§ظ„ظ…ط³طھظ†ط¯ط§طھ */
-/* طھظ„ظˆظٹظ† ط¢ط®ط± ط±ظ‚ظ… ظ…ط³طھظ†ط¯ (ط§ظ„ط£ط®ط¶ط±) */
+/* تلوين أرقام كارت المستندات */
+/* تلوين آخر رقم مستند (الأخضر) */
 .doc-summary-card > div:first-child .doc-summary-value {
-  color: #087f5b !important; /* ظ„ظˆظ† ط£ط®ط¶ط± ط؛ط§ظ…ظ‚ */
+  color: #087f5b !important; /* لون أخضر ط؛امق */
 }
 
-/* طھظ„ظˆظٹظ† ط§ظ„ظ…ط³طھظ†ط¯ ط§ظ„ط³ط§ط¨ظ‚ (ط§ظ„ط±ظ…ط§ط¯ظٹ/ط§ظ„ط£ط²ط±ظ‚) */
+/* تلوين المستند السابق (الرمادي/الأزرق) */
 .doc-summary-card > div:last-child .doc-summary-value {
-  color: #495057 !important; /* ظ„ظˆظ† ط±ظ…ط§ط¯ظٹ ط؛ط§ظ…ظ‚ */
+  color: #495057 !important; /* لون رمادي ط؛امق */
 }
-/* --- ط§ظ„ط¨ظٹط§ظ† ط§ظ„ظٹظˆظ…ظٹ: ط¬ط¯ظˆظ„ ط§ط­طھط±ط§ظپظٹ + ظƒط±ظˆطھ ظ…ظˆط¨ط§ظٹظ„ --- */
+/* --- البيان اليومي: جدول احترافي + كروت موبايل --- */
 .daily-stmt-board { margin-top: 18px; padding: 16px; border: 1px solid var(--line, #d9e2dc); border-radius: 14px; background: var(--surface-soft, #f4f8f6); }
 .daily-stmt-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
 .daily-stmt-count { margin-inline-start: auto; color: var(--muted, #687a73); font-size: calc(12px * var(--fleet-font-scale, 1)); font-weight: 700; }
@@ -2541,7 +2578,7 @@
   .daily-stmt-form-grid { grid-template-columns: 1fr; }
   .daily-stmt-board { padding: 12px; }
 }
-/* --- طھظˆط­ظٹط¯ ط§ظ„ظ‡ظˆظٹط© ط§ظ„ط¨طµط±ظٹط©: ط§ظ„ظƒط±ظˆطھ + ط§ظ„ظپظˆطھط± --- */
+/* --- توحيد الهوية البصرية: الكروت + الفوتر --- */
 .fleet-brand-copy small { color: #6c757d; letter-spacing: 1px; }
 .fleet-home-hero { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 6px 0 14px; text-align: center; }
 .fleet-home-logo { width: 100px; max-width: 60vw; height: auto; display: block; }
