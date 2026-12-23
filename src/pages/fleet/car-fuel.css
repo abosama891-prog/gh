@@ -2536,12 +2536,12 @@ html, body, #root {
 /* تلوين أرقام كارت المستندات */
 /* تلوين آخر رقم مستند (الأخضر) */
 .doc-summary-card > div:first-child .doc-summary-value {
-  color: #087f5b !important; /* لون أخضر ط؛امق */
+  color: #087f5b !important; /* لون أخضر غامق */
 }
 
 /* تلوين المستند السابق (الرمادي/الأزرق) */
 .doc-summary-card > div:last-child .doc-summary-value {
-  color: #495057 !important; /* لون رمادي ط؛امق */
+  color: #495057 !important; /* لون رمادي غامق */
 }
 /* --- البيان اليومي: جدول احترافي + كروت موبايل --- */
 .daily-stmt-board { margin-top: 18px; padding: 16px; border: 1px solid var(--line, #d9e2dc); border-radius: 14px; background: var(--surface-soft, #f4f8f6); }

@@ -216,7 +216,7 @@ const themePresets = {
   },
   'warm-luxury': {
     label: 'برتقالي',
-    emoji: 'ًںڑڑ',
+    emoji: '🚚',
     description: 'برتقالي حيوي + رمادي ثلجي',
     background: '#f8fafc',
     surface: '#ffffff',
@@ -435,7 +435,7 @@ const compactExpenseHeaders: Record<keyof ExpenseBreakdown, string> = {
   tolls: 'كارتة',
   traffic: 'مرور',
   violations: 'مخالفات',
-  carWash: 'ط؛سيل',
+  carWash: 'غسيل',
   tireExpenses: 'كاوتش',
   oilChange: 'زيت',
   transport: 'نقل',
@@ -486,7 +486,7 @@ const normalizeTemplateHeaders = (headers: string[]) => {
     if (!header) return;
     const trimmed = header.trim();
     const isWorksheetTitle = /^(سجل السيارة|قالب مصروفات السيارة|كشف الحركة|قالب|بيانات السيارة)/i.test(trimmed)
-      && /[-â€“â€”]/.test(trimmed);
+      && /[-–—]/.test(trimmed);
     if (isWorksheetTitle) return;
     if (seenHeaders.has(trimmed)) return;
     seenHeaders.add(trimmed);
@@ -841,9 +841,9 @@ const MonthYearPicker: React.FC<MonthYearPickerProps> = ({
           كل الأشهر
         </button>}
         <div className="ledger-month-picker-header">
-          <button type="button" aria-label="السنة السابقة" onClick={() => setYear((currentYear) => currentYear - 1)}>â€¹</button>
+          <button type="button" aria-label="السنة السابقة" onClick={() => setYear((currentYear) => currentYear - 1)}>‹</button>
           <strong>{year}</strong>
-          <button type="button" aria-label="السنة التالية" onClick={() => setYear((currentYear) => currentYear + 1)}>â€؛</button>
+          <button type="button" aria-label="السنة التالية" onClick={() => setYear((currentYear) => currentYear + 1)}>›</button>
         </div>
         <div className="ledger-month-picker-months">
           {monthNames.map((month, index) => {
@@ -1154,9 +1154,9 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
       const currentOdometer = value;
       const start = Number(current.startOdometer);
       const curr = Number(currentOdometer);
-      const liters = current.vehicleId && Number.isFinite(start) && Number.isFinite(curr)
+      const liters = current.vehicleId && Number.isFinite(start) && Number.isFinite(curr) && curr >= start
         ? calculateFuelLiters(current.vehicleId, start, curr).toFixed(1)
-        : current.liters;
+        : '';
       return { ...current, currentOdometer, liters };
     });
   }, []);
@@ -1857,7 +1857,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     try {
       const ExcelJS = (await import('exceljs')).default;
       const workbook = new ExcelJS.Workbook();
-      workbook.creator = 'مراقبة سيارات شركة أبو ط؛الي';
+      workbook.creator = 'مراقبة سيارات شركة أبو غالي';
       workbook.subject = 'خط سير السيارات اليومي';
       const worksheet = workbook.addWorksheet(routeDateFilter, { views: [{ rightToLeft: true, showGridLines: false, state: 'frozen', ySplit: 2 }] });
       worksheet.columns = [
@@ -1995,7 +1995,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
         lastSyncedFleetFingerprintRef.current = nextFingerprint;
         cloudFleetFingerprintRef.current = result.newFingerprint;
       } else if (result.status === 'conflict') {
-        // وقف كل حفظ سحابي لاحق â€” البيانات المحلية سليمة
+        // وقف كل حفظ سحابي لاحق — البيانات المحلية سليمة
         setCloudSyncState('conflict');
         setNoticeIsError(true);
         setNotice('⚠️ يوجد نسخة أحدث للبيانات على السحابة من جهاز آخر. تم إيقاف الحفظ السحابي حمايةً لبياناتك. أعد تحميل الصفحة لاسترجاع النسخة الأحدث.');
@@ -2961,14 +2961,14 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     const priorEntry = priorEntries.length > 0
       ? priorEntries.reduce((best, item) => {
           if (item.date !== best.date) return item.date > best.date ? item : best;
-          // نفس التاريخ â€” رتّب بـ createdAt لو كلاهما موجود
+          // نفس التاريخ — رتّب بـ createdAt لو كلاهما موجود
           if (item.createdAt && best.createdAt) {
             return item.createdAt > best.createdAt ? item : best;
           }
-          // أحدهما بدون createdAt â€” نفضّل الموجود createdAt لأنه محفوظ بوضوح
+          // أحدهما بدون createdAt — نفضّل الموجود createdAt لأنه محفوظ بوضوح
           if (item.createdAt && !best.createdAt) return item;
           if (!item.createdAt && best.createdAt) return best;
-          // كلاهما بدون createdAt â€” أعلى عداد كحد أدنى
+          // كلاهما بدون createdAt — أعلى عداد كحد أدنى
           return item.currentOdometer > best.currentOdometer ? item : best;
         }, priorEntries[0])
       : null;
@@ -3192,7 +3192,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
       throw new Error('لا يمكن إنشاء القائمة المنسدلة لوجود أرقام لوحات مكررة. صحح أرقام اللوحات أولًا.');
     }
     const workbook = new ExcelJS.Workbook();
-    workbook.creator = 'مراقبة سيارات شركة أبو ط؛الي';
+    workbook.creator = 'مراقبة سيارات شركة أبو غالي';
     workbook.subject = 'قالب بيانات ومصروفات جميع السيارات';
     workbook.calcProperties.fullCalcOnLoad = true;
 
@@ -3531,7 +3531,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     console.info('Exporting Single Vehicle Template');
     const ExcelJS = (await import('exceljs')).default;
     const workbook = new ExcelJS.Workbook();
-    workbook.creator = 'مراقبة سيارات شركة أبو ط؛الي';
+    workbook.creator = 'مراقبة سيارات شركة أبو غالي';
     workbook.subject = `قالب مصروفات السيارة ${selectedSummary.vehicle.plate}`;
     workbook.calcProperties.fullCalcOnLoad = true;
     const info = workbook.addWorksheet('بيانات السيارة', { views: [{ rightToLeft: true, showGridLines: false }] });
@@ -3946,7 +3946,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     }
     if (current < start) {
       setEntryFormError(startOdometerManuallySet
-        ? 'القراءة السابقة المعدّلة يدويًا أكبر من القراءة الحالية â€” راجع القيمة قبل الحفظ'
+        ? 'القراءة السابقة المعدّلة يدويًا أكبر من القراءة الحالية — راجع القيمة قبل الحفظ'
         : 'العداد الحالي يجب أن يكون أكبر من أو يساوي بداية العداد');
       return;
     }
@@ -4032,7 +4032,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     setNoticeIsError(false);
     if (editingEntryId) recordAudit('edit', `تعبئة ${entry.documentNumber} للسيارة ${vehicle?.plate ?? ''} بتاريخ ${formatDateArabic(entry.date)}`);
     if (newDeviationNotification && isFirebaseConfigured) {
-      // الحفظ السحابي يتم عبر useEffect المحمي â€” نرسل الإشعار فقط
+      // الحفظ السحابي يتم عبر useEffect المحمي — نرسل الإشعار فقط
       void publishDeviationNotification(newDeviationNotification)
         .catch((error: unknown) => {
           console.error('Failed to publish fuel deviation notification', error);
@@ -4344,7 +4344,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
   return (
     <main className={`fleet-app fleet-font-${fontSizeKey}${themeKey === 'dark-premium' ? ' fleet-theme-dark' : ''}${selectedSummary ? ' fleet-app-detail' : ''}${tab === 'home' ? ' fleet-app-home' : ''}`} dir="rtl" style={{ '--teal': theme.accent, '--theme-heading': theme.heading, '--ink': theme.ink, '--muted': theme.inkMuted, '--line': theme.line, '--surface': theme.surface, '--surface-soft': theme.soft, '--app-background': theme.background, '--accent-dark': theme.accentDark, '--accent-soft': theme.accentSoft, '--font-heading': theme.fontHeading } as React.CSSProperties}>
       {updateAvailable && <div className="fleet-update-banner" role="alert">
-        <span className="fleet-update-icon" aria-hidden="true">ًں”„</span>
+        <span className="fleet-update-icon" aria-hidden="true">🔄</span>
         <div className="fleet-update-text">
           <strong>يوجد تحديث جديد</strong>
           <small>نسخة أحدث من التطبيق جاهزة للتثبيت</small>
@@ -4447,7 +4447,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                       onClick={() => toggleNotificationDetails(notification.id)}
                     >
                       <span className="fleet-notification-item-icon">{refreshingNotificationId === notification.id ? <RefreshCw size={14} aria-hidden="true" /> : <Bell size={14} aria-hidden="true" />}</span>
-                      <strong>{isFleetUpdateNotification(notification) ? notification.title : notification.deviation > 250 ? `انحراف خطر â€” السيارة ${notification.plate}` : `تحذير انحراف â€” السيارة ${notification.plate}`}</strong>
+                      <strong>{isFleetUpdateNotification(notification) ? notification.title.replace(/\u00e2\u20ac\u201d/g, '—') : notification.deviation > 250 ? `انحراف خطر — السيارة ${notification.plate}` : `تحذير انحراف — السيارة ${notification.plate}`}</strong>
                       <ChevronDown className="fleet-notification-chevron" size={16} aria-hidden="true" />
                     </button>
                     {isExpanded && <div className="fleet-notification-item-details">
@@ -4522,7 +4522,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
         </div>
       </header>
 
-      {tab === 'home' ? <><div className="fleet-home-hero"><img className="fleet-home-logo" src="/logo.png" alt="شعار أبو ط؛الي" onError={(event) => { const img = event.currentTarget; img.style.display = 'none'; }} /></div><nav className={`fleet-tabs fleet-tabs-home${currentUser.role === 'viewer' ? ' fleet-tabs-home-viewer' : ''}`} aria-label="أقسام متابعة السيارات">
+      {tab === 'home' ? <><div className="fleet-home-hero"><img className="fleet-home-logo" src="/logo.png" alt="شعار أبو غالي" onError={(event) => { const img = event.currentTarget; img.style.display = 'none'; }} /></div><nav className={`fleet-tabs fleet-tabs-home${currentUser.role === 'viewer' ? ' fleet-tabs-home-viewer' : ''}`} aria-label="أقسام متابعة السيارات">
         {homeNavigationTiles.map(({ key, label, description, Icon }) => (
           <button key={key} type="button" className={`fleet-home-section fleet-home-section-${key}`} onClick={() => {
             setTab(key);
@@ -4540,7 +4540,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
       </nav> : null}
       {notice && <button className={`fleet-notice${noticeIsError ? ' is-error'  : ''}`} type="button" onClick={() => { setNotice(''); setNoticeIsError(false); }}>{notice}<span>×</span></button>}
       {(cloudSyncState === 'conflict' || routesSyncState === 'conflict') && <div className="fleet-conflict-banner" role="alert">
-        <span>⚠️ توقف الحفظ السحابي â€” يوجد تحديث أحدث من جهاز آخر. بياناتك المحلية محفوظة ولم تُمسح.</span>
+        <span>⚠️ توقف الحفظ السحابي — يوجد تحديث أحدث من جهاز آخر. بياناتك المحلية محفوظة ولم تُمسح.</span>
         <button type="button" className="fleet-conflict-export" onClick={exportLocalDataAsJson}>تصدير نسخة احتياطية JSON</button>
         <span className="fleet-conflict-hint">لاسترجاع النسخة السحابية: صدّر نسخة احتياطية أولاً ثم أعد تحميل الصفحة.</span>
       </div>}
@@ -4554,7 +4554,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
         <div className="fleet-user-table-wrap"><table className="fleet-table fleet-user-table">
           <thead><tr><th>كلمة المرور</th><th>اسم الموظف</th><th>الحالة</th><th>إجراءات</th></tr></thead>
           <tbody>{guests.map((guest) => <tr key={guest.id}>
-            <td><strong dir="ltr" aria-label="كلمة المرور مخفية">â€¢â€¢â€¢â€¢â€¢â€¢</strong></td>
+            <td><strong dir="ltr" aria-label="كلمة المرور مخفية">••••••</strong></td>
             <td><strong>{guest.employeeName}</strong></td>
             <td><button type="button" className={`fleet-user-status${guest.active ? ' is-active' : ''}`} onClick={() => void toggleGuestActive(guest)}>{guest.active ? 'نشط' : 'موقوف'}</button></td>
             <td className="fleet-user-actions">
@@ -4686,10 +4686,10 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                       return <tr key={log.id}>
                         <td>{new Intl.DateTimeFormat('ar-EG', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(log.timestamp))}</td>
                         <td>{log.driver}</td>
-                        <td>{vehicle?.plate || 'â€”'}</td>
-                        <td>{log.note || 'â€”'}</td>
+                        <td>{vehicle?.plate || '—'}</td>
+                        <td>{log.note || '—'}</td>
                         <td dir="ltr">{log.latitude.toFixed(6)}, {log.longitude.toFixed(6)}</td>
-                        <td>{log.accuracy === undefined ? 'â€”' : `${Math.round(log.accuracy)} م`}</td>
+                        <td>{log.accuracy === undefined ? '—' : `${Math.round(log.accuracy)} م`}</td>
                       </tr>;
                     })}</tbody>
                   </table>
@@ -4806,9 +4806,9 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                   const deviation = entryDeviation(entry, fuelAllowanceRate(data), liters);
                   return <tr key={entry.id} className="fleet-vehicle-tone" style={vehicleToneStyle(entry.vehicleId, data.vehicles, normalizeVehicleTypeColors(data.vehicleTypeColors))}>
                     <td className="ledger-index">{numberFormat.format(index + 1)}</td>
-                    <td>{entry.documentNumber || 'â€”'}</td>
-                    <td className="ledger-plate">{vehicle ? <button type="button" className="ledger-vehicle-link" onClick={() => { setSelectedVehicleId(vehicle.id); setTab('vehicles'); }}>{vehicle.plate}</button> : 'â€”'}</td>
-                    <td>{entry.driver || vehicle?.driver || 'â€”'}</td>
+                    <td>{entry.documentNumber || '—'}</td>
+                    <td className="ledger-plate">{vehicle ? <button type="button" className="ledger-vehicle-link" onClick={() => { setSelectedVehicleId(vehicle.id); setTab('vehicles'); }}>{vehicle.plate}</button> : '—'}</td>
+                    <td>{entry.driver || vehicle?.driver || '—'}</td>
                     <td>{formatDateArabic(entry.date)}</td>
                     <td>{numberFormat.format(entry.startOdometer)}</td>
                     <td>{numberFormat.format(entry.currentOdometer)}</td>
@@ -5156,10 +5156,10 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
               <tbody>{selectedEntryDetails.map(({ entry, distance, actualFuelValue, deviation, accumulated, totalCost }) => {
                 const liters = litersForEntry(entry, selectedSummary.vehicle);
                 const values = new Map<DetailColumnKey, React.ReactNode>([
-                  ['documentNumber', entry.documentNumber || 'â€”'],
+                  ['documentNumber', entry.documentNumber || '—'],
                   ['date', formatDateArabic(entry.date)],
-                  ['driver', entry.driver || selectedSummary.vehicle.driver || 'â€”'],
-                  ['route', entry.route || 'â€”'],
+                  ['driver', entry.driver || selectedSummary.vehicle.driver || '—'],
+                  ['route', entry.route || '—'],
                   ['startOdometer', numberFormat.format(entry.startOdometer)],
                   ['currentOdometer', numberFormat.format(entry.currentOdometer)],
                   ['distance', `${numberFormat.format(distance)} كم`],
@@ -5181,7 +5181,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                         else next.add(cardKey);
                         return next;
                       })}>
-                        <span className="ledger-card-document">مستند {entry.documentNumber || 'â€”'}</span>
+                        <span className="ledger-card-document">مستند {entry.documentNumber || '—'}</span>
                         <span className={`ledger-card-deviation ${deviationClass(deviation)}`}>الانحراف: {currencyFormat.format(deviation)}</span>
                         <ChevronDown aria-hidden="true" />
                       </button>
@@ -5289,8 +5289,8 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
           setIsClearEntriesConfirmationOpen(true);
         }}><Trash2 size={14} aria-hidden="true" /></button>}</div></div><span className="entries-count">عرض آخر {latestEntries.length} من {data.entries.length} حركة</span></div>
         <div className="doc-summary-card">
-          <div className="doc-summary-item"><span className="doc-summary-label">آخر رقم مستند</span><strong className="doc-summary-value">{data.entries[0]?.documentNumber || 'â€”'}</strong></div>
-          <div className="doc-summary-item"><span className="doc-summary-label">المستند السابق</span><strong className="doc-summary-value">{data.entries[1]?.documentNumber || 'â€”'}</strong></div>
+          <div className="doc-summary-item"><span className="doc-summary-label">آخر رقم مستند</span><strong className="doc-summary-value">{data.entries[0]?.documentNumber || '—'}</strong></div>
+          <div className="doc-summary-item"><span className="doc-summary-label">المستند السابق</span><strong className="doc-summary-value">{data.entries[1]?.documentNumber || '—'}</strong></div>
         </div>
         <div className="entries-actions">
           {canEditFleet && <>
@@ -5348,7 +5348,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
             const deviation = entryDeviation(entry, fuelAllowanceRate(data), liters);
             const cells: Record<EntryColumnKey, React.ReactNode> = {
               date: formatDateArabic(entry.date),
-              documentNumber: entry.documentNumber || 'â€”',
+              documentNumber: entry.documentNumber || '—',
               vehicle: <><strong>{vehicle?.name || 'سيارة محذوفة'}</strong><small>{vehicle?.plate}</small></>,
               startOdometer: numberFormat.format(entry.startOdometer),
               currentOdometer: numberFormat.format(entry.currentOdometer),
@@ -5368,7 +5368,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                   else next.add(cardKey);
                   return next;
                 })}>
-                  <span className="ledger-card-document">مستند {entry.documentNumber || 'â€”'}</span>
+                  <span className="ledger-card-document">مستند {entry.documentNumber || '—'}</span>
                   <span className={`ledger-card-deviation ${deviationClass(deviation)}`}>الانحراف: {currencyFormat.format(deviation)}</span>
                   <ChevronDown aria-hidden="true" />
                 </button>
@@ -5383,7 +5383,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
         </tbody></table></div>
       </section>}
 
-      <footer className="fleet-footer"><div className="floating-text"><span><strong style={{ color: '#e67e22' }}>مراقبة</strong> <strong style={{ color: '#2980b9' }}>سيارات</strong> <strong style={{ color: '#27ae60' }}>شركة</strong> <strong style={{ color: '#c0392b' }}>أبو ط؛الي</strong></span></div></footer>
+      <footer className="fleet-footer"><div className="floating-text"><span><strong style={{ color: '#e67e22' }}>مراقبة</strong> <strong style={{ color: '#2980b9' }}>سيارات</strong> <strong style={{ color: '#27ae60' }}>شركة</strong> <strong style={{ color: '#c0392b' }}>أبو غالي</strong></span></div></footer>
 
       {!entryDialog && <nav className="fleet-mobile-nav" aria-label="التنقل الرئيسي">
         {[
@@ -5508,7 +5508,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                 {(()=>{const ok=!!entryForm.route.trim();return(<button type="button" className={['qc-card',quickActiveCard==='route'?'qc-card--active':''].filter(Boolean).join(' ')} onClick={()=>openCard('route')}><div className="qc-card-icon"><MapPinned size={18}/></div><div className="qc-card-label">خط السير</div><div className={'qc-card-value'+(ok?'':' qc-card-value--empty')}>{ok?entryForm.route:'اضغط'}</div>{ok&&<Check size={12} className="qc-card-check"/>}</button>);})()}
                 <div className="qc-card qc-card--locked"><div className="qc-card-icon"><Gauge size={18}/></div><div className="qc-card-label">القراءة السابقة</div><div className="qc-card-value">{entryForm.startOdometer??'—'}</div></div>
                 {(()=>{const ok=!!entryForm.currentOdometer;return(<button type="button" className={['qc-card',quickActiveCard==='currentOdometer'?'qc-card--active':''].filter(Boolean).join(' ')} onClick={()=>openCard('currentOdometer')}><div className="qc-card-icon"><Gauge size={18}/></div><div className="qc-card-label">القراءة الحالية</div><div className={'qc-card-value'+(ok?'':' qc-card-value--empty')}>{ok?entryForm.currentOdometer:'اضغط'}</div>{ok&&<Check size={12} className="qc-card-check"/>}</button>);})()}
-                <div className="qc-card qc-card--locked"><div className="qc-card-icon"><TrendingUp size={18}/></div><div className="qc-card-label">المسافة</div><div className="qc-card-value">{entryForm.currentOdometer&&entryForm.startOdometer?((Number(entryForm.currentOdometer)-Number(entryForm.startOdometer)))+' كم':'—'}</div></div>
+                <div className="qc-card qc-card--locked"><div className="qc-card-icon"><TrendingUp size={18}/></div><div className="qc-card-label">المسافة</div><div className="qc-card-value">{(()=>{const d=Number(entryForm.currentOdometer)-Number(entryForm.startOdometer);return (entryForm.currentOdometer&&entryForm.startOdometer&&d>=0)?d+' كم':'—';})()}</div></div>
                 <div className="qc-card qc-card--locked"><div className="qc-card-icon"><Fuel size={18}/></div><div className="qc-card-label">اللترات</div><div className="qc-card-value">{entryForm.liters??'—'}</div></div>
                 {(()=>{const sl=splitAmountExpression(entryForm.fuelActualValue).filter(s=>s.trim());const tot=parseAmountExpression(entryForm.fuelActualValue);const ok=tot!==null&&tot>0;return(<div className={'qc-card qc-card--display'+(ok?'':'')}><div className="qc-card-icon"><Fuel size={18}/></div><div className="qc-card-label">مصروف الوقود</div><div className={'qc-card-value'+(ok?'':' qc-card-value--empty')}>{ok?numberFormat.format(tot!)+' ('+sl.length+')'  :'—'}</div>{ok&&<Check size={12} className="qc-card-check"/>}</div>);})()}
                 {(()=>{const ev=Object.values(entryForm.expenses);const tot=ev.reduce((s,v)=>s+(parseAmountExpression(v)??0),0);const cnt=ev.filter(v=>v.trim()).length;return(<div className="qc-card qc-card--display"><div className="qc-card-icon"><Calculator size={18}/></div><div className="qc-card-label">المصاريف</div><div className={'qc-card-value'+(cnt>0?'':' qc-card-value--empty')}>{cnt>0?numberFormat.format(tot)+' ('+cnt+')'  :'—'}</div></div>);})()}
@@ -5525,7 +5525,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                     <div className="qc-editor-header"><span className="qc-editor-title">{lbl[quickActiveCard]}</span>{hint[quickActiveCard]&&<span className="qc-editor-hint">{hint[quickActiveCard]}</span>}</div>
                     {quickCellError&&<div className="qc-editor-error">{quickCellError}</div>}
                     <div className="qc-editor-row">
-                      <input ref={quickEditorInputRef} type="text" inputMode={isO?'decimal':'text'} className="qc-editor-input" value={dv} onChange={e=>sd(e.target.value)} placeholder={lbl[quickActiveCard]}
+                      <input ref={quickEditorInputRef} type="text" inputMode={isO?'decimal':'text'} className="qc-editor-input" value={dv} onChange={e=>sd(e.target.value)} onFocus={e=>e.currentTarget.select()} placeholder={lbl[quickActiveCard]}
                         onKeyDown={e=>{
                           if(e.key==='Enter'){e.preventDefault();if(commitEditorDraft(quickActiveCard))advanceToNextMissingCard(quickActiveCard);}
                           else if(e.key==='Escape'){e.preventDefault();setQuickActiveCard(null);setQuickCellError('');}
@@ -5539,8 +5539,8 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
               <div className="qc-footer"><span className="qc-hint">Enter للتثبيت · Ctrl+Enter للحفظ</span><button type="button" className="qc-save-btn" onClick={e=>saveFromQuickTable(e as unknown as React.KeyboardEvent<HTMLDivElement>)}>حفظ</button></div>
             </div>
           )}
-{/* جدول الإدخال السريع */}
-          {entryMode === 'quick' && (
+          {/* جدول الإدخال السريع القديم -- مخفي مؤقتًا؛ يظهر فقط في مرحلة لاحقة */}
+          {false && entryMode === 'quick' && (
             <div className="quick-table-wrapper" onKeyDown={(e) => {
               if (e.key === 'Enter' && e.ctrlKey) {
                 e.preventDefault();
@@ -5754,7 +5754,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                       />
                     </td>
                     {/* القراءة السابقة -- محسوبة */}
-                    <td data-label="القراءة السابقة" className="quick-cell-computed">{entryForm.startOdometer || 'â€”'}</td>
+                    <td data-label="القراءة السابقة" className="quick-cell-computed">{entryForm.startOdometer || '—'}</td>
                     {/* القراءة الحالية */}
                     <td data-label="القراءة الحالية">
                       <input
@@ -5790,10 +5790,10 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                     <td data-label="المسافة" className="quick-cell-computed">
                       {Number.isFinite(Number(entryForm.currentOdometer)) && Number.isFinite(Number(entryForm.startOdometer))
                         ? (Number(entryForm.currentOdometer) - Number(entryForm.startOdometer)).toFixed(0)
-                        : 'â€”'}
+                        : '—'}
                     </td>
                     {/* اللترات -- محسوبة */}
-                    <td data-label="اللترات" className="quick-cell-computed">{entryForm.liters || 'â€”'}</td>
+                    <td data-label="اللترات" className="quick-cell-computed">{entryForm.liters || '—'}</td>
                     {/* مصروف الوقود -- خانة كتابة مبلغ */}
                     <td data-label="مصروف الوقود">
                       <input
@@ -5970,7 +5970,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                         const expenseTotals = Object.values(entryForm.expenses).map(v => parseAmountExpression(v) ?? 0);
                         const expenseTotal = expenseTotals.reduce((sum, val) => sum + val, 0);
                         const grandTotal = Math.round(fuelTotal + expenseTotal);
-                        return grandTotal > 0 ? numberFormat.format(grandTotal) : 'â€”';
+                        return grandTotal > 0 ? numberFormat.format(grandTotal) : '—';
                       })()}
                     </td>
                   </tr>
@@ -5978,6 +5978,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
               </table>
             </div>
           )}
+          {/* نهاية الجدول القديم المخفي */}
           <div className="entry-form-body" style={{ display: entryMode === 'full' ? 'grid' : 'none' }}>
             <section className="entry-form-section">
               <div className="entry-section-title"><span>01</span><div><h3>بيانات العهدة</h3></div></div>
@@ -6111,7 +6112,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                 <label className="entry-field entry-field-readonly"><span>قيمة التموين وفقًا للتر (جنيه)</span><input type="number" min="0" step="1" value={calculateAllowanceValue(entryForm.vehicleId, calculateFuelLiters(entryForm.vehicleId, Number(entryForm.startOdometer), Number(entryForm.currentOdometer)), editingEntryAllowancePrice)} readOnly /><small className="entry-field-help">{rateFormat.format(editingEntryAllowancePrice)} جنيه لكل لتر لجميع السيارات</small></label>
                 <div className="entry-field entry-field-primary entry-editable-field">
                   <label className="entry-field-label" htmlFor="fuel-amount-input">مصروف الوقود الفعلي (جنيه)</label>
-                  <div className={`entry-amount-total${fuelActualValuePreview !== null && fuelActualValuePreview > 0 ? ' has-value' : ''}`}><span>الإجمالي</span><output aria-live="polite">{fuelActualValuePreview === null ? 'â€”' : currencyFormat.format(fuelActualValuePreview)}</output></div>
+                  <div className={`entry-amount-total${fuelActualValuePreview !== null && fuelActualValuePreview > 0 ? ' has-value' : ''}`}><span>الإجمالي</span><output aria-live="polite">{fuelActualValuePreview === null ? '—' : currencyFormat.format(fuelActualValuePreview)}</output></div>
                   <div className="entry-amount-entry"><input id="fuel-amount-input" dir="ltr" type="text" inputMode="decimal" value={fuelAmountDraft} onChange={(event) => setFuelAmountDraft(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); addFuelAmount(); } }} /><button type="button" className="entry-amount-add" onClick={addFuelAmount}>إضافة</button></div>
                   <div className="entry-amount-list" aria-label="المبالغ المضافة لمصروف الوقود">{splitAmountExpression(entryForm.fuelActualValue).length
                     ? splitAmountExpression(entryForm.fuelActualValue).map((amount, index, amounts) => {
