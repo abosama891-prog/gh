@@ -8,14 +8,32 @@ service cloud.firestore {
         && request.auth.token.email in ['admin@aboghaly.local', 'gh@aboghaly.local'];
     }
 
-    function isFleetWriter() {
+    function managerAccessExists(database) {
+      return exists(/databases/$(database)/documents/fleet/manager-access);
+    }
+
+    function managerAccessData(database) {
+      return get(/databases/$(database)/documents/fleet/manager-access).data;
+    }
+
+    function managerEmailsIsValid(database) {
+      return managerAccessData(database).keys().hasAll(['emails'])
+        && managerAccessData(database).emails is list;
+    }
+
+    function managerEmails(database) {
+      return managerAccessData(database).emails;
+    }
+
+    function isFleetWriter(database) {
       return request.auth != null
         && request.auth.token.email is string
         && (
           request.auth.token.email in ['admin@aboghaly.local', 'gh@aboghaly.local']
           || (
-            exists(/databases/$(database)/documents/fleet/manager-access)
-            && request.auth.token.email in (get(/databases/$(database)/documents/fleet/manager-access).data.emails ?? [])
+            managerAccessExists(database)
+            && managerEmailsIsValid(database)
+            && request.auth.token.email in managerEmails(database)
           )
         );
     }
@@ -34,17 +52,17 @@ service cloud.firestore {
 
     match /fleet/company {
       allow read: if true;
-      allow write: if isFleetWriter();
+      allow write: if isFleetWriter(database);
     }
 
     match /fleet/routes {
       allow read: if true;
-      allow write: if isFleetWriter();
+      allow write: if isFleetWriter(database);
     }
 
     match /fleet/deviationNotifications/items/{notificationId} {
       allow read: if true;
-      allow write: if isFleetWriter();
+      allow write: if isFleetWriter(database);
     }
 
     match /fleet/audit-logs/items/{auditId} {
