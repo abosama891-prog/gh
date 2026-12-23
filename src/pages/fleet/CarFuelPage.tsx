@@ -1294,8 +1294,8 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
 
   // حفظ من جدول الإدخال السريع (Ctrl+Enter)
   // --- دوال شبكة الكروت ---
-  // ترتيب الكروت القابلة للتحرير في المرحلة الأولى (بدون السيارة والوقود والمصاريف)
-  const CARD_EDIT_ORDER = ['documentNumber', 'date', 'driver', 'route', 'currentOdometer'];
+  // ترتيب الانتقال بين الكروت: السيارة ثم رقم المستند حتى المصاريف
+  const CARD_EDIT_ORDER = ['vehicle', 'documentNumber', 'date', 'driver', 'route', 'currentOdometer', 'fuel', 'expenses'];
 
   // هل الكارت ممتلئ؟
   const isCardFilled = useCallback((id: string): boolean => {
@@ -1307,6 +1307,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
       case 'route': return !!entryForm.route.trim();
       case 'currentOdometer': return !!entryForm.currentOdometer;
       case 'fuel': return parseAmountExpression(entryForm.fuelActualValue) !== null && parseAmountExpression(entryForm.fuelActualValue)! > 0;
+      case 'expenses': return Object.values(entryForm.expenses).some(v => v.trim());
       default: return false;
     }
   }, [entryForm]);
@@ -1331,9 +1332,16 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
       case 'route':
         setEntryForm(f => ({ ...f, route: quickEditorDraft }));
         return true;
+      case 'vehicle':
+        // السيارة تثبت من اختيار كروت النتائج فقط
+        return !!entryForm.vehicleId;
+      case 'fuel':
+        return commitQuickFuelAmount();
+      case 'expenses':
+        return commitQuickExpenseAmount();
       default: return true;
     }
-  }, [quickEditorDraft, commitQuickDate, commitQuickCurrentOdometer]);
+  }, [quickEditorDraft, entryForm.vehicleId, commitQuickDate, commitQuickCurrentOdometer, commitQuickFuelAmount, commitQuickExpenseAmount]);
 
   // افتح كارت -- ثبّت المسودة الحالية الأول لو فيه
   const openCard = useCallback((id: string) => {
@@ -1342,13 +1350,20 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
       const editable = CARD_EDIT_ORDER.includes(quickActiveCard);
       if (editable) {
         // date and odometer have their own drafts; others use quickEditorDraft
-        const draftIsLive = quickActiveCard === 'date' ? quickDateDraft !== entryForm.date : quickActiveCard === 'currentOdometer' ? quickCurrentOdometerDraft !== String(entryForm.currentOdometer ?? '') : quickEditorDraft !== '';
+        const draftIsLive = quickActiveCard === 'date' ? quickDateDraft !== entryForm.date : quickActiveCard === 'currentOdometer' ? quickCurrentOdometerDraft !== String(entryForm.currentOdometer ?? '') : quickActiveCard === 'vehicle' ? quickVehicleSearch.trim() !== '' : quickActiveCard === 'fuel' ? quickFuelAmountDraft.trim() !== '' : quickActiveCard === 'expenses' ? quickExpenseAmountDraft.trim() !== '' : quickEditorDraft !== '';
         if (draftIsLive) {
           if (!commitEditorDraft(quickActiveCard)) return; // stay on current
         }
       }
     }
     // Sync draft for new card
+    if (id === 'vehicle') setQuickVehicleSearch('');
+    else if (id === 'fuel') setQuickFuelAmountDraft('');
+    else if (id === 'expenses') {
+      setQuickExpenseAmountDraft('');
+      setQuickExpenseType(null);
+      setQuickExpensesMenuOpen(true);
+    }
     if (id === 'date') setQuickDateDraft(entryForm.date || '');
     else if (id === 'currentOdometer') setQuickCurrentOdometerDraft(entryForm.currentOdometer ? String(entryForm.currentOdometer) : '');
     else if (id === 'documentNumber') setQuickEditorDraft(entryForm.documentNumber);
@@ -1356,8 +1371,10 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     else if (id === 'route') setQuickEditorDraft(entryForm.route);
     setQuickActiveCard(id);
     setQuickCellError('');
-    window.setTimeout(() => quickEditorInputRef.current?.focus(), 0);
-  }, [quickActiveCard, quickDateDraft, quickCurrentOdometerDraft, quickEditorDraft, entryForm, commitEditorDraft]);
+    if (id === 'vehicle' || id === 'date' || id === 'documentNumber' || id === 'driver' || id === 'route' || id === 'currentOdometer') {
+      window.setTimeout(() => quickEditorInputRef.current?.focus(), 0);
+    }
+  }, [quickActiveCard, quickDateDraft, quickCurrentOdometerDraft, quickEditorDraft, entryForm, commitEditorDraft, quickFuelAmountDraft, quickExpenseAmountDraft, quickExpenseType]);
 
   // بعد تثبيت ناجح: انتقل للكارت الناقص التالي
   const advanceToNextMissingCard = useCallback((currentId: string) => {
@@ -1375,6 +1392,9 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
 
   const saveFromQuickTable = useCallback((event: React.KeyboardEvent) => {
     // تثبيت المسودات الأول
+    if (quickActiveCard && CARD_EDIT_ORDER.includes(quickActiveCard)) {
+      if (!commitEditorDraft(quickActiveCard)) return;
+    }
     if (!commitQuickDate()) {
       quickDateInputRef.current?.focus();
       return;
@@ -1401,7 +1421,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     }
     
     // بعد الحفظ الناجح، التركيز يرجع لخلية السيارة (useEffect منفصل يتابع editingEntryId)
-  }, [commitQuickDate, commitQuickCurrentOdometer, commitQuickFuelAmount, commitQuickExpenseAmount]);
+  }, [quickActiveCard, commitEditorDraft, commitQuickDate, commitQuickCurrentOdometer, commitQuickFuelAmount, commitQuickExpenseAmount]);
 
   // إرجاع التركيز لخلية السيارة بعد حفظ تعبئة جديدة
   useEffect(() => {
@@ -1432,6 +1452,11 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
       // تعبئة جديدة -> quick، تعديل تعبئة موجودة -> full
       setEntryMode(editingEntryId ? 'full' : 'quick');
       setQuickDateDraft('');
+      // تعبئة جديدة: التاريخ يبدأ باريخ النهاردة
+      if (!editingEntryId) {
+        setEntryForm((current) => current.date ? current : ({ ...current, date: formatEntryDateInput(today()) }));
+      }
+      setQuickActiveCard(null);
       setQuickCurrentOdometerDraft('');
       setQuickCellError('');
       setQuickVehicleSearch('');
@@ -4340,6 +4365,8 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
   const entryDropdownVehicles = filteredEntryVehicles;
   const visibleMaintenanceVehicleId = maintenanceDropdownVehicles.some(({ id }) => id === maintenanceForm.vehicleId) ? maintenanceForm.vehicleId : '';
   const visibleEntryVehicleId = entryDropdownVehicles.some(({ id }) => id === entryForm.vehicleId) ? entryForm.vehicleId : '';
+  // نتائج بحث السيارة في محرر كارت السيارة (إدخال سريع)
+  const qcVehicleMatches = filterVehicles(quickVehicleSearch, data.vehicles);
 
   return (
     <main className={`fleet-app fleet-font-${fontSizeKey}${themeKey === 'dark-premium' ? ' fleet-theme-dark' : ''}${selectedSummary ? ' fleet-app-detail' : ''}${tab === 'home' ? ' fleet-app-home' : ''}`} dir="rtl" style={{ '--teal': theme.accent, '--theme-heading': theme.heading, '--ink': theme.ink, '--muted': theme.inkMuted, '--line': theme.line, '--surface': theme.surface, '--surface-soft': theme.soft, '--app-background': theme.background, '--accent-dark': theme.accentDark, '--accent-soft': theme.accentSoft, '--font-heading': theme.fontHeading } as React.CSSProperties}>
@@ -5501,7 +5528,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                 );
               })()} 
               <div className="qc-grid">
-                {(()=>{const v=data.vehicles?.find(v=>v.id===entryForm.vehicleId);const ok=!!v;return(<div className={['qc-card','qc-card--display',quickActiveCard==='vehicle'?'qc-card--active':''].filter(Boolean).join(' ')}><div className="qc-card-icon"><Car size={18}/></div><div className="qc-card-label">السيارة</div><div className={'qc-card-value'+(ok?'':' qc-card-value--empty')}>{ok?v.plate+' · '+v.name:'اضغط'}</div>{ok&&<Check size={12} className="qc-card-check"/>}</div>);})()}
+                {(()=>{const v=data.vehicles?.find(v=>v.id===entryForm.vehicleId);const ok=!!v;return(<button type="button" className={['qc-card',quickActiveCard==='vehicle'?'qc-card--active':''].filter(Boolean).join(' ')} onClick={()=>openCard('vehicle')}><div className="qc-card-icon"><Car size={18}/></div><div className="qc-card-label">السيارة</div><div className={'qc-card-value'+(ok?'':' qc-card-value--empty')}>{ok?v.plate+' · '+v.name:'اضغط'}</div>{ok&&<Check size={12} className="qc-card-check"/>}</button>);})()}
                 {(()=>{const ok=!!entryForm.documentNumber.trim();return(<button type="button" className={['qc-card',quickActiveCard==='documentNumber'?'qc-card--active':''].filter(Boolean).join(' ')} onClick={()=>openCard('documentNumber')}><div className="qc-card-icon"><ClipboardList size={18}/></div><div className="qc-card-label">رقم المستند</div><div className={'qc-card-value'+(ok?'':' qc-card-value--empty')}>{ok?entryForm.documentNumber:'اضغط'}</div>{ok&&<Check size={12} className="qc-card-check"/>}</button>);})()}
                 {(()=>{const ok=!!entryForm.date;return(<button type="button" className={['qc-card',quickActiveCard==='date'?'qc-card--active':''].filter(Boolean).join(' ')} onClick={()=>openCard('date')}><div className="qc-card-icon"><CalendarDays size={18}/></div><div className="qc-card-label">التاريخ</div><div className={'qc-card-value'+(ok?'':' qc-card-value--empty')}>{ok?entryForm.date:'اضغط'}</div>{ok&&<Check size={12} className="qc-card-check"/>}</button>);})()}
                 {(()=>{const ok=!!entryForm.driver.trim();return(<button type="button" className={['qc-card',quickActiveCard==='driver'?'qc-card--active':''].filter(Boolean).join(' ')} onClick={()=>openCard('driver')}><div className="qc-card-icon"><Truck size={18}/></div><div className="qc-card-label">السائق</div><div className={'qc-card-value'+(ok?'':' qc-card-value--empty')}>{ok?entryForm.driver:'اضغط'}</div>{ok&&<Check size={12} className="qc-card-check"/>}</button>);})()}
@@ -5509,11 +5536,37 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                 <div className="qc-card qc-card--locked"><div className="qc-card-icon"><Gauge size={18}/></div><div className="qc-card-label">القراءة السابقة</div><div className="qc-card-value">{entryForm.startOdometer??'—'}</div></div>
                 {(()=>{const ok=!!entryForm.currentOdometer;return(<button type="button" className={['qc-card',quickActiveCard==='currentOdometer'?'qc-card--active':''].filter(Boolean).join(' ')} onClick={()=>openCard('currentOdometer')}><div className="qc-card-icon"><Gauge size={18}/></div><div className="qc-card-label">القراءة الحالية</div><div className={'qc-card-value'+(ok?'':' qc-card-value--empty')}>{ok?entryForm.currentOdometer:'اضغط'}</div>{ok&&<Check size={12} className="qc-card-check"/>}</button>);})()}
                 <div className="qc-card qc-card--locked"><div className="qc-card-icon"><TrendingUp size={18}/></div><div className="qc-card-label">المسافة</div><div className="qc-card-value">{(()=>{const d=Number(entryForm.currentOdometer)-Number(entryForm.startOdometer);return (entryForm.currentOdometer&&entryForm.startOdometer&&d>=0)?d+' كم':'—';})()}</div></div>
-                <div className="qc-card qc-card--locked"><div className="qc-card-icon"><Fuel size={18}/></div><div className="qc-card-label">اللترات</div><div className="qc-card-value">{entryForm.liters??'—'}</div></div>
-                {(()=>{const sl=splitAmountExpression(entryForm.fuelActualValue).filter(s=>s.trim());const tot=parseAmountExpression(entryForm.fuelActualValue);const ok=tot!==null&&tot>0;return(<div className={'qc-card qc-card--display'+(ok?'':'')}><div className="qc-card-icon"><Fuel size={18}/></div><div className="qc-card-label">مصروف الوقود</div><div className={'qc-card-value'+(ok?'':' qc-card-value--empty')}>{ok?numberFormat.format(tot!)+' ('+sl.length+')'  :'—'}</div>{ok&&<Check size={12} className="qc-card-check"/>}</div>);})()}
-                {(()=>{const ev=Object.values(entryForm.expenses);const tot=ev.reduce((s,v)=>s+(parseAmountExpression(v)??0),0);const cnt=ev.filter(v=>v.trim()).length;return(<div className="qc-card qc-card--display"><div className="qc-card-icon"><Calculator size={18}/></div><div className="qc-card-label">المصاريف</div><div className={'qc-card-value'+(cnt>0?'':' qc-card-value--empty')}>{cnt>0?numberFormat.format(tot)+' ('+cnt+')'  :'—'}</div></div>);})()}
+                <div className="qc-card qc-card--locked"><div className="qc-card-icon"><Fuel size={18}/></div><div className="qc-card-label">اللترات</div><div className="qc-card-value">{entryForm.currentOdometer&&entryForm.liters?String(Number(entryForm.liters)):'—'}</div></div>
+                {(()=>{const sl=splitAmountExpression(entryForm.fuelActualValue).filter(s=>s.trim());const tot=parseAmountExpression(entryForm.fuelActualValue);const ok=tot!==null&&tot>0;return(<button type="button" className={['qc-card',quickActiveCard==='fuel'?'qc-card--active':''].filter(Boolean).join(' ')} onClick={()=>openCard('fuel')}><div className="qc-card-icon"><Fuel size={18}/></div><div className="qc-card-label">مصروف الوقود</div><div className={'qc-card-value'+(ok?'':' qc-card-value--empty')}>{ok?numberFormat.format(tot!)+' ('+sl.length+')'  :'اضغط'}</div>{ok&&<Check size={12} className="qc-card-check"/>}</button>);})()}
+                {(()=>{const ev=Object.values(entryForm.expenses);const tot=ev.reduce((s,v)=>s+(parseAmountExpression(v)??0),0);const cnt=ev.filter(v=>v.trim()).length;return(<button type="button" className={['qc-card',quickActiveCard==='expenses'?'qc-card--active':''].filter(Boolean).join(' ')} onClick={()=>openCard('expenses')}><div className="qc-card-icon"><Calculator size={18}/></div><div className="qc-card-label">المصاريف</div><div className={'qc-card-value'+(cnt>0?'':' qc-card-value--empty')}>{cnt>0?numberFormat.format(tot)+' ('+cnt+')'  :'اضغط'}</div>{cnt>0&&<Check size={12} className="qc-card-check"/>}</button>);})()}
                 {(()=>{const ft=parseAmountExpression(entryForm.fuelActualValue)??0;const et=Object.values(entryForm.expenses).reduce((s,v)=>s+(parseAmountExpression(v)??0),0);const g=Math.round(ft+et);return(<div className="qc-card qc-card--locked"><div className="qc-card-icon"><Calculator size={18}/></div><div className="qc-card-label">الإجمالي</div><div className="qc-card-value">{g>0?numberFormat.format(g):'—'}</div></div>);})()}
               </div>
+              {quickActiveCard&&quickActiveCard==='vehicle'&&(()=>{
+                return(
+                  <div className="qc-editor">
+                    <div className="qc-editor-header"><span className="qc-editor-title">السيارة</span><span className="qc-editor-hint">ابحث برقم اللوحة أو الاسم</span></div>
+                    {quickCellError&&<div className="qc-editor-error">{quickCellError}</div>}
+                    <div className="qc-editor-row">
+                      <input ref={quickEditorInputRef} type="search" className="qc-editor-input" value={quickVehicleSearch} onChange={e=>{setQuickVehicleSearch(e.target.value);setQuickCellError('');}} placeholder="رقم اللوحة أو الاسم"
+                        onKeyDown={e=>{
+                          if(e.key==='Enter'){e.preventDefault();if(qcVehicleMatches.length===1){selectEntryVehicle(qcVehicleMatches[0].id);setQuickVehicleSearch('');advanceToNextMissingCard('vehicle');}else if(qcVehicleMatches.length===0){setQuickCellError(quickVehicleSearch.trim()?'لا توجد سيارة مطابقة':'اكتب رقم اللوحة أو الاسم');}else{setQuickCellError('اختر سيارة من النتائج');}}
+                          else if(e.key==='Escape'){e.preventDefault();setQuickActiveCard(null);setQuickCellError('');}
+                        }}/>
+                    </div>
+                    <div className="qc-vehicle-results">
+                      {qcVehicleMatches.length===0
+                        ? <div className="qc-vehicle-empty">{quickVehicleSearch.trim()?'لا توجد سيارات مطابقة للبحث':'اكتب للبحث عن سيارة'}</div>
+                        : qcVehicleMatches.map(vehicle=>(
+                          <button type="button" key={vehicle.id} className="qc-vehicle-chip" onClick={()=>{selectEntryVehicle(vehicle.id);setQuickVehicleSearch('');setQuickCellError('');advanceToNextMissingCard('vehicle');}}>
+                            <span className="qc-vehicle-chip-plate" dir="ltr">{vehicle.plate}</span>
+                            <span className="qc-vehicle-chip-name">{vehicle.name}</span>
+                            {vehicle.driver&&<span className="qc-vehicle-chip-driver">{vehicle.driver}</span>}
+                          </button>
+                        ))}
+                    </div>
+                  </div>
+                );
+              })()}
               {quickActiveCard&&['documentNumber','date','driver','route','currentOdometer'].includes(quickActiveCard)&&(()=>{
                 const lbl:Record<string,string>={documentNumber:'رقم المستند',date:'التاريخ',driver:'السائق',route:'خط السير',currentOdometer:'القراءة الحالية'};
                 const hint:Record<string,string>={date:'DD/MM/YYYY أو YYYY-MM-DD',currentOdometer:'≥ '+(entryForm.startOdometer??0)};
@@ -5524,6 +5577,12 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                   <div className="qc-editor">
                     <div className="qc-editor-header"><span className="qc-editor-title">{lbl[quickActiveCard]}</span>{hint[quickActiveCard]&&<span className="qc-editor-hint">{hint[quickActiveCard]}</span>}</div>
                     {quickCellError&&<div className="qc-editor-error">{quickCellError}</div>}
+                    {isD&&(
+                      <div className="qc-date-quick">
+                        <button type="button" className="qc-date-quick-btn" onClick={()=>{setEntryForm(f=>({...f,date:formatEntryDateInput(today())}));setQuickDateDraft('');advanceToNextMissingCard('date');}}>النهاردة</button>
+                        <button type="button" className="qc-date-quick-btn" onClick={()=>{const d=new Date();d.setDate(d.getDate()-1);setEntryForm(f=>({...f,date:formatEntryDateInput(d.toISOString().slice(0,10))}));setQuickDateDraft('');advanceToNextMissingCard('date');}}>امبارح</button>
+                      </div>
+                    )}
                     <div className="qc-editor-row">
                       <input ref={quickEditorInputRef} type="text" inputMode={isO?'decimal':'text'} className="qc-editor-input" value={dv} onChange={e=>sd(e.target.value)} onFocus={e=>e.currentTarget.select()} placeholder={lbl[quickActiveCard]}
                         onKeyDown={e=>{
@@ -5536,7 +5595,61 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                   </div>
                 );
               })()}
-              <div className="qc-footer"><span className="qc-hint">Enter للتثبيت · Ctrl+Enter للحفظ</span><button type="button" className="qc-save-btn" onClick={e=>saveFromQuickTable(e as unknown as React.KeyboardEvent<HTMLDivElement>)}>حفظ</button></div>
+              {quickActiveCard&&quickActiveCard==='fuel'&&(()=>(
+                <div className="qc-editor" key="qc-fuel-editor">
+                  <div className="qc-editor-header"><span className="qc-editor-title">مصروف الوقود</span><span className="qc-editor-hint">اكتب المبلغ واضغط إضافة</span></div>
+                  {quickCellError&&<div className="qc-editor-error">{quickCellError}</div>}
+                  <div className="qc-editor-row">
+                    <input ref={quickEditorInputRef} type="text" inputMode="decimal" className="qc-editor-input" value={quickFuelAmountDraft} onChange={e=>{setQuickFuelAmountDraft(e.target.value);setQuickCellError('');}} placeholder="مبلغ بالجنيه"
+                      onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();commitQuickFuelAmount();}}}/>
+                    <button type="button" className="qc-editor-commit" onClick={()=>{commitQuickFuelAmount();}}>إضافة</button>
+                    <button type="button" className="qc-editor-commit" onClick={()=>{setQuickActiveCard(null);advanceToNextMissingCard('fuel');}}>تم</button>
+                    <button type="button" className="qc-editor-cancel" onClick={()=>{setQuickActiveCard(null);setQuickCellError('');}}>إلغاء</button>
+                  </div>
+                  {(()=>{const slices=splitAmountExpression(entryForm.fuelActualValue);return slices.length?
+                    <div className="qc-chips">{slices.map((amount,index)=>(
+                      <span className="entry-amount-chip" key={`${amount}-${index}`}><span dir="ltr">{amount}</span><button type="button" aria-label={`حذف مبلغ ${amount} من الوقود`} onClick={()=>removeFuelAmount(index)}>×</button></span>
+                    ))}</div>:null;})()}
+                </div>
+              ))()}
+              {quickActiveCard&&quickActiveCard==='expenses'&&(()=>(
+                <div className="qc-editor qc-editor--expenses" key="qc-expenses-editor">
+                  <div className="qc-editor-header"><span className="qc-editor-title">المصاريف</span><span className="qc-editor-hint">اختر نوعًا ثم أدخل المبلغ</span></div>
+                  {quickCellError&&<div className="qc-editor-error">{quickCellError}</div>}
+                  <div className="qc-expense-grid">
+                    {expenseFields.map(field=>{
+                      const fieldTotal=parseAmountExpression(entryForm.expenses[field.key]);
+                      const fieldSlices=splitAmountExpression(entryForm.expenses[field.key]).filter(s=>s.trim());
+                      const hasAmount=fieldTotal!==null&&fieldSlices.length>0;
+                      const isSelected=field.key===quickExpenseType;
+                      return(
+                        <button type="button" key={field.key} className={['qc-expense-tile',isSelected?'is-selected':''].filter(Boolean).join(' ')} onClick={()=>{setQuickExpenseType(field.key);setQuickExpenseAmountDraft('');setQuickCellError('');window.setTimeout(()=>quickExpenseAmountInputRef.current?.focus(),0);}}>
+                          <span className="qc-expense-tile-label">{field.label}</span>
+                          {hasAmount&&<span className="qc-expense-tile-badge" dir="ltr">{numberFormat.format(fieldTotal!)}</span>}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div className="qc-editor-row">
+                    <span className="qc-expense-input-label">{quickExpenseType?expenseFields.find(f=>f.key===quickExpenseType)?.label:'اختر نوعًا'}</span>
+                    <input ref={quickExpenseAmountInputRef} type="text" inputMode="decimal" className="qc-editor-input" value={quickExpenseAmountDraft} disabled={!quickExpenseType} onChange={e=>{setQuickExpenseAmountDraft(e.target.value);setQuickCellError('');}}
+                      onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();commitQuickExpenseAmount();}}}/>
+                    <button type="button" className="qc-editor-commit" disabled={!quickExpenseType} onClick={()=>{commitQuickExpenseAmount();}}>إضافة</button>
+                    <button type="button" className="qc-editor-commit" onClick={()=>{setQuickActiveCard(null);advanceToNextMissingCard('expenses');}}>تم</button>
+                    <button type="button" className="qc-editor-cancel" onClick={()=>{setQuickActiveCard(null);setQuickCellError('');}}>إلغاء</button>
+                  </div>
+                  {(()=>{const chips=expenseFields.flatMap(field=>splitAmountExpression(entryForm.expenses[field.key]).filter(s=>s.trim()).map((amount,index)=>({field,amount,index})));return chips.length?
+                    <div className="qc-chips">{chips.map(({field,amount,index})=>(
+                      <span className="entry-amount-chip" key={`${field.key}-${index}`}><small>{field.label}</small><span dir="ltr">{amount}</span><button type="button" aria-label={`حذف ${amount} من ${field.label}`} onClick={()=>removeExpenseAmount(field.key,index)}>×</button></span>
+                    ))}</div>:null;})()}
+                </div>
+              ))()}
+              <div className="qc-footer">
+                <span className="qc-total-label">إجمالي الحركة</span>
+                <strong className="qc-total-value">{(()=>{const ft=parseAmountExpression(entryForm.fuelActualValue)??0;const et=Object.values(entryForm.expenses).reduce((s,v)=>s+(parseAmountExpression(v)??0),0);const g=Math.round(ft+et);return g>0?numberFormat.format(g):'—';})()}</strong>
+                <button type="button" className="entry-cancel-button" onClick={closeEntryPage}>العودة</button>
+                <button type="button" className="qc-save-btn" onClick={e=>saveFromQuickTable(e as unknown as React.KeyboardEvent<HTMLDivElement>)}>حفظ</button>
+              </div>
             </div>
           )}
           {/* جدول الإدخال السريع القديم -- مخفي مؤقتًا؛ يظهر فقط في مرحلة لاحقة */}

@@ -881,9 +881,37 @@ html, body, #root {
 .qc-editor-commit { height: 42px; padding: 0 16px; border: 1.5px solid var(--teal); border-radius: 6px; background: var(--teal); color: #fff; font: inherit; font-size: calc(13px * var(--fleet-font-scale,1)); font-weight: 700; cursor: pointer; white-space: nowrap; }
 .qc-editor-cancel { height: 42px; padding: 0 12px; border: 1.5px solid var(--line); border-radius: 6px; background: transparent; color: var(--ink-muted); font: inherit; font-size: calc(13px * var(--fleet-font-scale,1)); cursor: pointer; }
 /* تذييل */
-.qc-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.qc-footer { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+.qc-total-label { font-size: calc(11px * var(--fleet-font-scale,1)); color: var(--ink-muted); font-weight: 700; }
+.qc-total-value { font-size: calc(15px * var(--fleet-font-scale,1)); color: var(--teal); }
+.qc-footer .entry-cancel-button { height: 36px; padding: 0 14px; }
 .qc-hint { font-size: calc(10px * var(--fleet-font-scale,1)); color: var(--ink-muted); }
 .qc-save-btn { height: 36px; padding: 0 20px; border: 1.5px solid var(--teal); border-radius: 6px; background: var(--teal); color: #fff; font: inherit; font-size: calc(13px * var(--fleet-font-scale,1)); font-weight: 700; cursor: pointer; }
+/* نتائج بحث السيارة */
+.qc-vehicle-results { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; max-height: 180px; overflow-y: auto; }
+.qc-vehicle-chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--surface-soft); font: inherit; font-size: calc(12px * var(--fleet-font-scale,1)); cursor: pointer; }
+.qc-vehicle-chip:hover { border-color: var(--teal); background: color-mix(in srgb, var(--teal) 10%, var(--surface)); }
+.qc-vehicle-chip-plate { font-weight: 700; color: var(--teal); }
+.qc-vehicle-chip-name { font-weight: 600; }
+.qc-vehicle-chip-driver { color: var(--ink-muted); font-size: calc(11px * var(--fleet-font-scale,1)); }
+.qc-vehicle-empty { padding: 10px; color: var(--ink-muted); font-size: calc(12px * var(--fleet-font-scale,1)); text-align: center; width: 100%; }
+/* أزرار التاريخ السريعة */
+.qc-date-quick { display: flex; gap: 6px; margin-bottom: 8px; }
+.qc-date-quick-btn { height: 32px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 6px; background: var(--surface-soft); font: inherit; font-size: calc(12px * var(--fleet-font-scale,1)); font-weight: 600; cursor: pointer; }
+.qc-date-quick-btn:hover { border-color: var(--teal); color: var(--teal); }
+/* شرائح المبالغ داخل المحرر */
+.qc-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.qc-chips .entry-amount-chip small { margin-inline-end: 6px; color: var(--ink-muted); }
+/* شبكة المصاريف في المحرر */
+.qc-expense-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+.qc-expense-tile { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 4px; border: 1.5px solid var(--line); border-radius: 7px; background: var(--surface-soft); font: inherit; font-size: calc(11px * var(--fleet-font-scale,1)); text-align: center; cursor: pointer; }
+.qc-expense-tile:hover { border-color: var(--teal); }
+.qc-expense-tile.is-selected { border-color: var(--teal); background: color-mix(in srgb, var(--teal) 15%, var(--surface)); color: var(--teal); font-weight: 700; }
+.qc-expense-tile-label { word-break: break-word; line-height: 1.3; }
+.qc-expense-tile-badge { padding: 1px 6px; border-radius: 999px; background: var(--teal); color: #fff; font-size: calc(9px * var(--fleet-font-scale,1)); font-weight: 700; white-space: nowrap; }
+.qc-expense-input-label { flex: none; min-width: 70px; font-size: calc(11px * var(--fleet-font-scale,1)); font-weight: 700; color: var(--teal); }
+.qc-editor--expenses .qc-editor-input { min-width: 0; }
+.qc-editor--expenses .qc-editor-commit:disabled { opacity: .4; cursor: not-allowed; }
 /* موبايل */
 @media (max-width: 600px) {
   .qc-grid { grid-template-columns: 1fr 1fr; }
