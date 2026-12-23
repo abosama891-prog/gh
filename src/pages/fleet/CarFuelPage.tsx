@@ -727,10 +727,10 @@ const fleetSections = [
   { key: 'audit', label: 'سجل العمليات', description: 'تعديلات وحذف البيانات', Icon: ClipboardList },
 ] as const;
 const fleetHomeActions = [
-  { key: 'users', label: 'إدارة الزوار', description: 'إضافة الزوار وتحديث صلاحيات مشاهدتهم', Icon: Settings },
+  { key: 'users', label: 'إدارة المستخدمين', description: 'الأدمن والمديرون والزوار وصلاحياتهم', Icon: Settings },
 ] as const;
 type FirebaseAuthUserSnapshot = { email: string | null } | null;
-type CarFuelPageProps = { onLogout?: () => void; currentUser: FleetUser; firebaseAuthUser?: FirebaseAuthUserSnapshot; firebaseAuthFailed?: boolean };
+type CarFuelPageProps = { onLogout?: () => void; currentUser: FleetUser; firebaseAuthUser?: FirebaseAuthUserSnapshot; firebaseAuthFailed?: boolean; onRetryFirebaseAuth?: () => void };
 type LedgerPeriod = 'all' | 'month' | 'custom';
 type FleetRoute = { tab: 'home' | 'overview' | 'vehicles' | 'entries' | 'routes' | 'users' | 'audit'; selectedVehicleId: string | null; entryPage?: boolean };
 type FleetHistoryState = { fleetRoute?: FleetRoute };
@@ -866,7 +866,7 @@ const MonthYearPicker: React.FC<MonthYearPickerProps> = ({
     </div>, document.body)}
   </div>;
 };
-const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, firebaseAuthUser = null, firebaseAuthFailed = false }) => {
+const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, firebaseAuthUser = null, firebaseAuthFailed = false, onRetryFirebaseAuth }) => {
   const entryDraftStorageKey = `company-fleet-entry-draft-v1-${encodeURIComponent(currentUser.email || currentUser.username)}`;
   const [initialEntryDraft] = useState(() => readEntryDraft(entryDraftStorageKey));
   const entryDraftSuppressedRef = useRef(false);
@@ -1593,6 +1593,18 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     });
   }, [canManageUsers]);
 
+  const [isSyncWaitTimedOut, setIsSyncWaitTimedOut] = useState(false);
+  useEffect(() => {
+    const isWaitingForFirebase = currentUser.role !== 'viewer' && isFirebaseConfigured && !firebaseAuthTokenReady && !firebaseAuthFailed;
+    if (!isWaitingForFirebase) {
+      setIsSyncWaitTimedOut(false);
+      return undefined;
+    }
+    setIsSyncWaitTimedOut(false);
+    const timeoutId = window.setTimeout(() => setIsSyncWaitTimedOut(true), 10000);
+    return () => window.clearTimeout(timeoutId);
+  }, [currentUser.role, firebaseAuthTokenReady, firebaseAuthFailed, isFirebaseConfigured]);
+
   useEffect(() => {
     const currentRoute: FleetRoute = { tab, selectedVehicleId, entryPage: entryDialog };
     const historyState = window.history.state as FleetHistoryState | null;
@@ -2042,12 +2054,14 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
   const adminAccounts = useMemo(() => readAdmins().map(({ username }) => username), []);
 
   const openAddManagerDialog = () => {
+    if (!canManageUsers) return;
     setEditingManager(null);
     setManagerDraft({ username: '', password: '', employeeName: '' });
     setShowManagerDialog(true);
   };
 
   const openEditManagerDialog = (manager: FleetManager) => {
+    if (!canManageUsers) return;
     setEditingManager(manager);
     setManagerDraft({ username: manager.username, password: '', employeeName: manager.employeeName });
     setShowManagerDialog(true);
@@ -4634,7 +4648,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
               <button className="fleet-theme-button" type="button" aria-expanded={isThemePickerOpen} onClick={() => setIsThemePickerOpen((open) => !open)}>ألوان التطبيق</button>
               {isThemePickerOpen && <div className="fleet-theme-picker" role="group" aria-label="إعدادات المظهر">{renderThemeOptions()}{renderFontSizePicker()}</div>}
             </div>
-            {canManageUsers && <button className="fleet-header-icon-button fleet-header-settings" type="button" title="إدارة الزوار" aria-label="إدارة الزوار" onClick={() => setTab('users')}><Settings aria-hidden="true" /><span>إدارة الزوار</span></button>}
+            {currentUser.role === 'admin' && <button className="fleet-header-icon-button fleet-header-settings" type="button" title="إدارة المستخدمين" aria-label="إدارة المستخدمين" onClick={() => setTab('users')}><Settings aria-hidden="true" /><span>إدارة المستخدمين</span></button>}
             <button className="fleet-header-icon-button fleet-header-update" type="button" title="تحديث النظام" aria-label="تحديث النظام" onClick={() => void updateSystem()}><RefreshCw aria-hidden="true" /><span>تحديث النظام</span></button>
             {(isInstallAvailable || isAppInstalled) && <button className="fleet-header-icon-button fleet-header-install" type="button" title={isAppInstalled ? 'التطبيق مثبت' : 'تثبيت التطبيق'} aria-label={isAppInstalled ? 'التطبيق مثبت' : 'تثبيت التطبيق'} onClick={installApp} disabled={isAppInstalled}><Download aria-hidden="true" /><span>{isAppInstalled ? 'مثبت' : 'تثبيت التطبيق'}</span></button>}
             {onLogout && <button className="fleet-header-icon-button fleet-header-logout" type="button" title="تسجيل الخروج" aria-label="تسجيل الخروج" onClick={onLogout}><LogOut aria-hidden="true" /><span>تسجيل الخروج</span></button>}
@@ -4653,7 +4667,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                 <button type="button" role="menuitem" aria-expanded={isThemePickerOpen} onClick={() => setIsThemePickerOpen((open) => !open)}>ألوان التطبيق</button>
                 {isThemePickerOpen && <div className="fleet-theme-picker" role="group" aria-label="إعدادات المظهر">{renderThemeOptions()}{renderFontSizePicker()}</div>}
               </div>
-              {canManageUsers && <button type="button" role="menuitem" onClick={() => { setTab('users'); setIsMobileActionsOpen(false); }}><Settings aria-hidden="true" /><span>إدارة الزوار</span></button>}
+              {currentUser.role === 'admin' && <button type="button" role="menuitem" onClick={() => { setTab('users'); setIsMobileActionsOpen(false); }}><Settings aria-hidden="true" /><span>إدارة المستخدمين</span></button>}
               <button type="button" role="menuitem" onClick={() => { void updateSystem(); setIsMobileActionsOpen(false); }}><RefreshCw aria-hidden="true" /><span>تحديث النظام</span></button>
               {(isInstallAvailable || isAppInstalled) && <button type="button" role="menuitem" disabled={isAppInstalled} onClick={() => { void installApp(); setIsMobileActionsOpen(false); }}><Download aria-hidden="true" /><span>{isAppInstalled ? 'التطبيق مثبت' : 'تثبيت التطبيق'}</span></button>}
               {onLogout && <button type="button" role="menuitem" className="is-logout" onClick={() => { setIsMobileActionsOpen(false); onLogout(); }}><LogOut aria-hidden="true" /><span>تسجيل الخروج</span></button>}
@@ -4679,19 +4693,21 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
         </div>
       </nav> : null}
       {notice && <button className={`fleet-notice${noticeIsError ? ' is-error'  : ''}`} type="button" onClick={() => { setNotice(''); setNoticeIsError(false); }}>{notice}<span>×</span></button>}
-      {currentUser.role !== 'viewer' && isFirebaseConfigured && !firebaseAuthTokenReady && !firebaseAuthFailed && <div className="fleet-sync-status" role="status">⏳ جارٍ الاتصال بالمزامنة السحابية. التسجيل يعمل محليًا الآن وستتم مزامنة أحدث نسخة تلقائيًا بعد اكتمال الاتصال.</div>}
-      {currentUser.role !== 'viewer' && firebaseAuthFailed && <div className="fleet-sync-status is-error" role="alert">تعذر تسجيل الدخول السحابي: الحفظ يعمل محليًا فقط ولن تتم المزامنة. أعد تحميل الصفحة أو سجّل الدخول مرة أخرى للمحاولة.</div>}
+      {currentUser.role !== 'viewer' && isFirebaseConfigured && !firebaseAuthTokenReady && !firebaseAuthFailed && !isSyncWaitTimedOut && <div className="fleet-sync-status" role="status">⏳ جارٍ الاتصال بالمزامنة السحابية. التسجيل يعمل محليًا الآن وستتم مزامنة أحدث نسخة تلقائيًا بعد اكتمال الاتصال.</div>}
+      {currentUser.role !== 'viewer' && isFirebaseConfigured && !firebaseAuthTokenReady && !firebaseAuthFailed && isSyncWaitTimedOut && <div className="fleet-sync-status is-delayed" role="status">المزامنة السحابية متأخرة أكثر من 10 ثوانٍ؛ التسجيل يعمل محليًا. تحقق من الاتصال بالإنترنت ثم اضغط إعادة المحاولة.{onRetryFirebaseAuth && <button type="button" className="fleet-sync-retry" onClick={onRetryFirebaseAuth}>إعادة المحاولة</button>}</div>}
+      {currentUser.role !== 'viewer' && firebaseAuthFailed && <div className="fleet-sync-status is-error" role="alert">تعذر تسجيل الدخول السحابي: الحفظ يعمل محليًا فقط ولن تتم المزامنة. أعد تحميل الصفحة أو سجّل الدخول مرة أخرى للمحاولة.{onRetryFirebaseAuth && <button type="button" className="fleet-sync-retry" onClick={onRetryFirebaseAuth}>إعادة المحاولة</button>}</div>}
       {(cloudSyncState === 'conflict' || routesSyncState === 'conflict') && <div className="fleet-conflict-banner" role="alert">
         <span>⚠️ توقف الحفظ السحابي — يوجد تحديث أحدث من جهاز آخر. بياناتك المحلية محفوظة ولم تُمسح.</span>
         <button type="button" className="fleet-conflict-export" onClick={exportLocalDataAsJson}>تصدير نسخة احتياطية JSON</button>
         <span className="fleet-conflict-hint">لاسترجاع النسخة السحابية: صدّر نسخة احتياطية أولاً ثم أعد تحميل الصفحة.</span>
       </div>}
 
-      {tab === 'users' && canManageUsers && <section className="fleet-section fleet-user-management">
+      {tab === 'users' && currentUser.role === 'admin' && <section className="fleet-section fleet-user-management">
+        {!canManageUsers && <div className="fleet-user-permission-note" role="status">إدارة المستخدمين مستنية اكتمال المزامنة السحابية؛ القوائم والأزرار هتتفعل تلقائيًا أول ما الاتصال يجهز من غير تحديث الصفحة.</div>}
         <div className="fleet-section-heading">
           <div><span className="fleet-overline">إدارة المستخدمين</span><h2>الأدمن والمديرون والزوار</h2></div>
-          <button type="button" className="fleet-button fleet-button-primary" onClick={openAddManagerDialog}>إضافة مدير</button>
-          <button type="button" className="fleet-button fleet-button-primary" onClick={() => { setGuestDraft({ password: '', employeeName: '' }); setEditingGuest(null); setShowGuestDialog(true); }}>إضافة زائر</button>
+          <button type="button" className="fleet-button fleet-button-primary" disabled={!canManageUsers} onClick={openAddManagerDialog}>إضافة مدير</button>
+          <button type="button" className="fleet-button fleet-button-primary" disabled={!canManageUsers} onClick={() => { setGuestDraft({ password: '', employeeName: '' }); setEditingGuest(null); setShowGuestDialog(true); }}>إضافة زائر</button>
           <button type="button" className="fleet-link-button" onClick={() => setTab('home')}>العودة للرئيسية</button>
         </div>
         <div className="fleet-user-table-wrap"><table className="fleet-table fleet-user-table">
@@ -4710,9 +4726,9 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
               <td><strong dir="ltr">{manager.username}</strong></td>
               <td><strong>{manager.employeeName}</strong></td>
               <td><strong dir="ltr" aria-label="كلمة المرور مخفية">••••••</strong></td>
-              <td><button type="button" className={`fleet-user-status${manager.active ? ' is-active' : ''}`} onClick={() => void toggleManagerActive(manager)}>{manager.active ? 'نشط' : 'موقوف'}</button></td>
+              <td><button type="button" className={`fleet-user-status${manager.active ? ' is-active' : ''}`} disabled={!canManageUsers} onClick={() => void toggleManagerActive(manager)}>{manager.active ? 'نشط' : 'موقوف'}</button></td>
               <td className="fleet-user-actions">
-                <button type="button" className="fleet-row-action fleet-row-action-edit fleet-icon-action" aria-label={`تعديل المدير ${manager.employeeName}`} title="تعديل المدير" onClick={() => openEditManagerDialog(manager)}><Pencil size={15} aria-hidden="true" /></button>
+                <button type="button" className="fleet-row-action fleet-row-action-edit fleet-icon-action" disabled={!canManageUsers} aria-label={`تعديل المدير ${manager.employeeName}`} title="تعديل المدير" onClick={() => openEditManagerDialog(manager)}><Pencil size={15} aria-hidden="true" /></button>
               </td>
             </tr>)}
             {guests.map((guest) => <tr key={guest.id}>
@@ -4720,10 +4736,10 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
               <td>—</td>
               <td><strong>{guest.employeeName}</strong></td>
               <td><strong dir="ltr" aria-label="كلمة المرور مخفية">••••••</strong></td>
-            <td><button type="button" className={`fleet-user-status${guest.active ? ' is-active' : ''}`} onClick={() => void toggleGuestActive(guest)}>{guest.active ? 'نشط' : 'موقوف'}</button></td>
+            <td><button type="button" className={`fleet-user-status${guest.active ? ' is-active' : ''}`} disabled={!canManageUsers} onClick={() => void toggleGuestActive(guest)}>{guest.active ? 'نشط' : 'موقوف'}</button></td>
             <td className="fleet-user-actions">
-              <button type="button" className="fleet-row-action fleet-row-action-edit fleet-icon-action" aria-label={`تعديل الزائر ${guest.employeeName}`} title="تعديل الزائر" onClick={() => { setEditingGuest(guest); setGuestDraft({ password: '', employeeName: guest.employeeName }); setShowGuestDialog(true); }}><Pencil size={15} aria-hidden="true" /></button>
-              <button type="button" className="fleet-row-action fleet-row-action-delete fleet-icon-action" aria-label={`حذف الزائر ${guest.employeeName}`} title="حذف الزائر" onClick={() => void deleteGuest(guest)}><Trash2 size={15} aria-hidden="true" /></button>
+              <button type="button" className="fleet-row-action fleet-row-action-edit fleet-icon-action" disabled={!canManageUsers} aria-label={`تعديل الزائر ${guest.employeeName}`} title="تعديل الزائر" onClick={() => { setEditingGuest(guest); setGuestDraft({ password: '', employeeName: guest.employeeName }); setShowGuestDialog(true); }}><Pencil size={15} aria-hidden="true" /></button>
+              <button type="button" className="fleet-row-action fleet-row-action-delete fleet-icon-action" disabled={!canManageUsers} aria-label={`حذف الزائر ${guest.employeeName}`} title="حذف الزائر" onClick={() => void deleteGuest(guest)}><Trash2 size={15} aria-hidden="true" /></button>
             </td>
           </tr>)}</tbody>
         </table></div>

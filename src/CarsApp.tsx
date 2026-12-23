@@ -160,7 +160,32 @@ const CarsApp: React.FC = () => {
     };
 
     if (restoreAdminSession()) {
-      return () => { disposed = true; };
+      // الجلسة المحلية للأدمن رجعت فورًا؛ نكمل الاشتراك في Firebase Auth حتى يصل التوكن بدون تحديث الصفحة
+      if (firebaseAuth) {
+        void firebaseReady.then(() => {
+          if (disposed) return;
+          unsubscribe = onAuthStateChanged(firebaseAuth, (user) => {
+            setFirebaseAuthUser(user?.email ? { email: user.email.toLowerCase() } : null);
+            if (!user?.email) {
+              // الأدمن محليًا ما زال نشطًا؛ ننتظر اتصال السحاب بدل تحويله لزائر
+              setAuthReady(true);
+              return;
+            }
+            const email = user.email.toLowerCase();
+            const admin = readAdmins().find((candidate) => getAdminAuthEmail(candidate.username) === email);
+            if (!admin) return;
+            setFirebaseAuthFailed(false);
+            setCurrentUser(createAdminProfile(admin.username));
+            setAuthenticated(true);
+            setAuthReady(true);
+          });
+        }).catch((authError: unknown) => {
+          console.error('Failed to initialize Firebase authentication for restored admin session', authError);
+          setFirebaseAuthFailed(true);
+          setAuthReady(true);
+        });
+      }
+      return () => { disposed = true; unsubscribe(); };
     }
 
     if (!firebaseAuth) {
@@ -212,6 +237,7 @@ const CarsApp: React.FC = () => {
       });
     }).catch((authError: unknown) => {
       console.error('Failed to initialize Firebase authentication', authError);
+      setFirebaseAuthFailed(true);
       setAuthReady(true);
     });
     return () => {
@@ -403,12 +429,30 @@ const CarsApp: React.FC = () => {
     }
   };
 
+  const retryFirebaseConnection = () => {
+    if (!isFirebaseConfigured || !firebaseAuth) return;
+    setFirebaseAuthFailed(false);
+    void firebaseReady.then(() => {
+      const user = firebaseAuth?.currentUser;
+      if (user?.email) {
+        setFirebaseAuthUser({ email: user.email.toLowerCase() });
+        setFirebaseAuthFailed(false);
+        return;
+      }
+      const stopRetryListener = onAuthStateChanged(firebaseAuth, (retryUser) => {
+        setFirebaseAuthUser(retryUser?.email ? { email: retryUser.email.toLowerCase() } : null);
+        if (!retryUser?.email) setFirebaseAuthFailed(true);
+        stopRetryListener();
+      });
+    }).catch(() => setFirebaseAuthFailed(true));
+  };
+
   if (firebaseAuth && !authReady) {
     return <main className="cars-login" dir="rtl"><p className="cars-login-description">جار التحقق من جلسة الدخول...</p></main>;
   }
 
   if (authenticated) {
-    return <CarFuelPage currentUser={currentUser} onLogout={logout} firebaseAuthUser={firebaseAuthUser} firebaseAuthFailed={firebaseAuthFailed} />;
+    return <CarFuelPage currentUser={currentUser} onLogout={logout} firebaseAuthUser={firebaseAuthUser} firebaseAuthFailed={firebaseAuthFailed} onRetryFirebaseAuth={retryFirebaseConnection} />;
   }
 
   const goToScreen = (screen: 'landing' | 'admin-login' | 'guest-login') => {

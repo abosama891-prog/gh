@@ -25,8 +25,11 @@ html, body, #root {
 .fleet-app button, .fleet-app input, .fleet-app select { letter-spacing: 0; }
 .fleet-app button:focus-visible, .fleet-app a:focus-visible, .fleet-app input:focus-visible, .fleet-app select:focus-visible { outline: 2px solid #397b70; outline-offset: 2px; }
 .fleet-update-banner { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 9999; display: flex; align-items: center; gap: 12px; padding: 12px 18px; background: var(--teal, #087f72); color: #fff; border-radius: 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2); font-family: inherit; direction: rtl; animation: slideDown 0.3s ease; max-width: 92vw; }
-.fleet-sync-status { width: fit-content; margin: 6px auto 0; padding: 7px 14px; border: 1px solid color-mix(in srgb, var(--teal) 32%, var(--line)); border-radius: 10px; color: #0f5f56; background: color-mix(in srgb, var(--teal) 10%, var(--surface)); font-size: calc(11px * var(--fleet-font-scale, 1)); font-weight: 700; direction: rtl; text-align: center; }
+.fleet-sync-status { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; width: fit-content; margin: 6px auto 0; padding: 7px 14px; border: 1px solid color-mix(in srgb, var(--teal) 32%, var(--line)); border-radius: 10px; color: #0f5f56; background: color-mix(in srgb, var(--teal) 10%, var(--surface)); font-size: calc(11px * var(--fleet-font-scale, 1)); font-weight: 700; direction: rtl; text-align: center; }
+.fleet-sync-status.is-delayed { border-color: #d8c27a; color: #7a6413; background: #fdf6dd; }
 .fleet-sync-status.is-error { border-color: #d9a39a; color: #a34f43; background: #fff4f1; }
+.fleet-sync-retry { min-height: 26px; padding: 2px 10px; border: 1px solid currentColor; border-radius: 7px; color: inherit; background: transparent; font: inherit; font-size: calc(11px * var(--fleet-font-scale, 1)); font-weight: 800; cursor: pointer; }
+.fleet-sync-retry:hover { filter: brightness(.94); }
 .fleet-notification-anchor { position: relative; flex: 0 0 auto; }
 .fleet-notification-button { position: relative; }
 .fleet-notification-button > svg { width: 18px; height: 18px; }
