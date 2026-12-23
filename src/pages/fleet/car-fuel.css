@@ -938,6 +938,13 @@ html, body, #root {
 .qc-expense-tile-badge { padding: 0 4px; border-radius: 999px; background: color-mix(in srgb, var(--teal) 70%, #000); color: #fff; font-size: calc(10px * var(--fleet-font-scale,1)); font-weight: 800; white-space: nowrap; }
 .qc-expense-tile.is-selected .qc-expense-tile-badge { background: color-mix(in srgb, var(--teal) 55%, #fff); color: var(--ink); }
 .qc-vehicle-chip { display: inline-flex; align-items: center; gap: 5px; min-height: 36px; max-height: 40px; padding: 2px 8px; border: 1.5px solid color-mix(in srgb, var(--teal) 35%, var(--line)); border-radius: 999px; background: var(--surface); font: inherit; font-size: calc(12px * var(--fleet-font-scale,1)); line-height: 1.2; cursor: pointer; }
+.qc-vehicle-chip.qc-vehicle-tone { border-color: var(--vehicle-line, color-mix(in srgb, var(--teal) 35%, var(--line))); background: linear-gradient(155deg, var(--surface) 60%, var(--vehicle-tint, var(--surface))); }
+.qc-vehicle-chip.qc-vehicle-tone:hover { border-color: var(--vehicle-accent, var(--teal)); background: color-mix(in srgb, var(--vehicle-accent, var(--teal)) 10%, var(--surface)); }
+.qc-vehicle-chip.qc-vehicle-tone .qc-vehicle-chip-plate { color: var(--vehicle-accent, var(--teal)); }
+.qc-vehicle-chip.is-selected { border-color: var(--vehicle-accent, var(--teal)); background: color-mix(in srgb, var(--vehicle-accent, var(--teal)) 16%, var(--surface)); box-shadow: 0 0 0 2px color-mix(in srgb, var(--vehicle-accent, var(--teal)) 30%, transparent); }
+.qc-card.qc-card--vehicle { border-color: var(--vehicle-line, var(--line)); border-top: 3px solid var(--vehicle-accent, var(--teal)); background: linear-gradient(155deg, var(--surface) 62%, var(--vehicle-tint, var(--surface))); }
+.qc-card.qc-card--vehicle:hover { border-color: var(--vehicle-accent, var(--teal)); }
+.qc-card.qc-card--vehicle .qc-card-icon { background: var(--vehicle-accent, var(--teal)); box-shadow: 0 2px 6px color-mix(in srgb, var(--vehicle-accent, var(--teal)) 30%, transparent); }
 .qc-expense-input-label { flex: none; min-width: 64px; font-size: calc(11px * var(--fleet-font-scale,1)); font-weight: 800; color: var(--ink); }
 .qc-editor--expenses .qc-editor-input { min-width: 0; }
 .qc-editor--expenses .qc-editor-commit:disabled { opacity: .4; cursor: not-allowed; }
