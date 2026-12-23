@@ -857,7 +857,9 @@ html, body, #root {
 .qc-progress { position: relative; height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
 .qc-progress-bar { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: var(--teal); transition: width .3s ease; }
 .qc-progress-label { display: block; margin-top: 4px; font-size: calc(10px * var(--fleet-font-scale,1)); color: var(--ink-muted); text-align: left; }
-.qc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.qc-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.qc-info-line { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 8px 12px; border: 1px dashed var(--line); border-radius: 8px; background: color-mix(in srgb, var(--surface-soft) 60%, var(--surface)); font-size: calc(11px * var(--fleet-font-scale,1)); color: var(--ink-muted); }
+.qc-info-line strong { color: var(--ink); font-weight: 700; }
 .qc-card { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit; text-align: right; cursor: pointer; min-height: 72px; position: relative; transition: border-color .12s, box-shadow .12s; }
 .qc-card:hover { border-color: var(--teal); }
 .qc-card--active { border-color: var(--teal); box-shadow: 0 0 0 3px color-mix(in srgb, var(--teal) 20%, transparent); }
@@ -875,8 +877,8 @@ html, body, #root {
 .qc-editor-title { font-size: calc(14px * var(--fleet-font-scale,1)); font-weight: 700; color: var(--teal); }
 .qc-editor-hint { font-size: calc(10px * var(--fleet-font-scale,1)); color: var(--ink-muted); }
 .qc-editor-error { margin-bottom: 6px; padding: 5px 10px; border-radius: 4px; color: #b93c2c; background: #fdecea; font-size: calc(11px * var(--fleet-font-scale,1)); }
-.qc-editor-row { display: flex; gap: 6px; align-items: stretch; }
-.qc-editor-input { flex: 1; height: 42px; padding: 0 12px; border: 1.5px solid var(--line); border-radius: 6px; font: inherit; font-size: calc(14px * var(--fleet-font-scale,1)); background: var(--surface); color: var(--ink); box-sizing: border-box; }
+.qc-editor-row { display: flex; gap: 6px; align-items: stretch; justify-content: flex-start; }
+.qc-editor-input { width: 320px; max-width: 420px; min-width: 0; flex: 0 1 320px; height: 42px; padding: 0 12px; border: 1.5px solid var(--line); border-radius: 6px; font: inherit; font-size: calc(14px * var(--fleet-font-scale,1)); background: var(--surface); color: var(--ink); box-sizing: border-box; }
 .qc-editor-input:focus { border-color: var(--teal); outline: 3px solid color-mix(in srgb, var(--teal) 20%, transparent); }
 .qc-editor-commit { height: 42px; padding: 0 16px; border: 1.5px solid var(--teal); border-radius: 6px; background: var(--teal); color: #fff; font: inherit; font-size: calc(13px * var(--fleet-font-scale,1)); font-weight: 700; cursor: pointer; white-space: nowrap; }
 .qc-editor-cancel { height: 42px; padding: 0 12px; border: 1.5px solid var(--line); border-radius: 6px; background: transparent; color: var(--ink-muted); font: inherit; font-size: calc(13px * var(--fleet-font-scale,1)); cursor: pointer; }
@@ -889,7 +891,6 @@ html, body, #root {
 .qc-save-btn { height: 36px; padding: 0 20px; border: 1.5px solid var(--teal); border-radius: 6px; background: var(--teal); color: #fff; font: inherit; font-size: calc(13px * var(--fleet-font-scale,1)); font-weight: 700; cursor: pointer; }
 /* نتائج بحث السيارة */
 .qc-vehicle-results { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; max-height: 180px; overflow-y: auto; }
-.qc-vehicle-chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--surface-soft); font: inherit; font-size: calc(12px * var(--fleet-font-scale,1)); cursor: pointer; }
 .qc-vehicle-chip:hover { border-color: var(--teal); background: color-mix(in srgb, var(--teal) 10%, var(--surface)); }
 .qc-vehicle-chip-plate { font-weight: 700; color: var(--teal); }
 .qc-vehicle-chip-name { font-weight: 600; }
@@ -899,16 +900,21 @@ html, body, #root {
 .qc-date-quick { display: flex; gap: 6px; margin-bottom: 8px; }
 .qc-date-quick-btn { height: 32px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 6px; background: var(--surface-soft); font: inherit; font-size: calc(12px * var(--fleet-font-scale,1)); font-weight: 600; cursor: pointer; }
 .qc-date-quick-btn:hover { border-color: var(--teal); color: var(--teal); }
-/* شرائح المبالغ داخل المحرر */
+/* شرائح المبالغ داخل المحرر -- أسماء ومبالغ واضحة وزر حذف باين */
 .qc-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.qc-chips .entry-amount-chip small { margin-inline-end: 6px; color: var(--ink-muted); }
+.qc-chips .entry-amount-chip { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border: 1.5px solid color-mix(in srgb, var(--teal) 35%, var(--line)); border-radius: 999px; background: color-mix(in srgb, var(--teal) 8%, var(--surface)); }
+.qc-chips .entry-amount-chip small { margin-inline-end: 0; color: var(--teal); font-weight: 700; font-size: calc(11px * var(--fleet-font-scale,1)); }
+.qc-chips .entry-amount-chip span { color: var(--ink); font-weight: 700; font-size: calc(13px * var(--fleet-font-scale,1)); }
+.qc-chips .entry-amount-chip button { width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; padding: 0; margin-inline-start: 2px; border: 1px solid color-mix(in srgb, #b93c2c 40%, transparent); border-radius: 50%; background: #fdecea; color: #b93c2c; font-size: 14px; font-weight: 700; cursor: pointer; line-height: 1; }
+.qc-chips .entry-amount-chip button:hover { background: #b93c2c; color: #fff; }
 /* شبكة المصاريف في المحرر */
-.qc-expense-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
-.qc-expense-tile { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 4px; border: 1.5px solid var(--line); border-radius: 7px; background: var(--surface-soft); font: inherit; font-size: calc(11px * var(--fleet-font-scale,1)); text-align: center; cursor: pointer; }
+.qc-expense-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-bottom: 8px; }
+.qc-expense-tile { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 3px 5px; border: 1.5px solid var(--line); border-radius: 6px; background: var(--surface-soft); font: inherit; font-size: calc(10px * var(--fleet-font-scale,1)); text-align: center; cursor: pointer; }
 .qc-expense-tile:hover { border-color: var(--teal); }
 .qc-expense-tile.is-selected { border-color: var(--teal); background: color-mix(in srgb, var(--teal) 15%, var(--surface)); color: var(--teal); font-weight: 700; }
-.qc-expense-tile-label { word-break: break-word; line-height: 1.3; }
-.qc-expense-tile-badge { padding: 1px 6px; border-radius: 999px; background: var(--teal); color: #fff; font-size: calc(9px * var(--fleet-font-scale,1)); font-weight: 700; white-space: nowrap; }
+.qc-expense-tile-label { word-break: break-word; line-height: 1.25; }
+.qc-expense-tile-badge { padding: 0 5px; border-radius: 999px; background: var(--teal); color: #fff; font-size: calc(9px * var(--fleet-font-scale,1)); font-weight: 700; white-space: nowrap; }
+.qc-vehicle-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--surface-soft); font: inherit; font-size: calc(11px * var(--fleet-font-scale,1)); cursor: pointer; }
 .qc-expense-input-label { flex: none; min-width: 70px; font-size: calc(11px * var(--fleet-font-scale,1)); font-weight: 700; color: var(--teal); }
 .qc-editor--expenses .qc-editor-input { min-width: 0; }
 .qc-editor--expenses .qc-editor-commit:disabled { opacity: .4; cursor: not-allowed; }
@@ -916,6 +922,10 @@ html, body, #root {
 @media (max-width: 600px) {
   .qc-grid { grid-template-columns: 1fr 1fr; }
   .qc-wrapper { padding: 10px; }
+  .qc-editor-input { width: 100%; flex: 1 1 auto; max-width: none; }
+  .qc-editor-row { flex-wrap: wrap; }
+  .qc-expense-grid { grid-template-columns: repeat(3, 1fr); }
+  .qc-info-line { gap: 4px 12px; }
 }
 /* --- جدول الإدخال السريع --- */
 /* --- جدول الإدخال السريع --- */
