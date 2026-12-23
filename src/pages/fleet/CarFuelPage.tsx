@@ -3,8 +3,8 @@ import { createPortal } from 'react-dom';
 import { onAuthStateChanged } from 'firebase/auth';
 import type ExcelJS from 'exceljs';
 import { ArrowRight, Bell, BusFront, CalendarDays, Calculator, Car, CarFront, CarTaxiFront, Check, CheckCheck, ChevronDown, ClipboardList, Download, Fuel, Gauge, Home, LayoutDashboard, LogOut, MapPin, MapPinned, MoreVertical, Pencil, Plus, RefreshCw, RotateCcw, Settings, Trash2, TrendingDown, TrendingUp, Truck, Upload, Wrench } from 'lucide-react';
-import { addGuest, deleteGuest as deleteGuestFromCloud, setGuestActive, subscribeToFleetUsers, updateGuest } from '../../services/fleetUserStore';
-import type { FleetGuest, FleetUser } from '../../services/fleetUserStore';
+import { addGuest, addManager, deleteGuest as deleteGuestFromCloud, readAdmins, setGuestActive, setManagerActive, subscribeToFleetManagers, subscribeToFleetUsers, updateGuest, updateManager } from '../../services/fleetUserStore';
+import type { FleetGuest, FleetManager, FleetUser } from '../../services/fleetUserStore';
 import { firestore, isFirebaseConfigured } from '../../services/firebase';
 import { cloudDocFingerprint, readCloudFleetData, readCloudFleetDataStrict, readCloudRouteEntries, saveFleetDataWithConflictCheck, saveRouteEntriesWithConflictCheck } from '../../services/fleetCloudStore';
 import type { CloudSyncState } from '../../services/fleetCloudStore';
@@ -729,7 +729,8 @@ const fleetSections = [
 const fleetHomeActions = [
   { key: 'users', label: 'إدارة الزوار', description: 'إضافة الزوار وتحديث صلاحيات مشاهدتهم', Icon: Settings },
 ] as const;
-type CarFuelPageProps = { onLogout?: () => void; currentUser: FleetUser };
+type FirebaseAuthUserSnapshot = { email: string | null } | null;
+type CarFuelPageProps = { onLogout?: () => void; currentUser: FleetUser; firebaseAuthUser?: FirebaseAuthUserSnapshot; firebaseAuthFailed?: boolean };
 type LedgerPeriod = 'all' | 'month' | 'custom';
 type FleetRoute = { tab: 'home' | 'overview' | 'vehicles' | 'entries' | 'routes' | 'users' | 'audit'; selectedVehicleId: string | null; entryPage?: boolean };
 type FleetHistoryState = { fleetRoute?: FleetRoute };
@@ -865,7 +866,7 @@ const MonthYearPicker: React.FC<MonthYearPickerProps> = ({
     </div>, document.body)}
   </div>;
 };
-const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
+const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, firebaseAuthUser = null, firebaseAuthFailed = false }) => {
   const entryDraftStorageKey = `company-fleet-entry-draft-v1-${encodeURIComponent(currentUser.email || currentUser.username)}`;
   const [initialEntryDraft] = useState(() => readEntryDraft(entryDraftStorageKey));
   const entryDraftSuppressedRef = useRef(false);
@@ -911,6 +912,11 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
   const [editingGuest, setEditingGuest] = useState<FleetGuest | null>(null);
   const [showGuestDialog, setShowGuestDialog] = useState(false);
   const [isSavingGuest, setIsSavingGuest] = useState(false);
+  const [managers, setManagers] = useState<FleetManager[]>([]);
+  const [managerDraft, setManagerDraft] = useState({ username: '', password: '', employeeName: '' });
+  const [editingManager, setEditingManager] = useState<FleetManager | null>(null);
+  const [showManagerDialog, setShowManagerDialog] = useState(false);
+  const [isSavingManager, setIsSavingManager] = useState(false);
   const themeStorageKey = `cars-site-theme-${currentUser.email || currentUser.username}`;
   const dismissedDeviationNotificationsKey = `cars-site-dismissed-deviation-notifications-${encodeURIComponent(currentUser.email || currentUser.username)}`;
   const entryColumnVisibilityKey = `cars-site-entry-columns-${encodeURIComponent(currentUser.id || currentUser.email || currentUser.username)}`;
@@ -1078,14 +1084,20 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
   // القيمة قبل فتح وضع التعديل (للإلغاء)
   const startOdometerBeforeEditRef = useRef('');
   // -----------------------------------------
-  const canManageUsers = currentUser.role === 'admin' && Boolean(firebaseAuth?.currentUser);
-  const canEditFleet = currentUser.role === 'admin' && Boolean(firebaseAuth?.currentUser);
+  // بصمة أول تحميل محلي: تُستخدم لتمييز التعديلات المحلية قبل جاهزية السحابة
+  const initialLocalFleetFingerprintRef = useRef(fleetDataFingerprint(data));
+  const initialLocalRoutesFingerprintRef = useRef(cloudDocFingerprint({ records: routeEntries }));
+  const isAdminUser = currentUser.role === 'admin';
+  const canManageUsers = currentUser.role === 'admin' && Boolean(firebaseAuthUser);
+  // الأدمن والمدير يسجلان ويعدلان فور نجاح الدخول المحلي؛ الكتابة السحابية تنتظر التوكن والتحميل
+  const canEditFleet = currentUser.role === 'admin' || currentUser.role === 'manager';
+  const firebaseAuthTokenReady = Boolean(firebaseAuthUser);
   const canAccessEntries = currentUser.role !== 'viewer';
   const isClearEntriesPasswordValid = clearEntriesConfirmationPassword.trim().toLowerCase() === CLEAR_ENTRIES_CONFIRMATION_PASSWORD;
   const isClearAuditLogPasswordValid = clearAuditLogConfirmationPassword.trim() === 'موافق';
 
   const handleClearAuditLog = async () => {
-    if (!canEditFleet || !isClearAuditLogPasswordValid || !cloudLoaded || isClearingAuditLog) return;
+    if (!isAdminUser || !firebaseAuthTokenReady || !isClearAuditLogPasswordValid || !cloudLoaded || isClearingAuditLog) return;
     setIsClearingAuditLog(true);
     try {
       await clearFleetAuditLog();
@@ -1486,7 +1498,8 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
   }, [entryForm.vehicleId, entryMode]);
 
   const recordAudit = (action: FleetAuditAction, itemName: string) => {
-    if (!canEditFleet) return;
+    // سجل العمليات يخص الأدمن فقط؛ تعديلات المدير لا تُسجَّل ولا تُظهر أخطاء مزامنة للسجل
+    if (!canEditFleet || currentUser.role !== 'admin') return;
     void recordFleetAuditEntry(currentUser, action, itemName).catch((error: unknown) => {
       console.error('Could not record fleet audit entry', error);
       setNoticeIsError(true);
@@ -1567,6 +1580,14 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
   useEffect(() => {
     if (!canManageUsers) return undefined;
     return subscribeToFleetUsers(setGuests, (error) => {
+      setNotice(error.message);
+      setNoticeIsError(true);
+    });
+  }, [canManageUsers]);
+
+  useEffect(() => {
+    if (!canManageUsers) return undefined;
+    return subscribeToFleetManagers(setManagers, (error) => {
       setNotice(error.message);
       setNoticeIsError(true);
     });
@@ -2018,10 +2039,56 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     }
   };
 
+  const adminAccounts = useMemo(() => readAdmins().map(({ username }) => username), []);
+
+  const openAddManagerDialog = () => {
+    setEditingManager(null);
+    setManagerDraft({ username: '', password: '', employeeName: '' });
+    setShowManagerDialog(true);
+  };
+
+  const openEditManagerDialog = (manager: FleetManager) => {
+    setEditingManager(manager);
+    setManagerDraft({ username: manager.username, password: '', employeeName: manager.employeeName });
+    setShowManagerDialog(true);
+  };
+
+  const saveManager = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!canManageUsers) return;
+    setIsSavingManager(true);
+    setNoticeIsError(false);
+    try {
+      if (editingManager) {
+        await updateManager(editingManager.id, { employeeName: managerDraft.employeeName });
+        setNotice('تم تحديث اسم المدير');
+      } else {
+        await addManager({ username: managerDraft.username, password: managerDraft.password, employeeName: managerDraft.employeeName });
+        setNotice('تمت إضافة المدير وإنشاء حسابه السحابي بنجاح');
+      }
+      setShowManagerDialog(false);
+    } catch (saveManagerError) {
+      setNoticeIsError(true);
+      setNotice(saveManagerError instanceof Error ? saveManagerError.message : 'تعذر حفظ بيانات المدير.');
+    } finally {
+      setIsSavingManager(false);
+    }
+  };
+
+  const toggleManagerActive = async (manager: FleetManager) => {
+    try {
+      await setManagerActive(manager.id, !manager.active);
+      setNotice(manager.active ? 'تم إيقاف المدير؛ لن يستطيع الدخول أو الكتابة بعد تحديث الصفحة أو إعادة الدخول.' : 'تم إعادة تفعيل المدير.');
+    } catch (toggleManagerError) {
+      setNoticeIsError(true);
+      setNotice(toggleManagerError instanceof Error ? toggleManagerError.message : 'تعذر تحديث حالة المدير.');
+    }
+  };
+
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-    // لا نرسل لـ Firestore إلا لو المزامنة جاهزة (ready) وليس في حالة pending أو فشل أو تعارض
-    if (cloudSyncState !== 'ready' || !canEditFleet) return;
+    // لا نرسل لـ Firestore إلا بعد توفر توكن Firebase صالح واكتمال تحميل البيانات (ready)
+    if (!canEditFleet || !firebaseAuthTokenReady || cloudSyncState !== 'ready') return;
     const nextFingerprint = fleetDataFingerprint(data);
     const previousFingerprint = lastSyncedFleetFingerprintRef.current;
     if (previousFingerprint === nextFingerprint) return;
@@ -2040,7 +2107,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
         setNotice('تم حفظ البيانات محليًا، لكن تعذرت مزامنتها.');
       }
     });
-  }, [canEditFleet, cloudSyncState, data]);
+  }, [canEditFleet, firebaseAuthTokenReady, cloudSyncState, data]);
 
   useEffect(() => {
     try {
@@ -2050,7 +2117,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
       setNoticeIsError(true);
       setNotice('تعذر حفظ سجلات خط السير على هذا الجهاز');
     }
-    if (isFirebaseConfigured && routesSyncState === 'ready' && canEditFleet) {
+    if (isFirebaseConfigured && firebaseAuthTokenReady && routesSyncState === 'ready' && canEditFleet) {
       void saveRouteEntriesWithConflictCheck(routeEntries, cloudRoutesFingerprintRef.current).then((result) => {
         if (result.status === 'saved') {
           cloudRoutesFingerprintRef.current = result.newFingerprint;
@@ -2065,18 +2132,23 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
         }
       });
     }
-  }, [canEditFleet, routeEntries, routesSyncState]);
+  }, [canEditFleet, firebaseAuthTokenReady, routeEntries, routesSyncState]);
 
   useEffect(() => {
     if (!isFirebaseConfigured) return undefined;
     let cancelled = false;
     readCloudFleetData<FleetData>().then((cloudData) => {
       if (cancelled) return;
-      const resolvedData = cloudData ? normalizeFleetData(cloudData) : latestFleetDataRef.current;
-      lastSyncedFleetFingerprintRef.current = fleetDataFingerprint(cloudData ?? resolvedData);
-      // البصمة المرجعية للتعارض = بصمة ما وصل فعلياً من السحابة
+      // بصمة النسخة الواصلة من السحابة = مرجع فحص التعارض عند أول كتابة لاحقة
       cloudFleetFingerprintRef.current = cloudDocFingerprint(cloudData ?? null);
-      if (cloudData) setData(resolvedData);
+      // نتبنى نسخة السحابة فقط لو مفيش تعديلات محلية حدثت قبل اكتمال التحميل
+      const hasLocalEditsSinceStart = fleetDataFingerprint(latestFleetDataRef.current) !== initialLocalFleetFingerprintRef.current;
+      if (cloudData && !hasLocalEditsSinceStart) {
+        const resolvedData = normalizeFleetData(cloudData);
+        lastSyncedFleetFingerprintRef.current = fleetDataFingerprint(resolvedData);
+        setData(resolvedData);
+      }
+      // لو فيه تعديلات محلية سبقت الجاهزية: تبقى النسخة المحلية هي الأحدث وتُرفع تلقائيًا أول ما يتوفر التوكن
       setCloudLoaded(true);
       setCloudSyncState('ready');
     }).catch((error) => {
@@ -2181,7 +2253,8 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     let cancelled = false;
     readCloudRouteEntries<RouteEntry>().then((cloudRoutes) => {
       if (cancelled) return;
-      if (cloudRoutes) setRouteEntries(cloudRoutes.filter(isRouteEntry));
+      const hasLocalEditsSinceStart = cloudDocFingerprint({ records: latestRouteEntriesRef.current }) !== initialLocalRoutesFingerprintRef.current;
+      if (cloudRoutes && !hasLocalEditsSinceStart) setRouteEntries(cloudRoutes.filter(isRouteEntry));
       cloudRoutesFingerprintRef.current = cloudDocFingerprint(cloudRoutes ? { records: cloudRoutes } : null);
       setRoutesCloudAvailable(true);
       setRoutesCloudLoaded(true);
@@ -4130,7 +4203,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
   };
 
   const clearAllEntries = async () => {
-    if (!canEditFleet || !isClearEntriesPasswordValid || !cloudLoaded || isClearingAllEntries) return;
+    if (!isAdminUser || !firebaseAuthTokenReady || !isClearEntriesPasswordValid || !cloudLoaded || isClearingAllEntries) return;
     if (clearEntriesMode === 'month' && !/^\d{4}-(0[1-9]|1[0-2])$/.test(clearEntriesMonth)) return;
     if (!isFirebaseConfigured || !firestore) {
       setNoticeIsError(true);
@@ -4606,6 +4679,8 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
         </div>
       </nav> : null}
       {notice && <button className={`fleet-notice${noticeIsError ? ' is-error'  : ''}`} type="button" onClick={() => { setNotice(''); setNoticeIsError(false); }}>{notice}<span>×</span></button>}
+      {currentUser.role !== 'viewer' && isFirebaseConfigured && !firebaseAuthTokenReady && !firebaseAuthFailed && <div className="fleet-sync-status" role="status">⏳ جارٍ الاتصال بالمزامنة السحابية. التسجيل يعمل محليًا الآن وستتم مزامنة أحدث نسخة تلقائيًا بعد اكتمال الاتصال.</div>}
+      {currentUser.role !== 'viewer' && firebaseAuthFailed && <div className="fleet-sync-status is-error" role="alert">تعذر تسجيل الدخول السحابي: الحفظ يعمل محليًا فقط ولن تتم المزامنة. أعد تحميل الصفحة أو سجّل الدخول مرة أخرى للمحاولة.</div>}
       {(cloudSyncState === 'conflict' || routesSyncState === 'conflict') && <div className="fleet-conflict-banner" role="alert">
         <span>⚠️ توقف الحفظ السحابي — يوجد تحديث أحدث من جهاز آخر. بياناتك المحلية محفوظة ولم تُمسح.</span>
         <button type="button" className="fleet-conflict-export" onClick={exportLocalDataAsJson}>تصدير نسخة احتياطية JSON</button>
@@ -4614,15 +4689,37 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
 
       {tab === 'users' && canManageUsers && <section className="fleet-section fleet-user-management">
         <div className="fleet-section-heading">
-          <div><span className="fleet-overline">إدارة الزوار</span><h2>قائمة الزوار</h2></div>
+          <div><span className="fleet-overline">إدارة المستخدمين</span><h2>الأدمن والمديرون والزوار</h2></div>
+          <button type="button" className="fleet-button fleet-button-primary" onClick={openAddManagerDialog}>إضافة مدير</button>
           <button type="button" className="fleet-button fleet-button-primary" onClick={() => { setGuestDraft({ password: '', employeeName: '' }); setEditingGuest(null); setShowGuestDialog(true); }}>إضافة زائر</button>
           <button type="button" className="fleet-link-button" onClick={() => setTab('home')}>العودة للرئيسية</button>
         </div>
         <div className="fleet-user-table-wrap"><table className="fleet-table fleet-user-table">
-          <thead><tr><th>كلمة المرور</th><th>اسم الموظف</th><th>الحالة</th><th>إجراءات</th></tr></thead>
-          <tbody>{guests.map((guest) => <tr key={guest.id}>
-            <td><strong dir="ltr" aria-label="كلمة المرور مخفية">••••••</strong></td>
-            <td><strong>{guest.employeeName}</strong></td>
+          <thead><tr><th>الدور</th><th>اسم المستخدم</th><th>اسم الموظف</th><th>كلمة المرور</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+          <tbody>
+            {adminAccounts.map((username) => <tr key={`admin-row-${username}`}>
+              <td><strong>أدمن</strong></td>
+              <td><strong dir="ltr">{username}</strong></td>
+              <td>—</td>
+              <td><strong dir="ltr" aria-label="كلمة المرور مخفية">••••••</strong></td>
+              <td><span className="fleet-user-status is-active">نشط</span></td>
+              <td>—</td>
+            </tr>)}
+            {managers.map((manager) => <tr key={manager.id}>
+              <td><strong>مدير</strong></td>
+              <td><strong dir="ltr">{manager.username}</strong></td>
+              <td><strong>{manager.employeeName}</strong></td>
+              <td><strong dir="ltr" aria-label="كلمة المرور مخفية">••••••</strong></td>
+              <td><button type="button" className={`fleet-user-status${manager.active ? ' is-active' : ''}`} onClick={() => void toggleManagerActive(manager)}>{manager.active ? 'نشط' : 'موقوف'}</button></td>
+              <td className="fleet-user-actions">
+                <button type="button" className="fleet-row-action fleet-row-action-edit fleet-icon-action" aria-label={`تعديل المدير ${manager.employeeName}`} title="تعديل المدير" onClick={() => openEditManagerDialog(manager)}><Pencil size={15} aria-hidden="true" /></button>
+              </td>
+            </tr>)}
+            {guests.map((guest) => <tr key={guest.id}>
+              <td><strong>زائر</strong></td>
+              <td>—</td>
+              <td><strong>{guest.employeeName}</strong></td>
+              <td><strong dir="ltr" aria-label="كلمة المرور مخفية">••••••</strong></td>
             <td><button type="button" className={`fleet-user-status${guest.active ? ' is-active' : ''}`} onClick={() => void toggleGuestActive(guest)}>{guest.active ? 'نشط' : 'موقوف'}</button></td>
             <td className="fleet-user-actions">
               <button type="button" className="fleet-row-action fleet-row-action-edit fleet-icon-action" aria-label={`تعديل الزائر ${guest.employeeName}`} title="تعديل الزائر" onClick={() => { setEditingGuest(guest); setGuestDraft({ password: '', employeeName: guest.employeeName }); setShowGuestDialog(true); }}><Pencil size={15} aria-hidden="true" /></button>
@@ -4630,8 +4727,8 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
             </td>
           </tr>)}</tbody>
         </table></div>
-        {guests.length === 0 && <p className="fleet-empty-state">لا يوجد زوار مسجلون حتى الآن.</p>}
-        <p className="fleet-user-storage-note">تُحفظ قائمة الزوار في Firestore وتُحدّث تلقائياً على الأجهزة المتصلة.</p>
+        {guests.length === 0 && managers.length === 0 && <p className="fleet-empty-state">لا يوجد زوار أو مديرون مسجلون حتى الآن.</p>}
+        <p className="fleet-user-storage-note">تُحفظ القوائم في Firestore وتُحدّث تلقائياً على الأجهزة المتصلة. المدير يسجّل ويعدّل الحركات والسيارات وخطوط السير ولا يصل إدارة المستخدمين أو المسح الشامل.</p>
         {showGuestDialog && <div className="fleet-modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && !isSavingGuest && setShowGuestDialog(false)}>
           <form className="fleet-modal" onSubmit={saveGuest} role="dialog" aria-modal="true" aria-labelledby="guest-editor-title">
             <div className="fleet-modal-title">
@@ -4643,6 +4740,22 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
             <div className="fleet-user-edit-actions">
               <button className="fleet-button fleet-button-primary" type="submit" disabled={isSavingGuest}>{isSavingGuest ? 'جارٍ الحفظ...' : editingGuest ? 'حفظ التعديل' : 'حفظ الزائر'}</button>
               <button className="fleet-button fleet-button-light" type="button" disabled={isSavingGuest} onClick={() => setShowGuestDialog(false)}>إلغاء</button>
+            </div>
+          </form>
+        </div>}
+        {showManagerDialog && <div className="fleet-modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && !isSavingManager && setShowManagerDialog(false)}>
+          <form className="fleet-modal" onSubmit={saveManager} role="dialog" aria-modal="true" aria-labelledby="manager-editor-title">
+            <div className="fleet-modal-title">
+              <div><span className="fleet-overline">بيانات المدير</span><h2 id="manager-editor-title">{editingManager ? 'تعديل بيانات المدير' : 'إضافة مدير'}</h2></div>
+              <button type="button" aria-label="إغلاق" disabled={isSavingManager} onClick={() => setShowManagerDialog(false)}>×</button>
+            </div>
+            <label>اسم الموظف<input required type="text" autoComplete="off" maxLength={80} value={managerDraft.employeeName} onChange={(event) => setManagerDraft({ ...managerDraft, employeeName: event.target.value })} /></label>
+            <label>اسم المستخدم<input required disabled={Boolean(editingManager)} type="text" dir="ltr" autoComplete="off" maxLength={40} placeholder="مثال: manager1" value={managerDraft.username} onChange={(event) => setManagerDraft({ ...managerDraft, username: event.target.value })} /></label>
+            {!editingManager && <label>كلمة المرور<input required type="password" autoComplete="new-password" maxLength={72} placeholder="أدخل كلمة المرور" value={managerDraft.password} onChange={(event) => setManagerDraft({ ...managerDraft, password: event.target.value })} /></label>}
+            {editingManager && <p className="fleet-user-storage-note">كلمة المرور تُضبط عند إنشاء المدير فقط ولا تُغيَّر من هذه النافذة، مع بقاء الاسم والحالة قابلَين للتعديل.</p>}
+            <div className="fleet-user-edit-actions">
+              <button className="fleet-button fleet-button-primary" type="submit" disabled={isSavingManager}>{isSavingManager ? 'جارٍ الحفظ...' : editingManager ? 'حفظ التعديل' : 'حفظ المدير'}</button>
+              <button className="fleet-button fleet-button-light" type="button" disabled={isSavingManager} onClick={() => setShowManagerDialog(false)}>إلغاء</button>
             </div>
           </form>
         </div>}
@@ -5348,7 +5461,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
       </section>}
 
       {tab === 'entries' && canAccessEntries && <section className="fleet-section fleet-entry-screen">
-        <div className="fleet-section-heading entries-page-heading"><div><span className="fleet-overline">حركات الوقود والمصروفات</span><div className="entries-page-title"><h2>سجل التعبئة</h2>{canEditFleet && <button type="button" className="fleet-clear-entries-heading" aria-label="مسح الحركات" title="مسح الحركات" disabled={data.entries.length === 0 || !cloudLoaded || isClearingAllEntries} onClick={() => {
+        <div className="fleet-section-heading entries-page-heading"><div><span className="fleet-overline">حركات الوقود والمصروفات</span><div className="entries-page-title"><h2>سجل التعبئة</h2>{isAdminUser && <button type="button" className="fleet-clear-entries-heading" aria-label="مسح الحركات" title="مسح الحركات" disabled={data.entries.length === 0 || !cloudLoaded || isClearingAllEntries} onClick={() => {
           setClearEntriesConfirmationPassword('');
           setClearEntriesMode('all');
           setClearEntriesMonth(dateInputValue(new Date()).slice(0, 7));

@@ -1,8 +1,8 @@
 import React, { FormEvent, useEffect, useState } from 'react';
 import { ArrowRight, Eye, ShieldCheck } from 'lucide-react';
 import CarFuelPage from './pages/fleet/CarFuelPage';
-import { getAdminAuthEmail, getCloudFleetUsers, readAdmins, recordLoginAttempt, saveAdminPasswordHash, saveAdmins, verifyAdminPassword, verifyGuestPassword } from './services/fleetUserStore';
-import type { FleetGuest, FleetUser } from './services/fleetUserStore';
+import { getAdminAuthEmail, getCloudFleetUsers, getCloudFleetManagers, getManagerAuthEmail, readAdmins, recordLoginAttempt, saveAdminPasswordHash, saveAdmins, verifyAdminPassword, verifyGuestPassword, verifyManagerLogin } from './services/fleetUserStore';
+import type { FleetGuest, FleetManager, FleetUser } from './services/fleetUserStore';
 import { firebaseAuth, firebaseReady, isFirebaseConfigured } from './services/firebase';
 import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth';
 
@@ -76,10 +76,24 @@ const createAdminProfile = (username: string): FleetUser => ({
   createdAt: new Date().toISOString(),
 });
 
+const createManagerProfile = (manager: FleetManager): FleetUser => ({
+  id: manager.id,
+  username: manager.username,
+  email: getManagerAuthEmail(manager.username),
+  employeeName: manager.employeeName,
+  password: '',
+  role: 'manager',
+  active: manager.active,
+  createdAt: manager.createdAt,
+});
+
 const CarsApp: React.FC = () => {
   const [currentScreen, setCurrentScreen] = useState<'landing' | 'admin-login' | 'guest-login'>('landing');
   const [authenticated, setAuthenticated] = useState(false);
   const [authReady, setAuthReady] = useState(false);
+  // لقطة reactive لحالة Firebase Auth: تُحدَّث من onAuthStateChanged وتمرَّر لصفحة الأسطول
+  const [firebaseAuthUser, setFirebaseAuthUser] = useState<{ email: string | null } | null>(null);
+  const [firebaseAuthFailed, setFirebaseAuthFailed] = useState(false);
   const [currentUser, setCurrentUser] = useState(() => {
     const storedAdmin = localStorage.getItem(ADMIN_SESSION_KEY);
     const adminUsername = storedAdmin || readAdmins()[0]?.username || 'admin';
@@ -97,6 +111,8 @@ const CarsApp: React.FC = () => {
     const restoreAdminSession = () => {
       const storedAdmin = localStorage.getItem(ADMIN_SESSION_KEY);
       if (!storedAdmin) return false;
+      // جلسات المديرين تستعاد عبر مسار Firebase Auth لأن حالتها تُقرأ من Firestore
+      if (storedAdmin.startsWith('manager:')) return false;
       const admin = readAdmins().find((candidate) => candidate.username.trim().toLowerCase() === storedAdmin.trim().toLowerCase());
       if (!admin) {
         localStorage.removeItem(ADMIN_SESSION_KEY);
@@ -157,6 +173,7 @@ const CarsApp: React.FC = () => {
     void firebaseReady.then(() => {
       if (disposed) return;
       unsubscribe = onAuthStateChanged(firebaseAuth, (user) => {
+        setFirebaseAuthUser(user?.email ? { email: user.email.toLowerCase() } : null);
         if (!user?.email) {
           void restoreGuestSession().finally(() => {
             if (!disposed) setAuthReady(true);
@@ -166,12 +183,29 @@ const CarsApp: React.FC = () => {
         const email = user.email.toLowerCase();
         const admin = readAdmins().find((candidate) => getAdminAuthEmail(candidate.username) === email);
         if (!admin) {
-          setAuthenticated(false);
-          setAuthReady(true);
-          void signOut(firebaseAuth).catch((authError: unknown) => console.error('Failed to sign out an unrecognized account', authError));
+          void getCloudFleetManagers().then((managers) => {
+            if (disposed) return;
+            const manager = managers.find((candidate) => getManagerAuthEmail(candidate.username) === email && candidate.active);
+            if (manager) {
+              localStorage.setItem(ADMIN_SESSION_KEY, `manager:${manager.username}`);
+              setFirebaseAuthFailed(false);
+              setCurrentUser(createManagerProfile(manager));
+              setAuthenticated(true);
+              setAuthReady(true);
+              return;
+            }
+            setAuthenticated(false);
+            setAuthReady(true);
+            void signOut(firebaseAuth).catch((authError: unknown) => console.error('Failed to sign out an unrecognized account', authError));
+          }).catch(() => {
+            if (disposed) return;
+            setAuthenticated(false);
+            setAuthReady(true);
+          });
           return;
         }
         localStorage.setItem(ADMIN_SESSION_KEY, admin.username);
+        setFirebaseAuthFailed(false);
         setCurrentUser(createAdminProfile(admin.username));
         setAuthenticated(true);
         setAuthReady(true);
@@ -213,13 +247,16 @@ const CarsApp: React.FC = () => {
         loginSucceeded = true;
         setCurrentUser(createAdminProfile(admin.username));
         setAuthenticated(true);
+        setFirebaseAuthFailed(false);
         if (isFirebaseConfigured && firebaseAuth) {
           void signInWithEmailAndPassword(firebaseAuth, getAdminAuthEmail(admin.username), password)
             .then(() => {
               saveAdminPasswordHash(admin.username, password);
               localStorage.setItem(ADMIN_SESSION_KEY, admin.username);
+              setFirebaseAuthFailed(false);
             })
             .catch((firebaseError: unknown) => {
+              setFirebaseAuthFailed(true);
               console.warn('Background Firebase admin login failed; local session remains active.', firebaseError);
             });
         }
@@ -230,17 +267,39 @@ const CarsApp: React.FC = () => {
         throw new Error('بيانات غير صحيحة');
       }
 
+      // مسار المدير: اسم مستخدم وكلمة مرور مثل الأدمن، والحالة تُقرأ من Firestore
+      const managerLogin = await verifyManagerLogin(normalizedUsername, password);
+      if (managerLogin.status === 'error') throw new Error(managerLogin.message);
+      if (managerLogin.status === 'suspended') throw new Error('تم إيقاف هذا الحساب. راجع المسؤول.');
+      if (managerLogin.status === 'ok') {
+        localStorage.setItem(ADMIN_SESSION_KEY, `manager:${managerLogin.manager.username}`);
+        clearLoginAttemptState();
+        loginSucceeded = true;
+        setCurrentUser(createManagerProfile(managerLogin.manager));
+        setAuthenticated(true);
+        setFirebaseAuthFailed(false);
+        void signInWithEmailAndPassword(firebaseAuth, getManagerAuthEmail(managerLogin.manager.username), password)
+          .then(() => { setFirebaseAuthFailed(false); })
+          .catch((firebaseError: unknown) => {
+            setFirebaseAuthFailed(true);
+            console.warn('Background Firebase manager login failed; local session remains active.', firebaseError);
+          });
+        return;
+      }
+
       void signInWithEmailAndPassword(firebaseAuth, getAdminAuthEmail(admin.username), password)
         .then(() => {
           saveAdminPasswordHash(admin.username, password);
           clearLoginAttemptState();
           localStorage.setItem(ADMIN_SESSION_KEY, admin.username);
+          setFirebaseAuthFailed(false);
           setCurrentUser(createAdminProfile(admin.username));
           setAuthenticated(true);
           loginSucceeded = true;
         })
         .catch((firebaseError: unknown) => {
           const lockedForSeconds = registerFailedLoginAttempt();
+          setFirebaseAuthFailed(true);
           console.error('Admin login failed', firebaseError);
           setError(lockedForSeconds > 0
             ? `تم قفل الحساب مؤقتاً. حاول بعد ${lockedForSeconds} ثانية`
@@ -320,6 +379,7 @@ const CarsApp: React.FC = () => {
         createdAt: guest.createdAt,
       });
       setAuthenticated(true);
+      setFirebaseAuthUser(null);
       loginSucceeded = true;
       clearLoginAttemptState();
       setGuestPassword('');
@@ -334,9 +394,11 @@ const CarsApp: React.FC = () => {
 
   const logout = () => {
     setAuthenticated(false);
+    setFirebaseAuthUser(null);
+    setFirebaseAuthFailed(false);
     localStorage.removeItem(GUEST_SESSION_KEY);
     localStorage.removeItem(ADMIN_SESSION_KEY);
-    if (currentUser.role === 'admin' && firebaseAuth) {
+    if (currentUser.role !== 'viewer' && firebaseAuth) {
       void signOut(firebaseAuth).catch((authError: unknown) => console.error('Failed to sign out', authError));
     }
   };
@@ -346,7 +408,7 @@ const CarsApp: React.FC = () => {
   }
 
   if (authenticated) {
-    return <CarFuelPage currentUser={currentUser} onLogout={logout} />;
+    return <CarFuelPage currentUser={currentUser} onLogout={logout} firebaseAuthUser={firebaseAuthUser} firebaseAuthFailed={firebaseAuthFailed} />;
   }
 
   const goToScreen = (screen: 'landing' | 'admin-login' | 'guest-login') => {
