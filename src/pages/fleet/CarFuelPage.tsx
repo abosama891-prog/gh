@@ -5604,7 +5604,6 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                           <button type="button" key={vehicle.id} className="qc-vehicle-chip" onClick={()=>{selectEntryVehicle(vehicle.id);setQuickVehicleSearch('');setQuickCellError('');advanceToNextMissingCard('vehicle');}}>
                             <span className="qc-vehicle-chip-plate" dir="ltr">{vehicle.plate}</span>
                             <span className="qc-vehicle-chip-name">{vehicle.name}</span>
-                            {vehicle.driver&&<span className="qc-vehicle-chip-driver">{vehicle.driver}</span>}
                           </button>
                         ))}
                     </div>
