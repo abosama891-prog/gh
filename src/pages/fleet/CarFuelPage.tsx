@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom';
 import { onAuthStateChanged } from 'firebase/auth';
 import type ExcelJS from 'exceljs';
-import { ArrowLeft, Bell, BusFront, CalendarDays, Calculator, Car, CarFront, CarTaxiFront, Check, CheckCheck, ChevronDown, ClipboardList, Download, Fuel, Gauge, Home, LayoutDashboard, LogOut, MapPin, MapPinned, MoreVertical, Pencil, Plus, RefreshCw, RotateCcw, Settings, Trash2, TrendingDown, TrendingUp, Truck, Upload, Wrench } from 'lucide-react';
+import { ArrowRight, Bell, BusFront, CalendarDays, Calculator, Car, CarFront, CarTaxiFront, Check, CheckCheck, ChevronDown, ClipboardList, Download, Fuel, Gauge, Home, LayoutDashboard, LogOut, MapPin, MapPinned, MoreVertical, Pencil, Plus, RefreshCw, RotateCcw, Settings, Trash2, TrendingDown, TrendingUp, Truck, Upload, Wrench } from 'lucide-react';
 import { addGuest, deleteGuest as deleteGuestFromCloud, setGuestActive, subscribeToFleetUsers, updateGuest } from '../../services/fleetUserStore';
 import type { FleetGuest, FleetUser } from '../../services/fleetUserStore';
 import { firestore, isFirebaseConfigured } from '../../services/firebase';
@@ -199,7 +199,7 @@ const themePresets = {
   },
   'emerald-light': {
     label: 'دافئ',
-    emoji: 'âœ¨',
+    emoji: '✨',
     description: 'كريمي + بني ذهبي',
     background: '#fdfbf7',
     surface: '#fffbf0',
@@ -874,10 +874,10 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
   latestFleetDataRef.current = data;
   const lastSyncedFleetFingerprintRef = useRef<string | null>(null);
   // --- حالة المزامنة السحابية ---
-  // pending: لم يتم التحميل السحابي بعد â†’ الحفظ السحابي محظور
+  // pending: لم يتم التحميل السحابي بعد → الحفظ السحابي محظور
   // ready: تم التحميل، الحفظ مسموح
-  // load-failed: فشل التحميل â†’ الحفظ محظور حتى إعادة التحميل (refresh)
-  // conflict: تعارض مع نسخة أحدث على السحابة â†’ الحفظ محظور حتى refresh
+  // load-failed: فشل التحميل → الحفظ محظور حتى إعادة التحميل (refresh)
+  // conflict: تعارض مع نسخة أحدث على السحابة → الحفظ محظور حتى refresh
   const [cloudSyncState, setCloudSyncState] = useState<CloudSyncState>(isFirebaseConfigured ? 'pending' : 'ready');
   const [routesSyncState, setRoutesSyncState] = useState<CloudSyncState>(isFirebaseConfigured ? 'pending' : 'ready');
   // بصمة آخر نسخة تم تحميلها أو حفظها بنجاح من/إلى السحابة (مرجع للفحص)
@@ -1036,6 +1036,16 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
   const [clearEntriesMonth, setClearEntriesMonth] = useState(() => dateInputValue(new Date()).slice(0, 7));
   const [isClearEntriesMonthPickerOpen, setIsClearEntriesMonthPickerOpen] = useState(false);
   const [isClearingAllEntries, setIsClearingAllEntries] = useState(false);
+  const [isAllTemplateDownloadOpen, setIsAllTemplateDownloadOpen] = useState(false);
+  const [allTemplateScope, setAllTemplateScope] = useState<'all' | 'month'>('month');
+  const [allTemplateYear, setAllTemplateYear] = useState('');
+  const [allTemplateMonthIndex, setAllTemplateMonthIndex] = useState(() => new Date().getMonth());
+  const allTemplateYears = useMemo(
+    () => Array.from(new Set(data.entries.map((entry) => entry.date.slice(0, 4))))
+      .filter((year) => /^\d{4}$/.test(year))
+      .sort((a, b) => b.localeCompare(a)),
+    [data.entries],
+  );
   const [isRateEditorOpen, setIsRateEditorOpen] = useState(false);
   const [isRateCardExpanded, setIsRateCardExpanded] = useState(false);
   const [deviationNotes, setDeviationNotes] = useState<DeviationNotesByMonth>(readDeviationNotes);
@@ -2671,7 +2681,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
       const unreadNotifications = deviationNotifications.filter(({ id }) => !dismissedDeviationNotificationsRef.current.has(id));
       const dataUpdate = unreadNotifications.find(isFleetUpdateNotification);
       if (dataUpdate) {
-        // لو الحالة conflict أو load-failed، أو فيه تعديلات محلية لم تُزامَن بعد â†’ رفض الاستبدال
+        // لو الحالة conflict أو load-failed، أو فيه تعديلات محلية لم تُزامَن بعد → رفض الاستبدال
         const hasPendingLocalChanges = lastSyncedFleetFingerprintRef.current !== null
           && fleetDataFingerprint(latestFleetDataRef.current) !== lastSyncedFleetFingerprintRef.current;
         if (cloudSyncState === 'conflict' || cloudSyncState === 'load-failed' || hasPendingLocalChanges) {
@@ -2706,7 +2716,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
   const refreshFleetFromNotification = async (notification: FleetUpdateNotification) => {
     setRefreshingNotificationId(notification.id);
     try {
-      // لو الحالة conflict أو load-failed، أو فيه تعديلات محلية لم تُزامَن â†’ رفض الاستبدال
+      // لو الحالة conflict أو load-failed، أو فيه تعديلات محلية لم تُزامَن → رفض الاستبدال
       const hasPendingLocalChanges = lastSyncedFleetFingerprintRef.current !== null
         && fleetDataFingerprint(latestFleetDataRef.current) !== lastSyncedFleetFingerprintRef.current;
       if (cloudSyncState === 'conflict' || cloudSyncState === 'load-failed' || hasPendingLocalChanges) {
@@ -3205,10 +3215,21 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     }
   };
 
-  const downloadAllVehicleTemplate = async () => {
+  const downloadAllVehicleTemplate = async (monthKey: string | null = null) => {
     if (data.vehicles.length === 0) {
       setNotice('أضف سيارة واحدة على الأقل قبل تنزيل القالب.');
       setNoticeIsError(true);
+      return;
+    }
+    if (monthKey && !/^\d{4}-(0[1-9]|1[0-2])$/.test(monthKey)) {
+      throw new Error('اختيار شهر غير صالح للتنزيل.');
+    }
+    const templateEntries = monthKey
+      ? data.entries.filter((entry) => entry.date.slice(0, 7) === monthKey)
+      : data.entries;
+    if (monthKey && templateEntries.length === 0) {
+      setNoticeIsError(true);
+      setNotice(`لا توجد حركات مسجلة في الشهر المختار (${monthKey}).`);
       return;
     }
     const ExcelJS = (await import('exceljs')).default;
@@ -3290,7 +3311,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
         cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF247C73' } };
         cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
       });
-      const vehicleEntries = data.entries
+      const vehicleEntries = templateEntries
         .filter((entry) => entry.vehicleId === vehicle.id)
         .slice()
         .sort((a, b) => a.date.localeCompare(b.date));
@@ -3343,9 +3364,28 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
     const url = URL.createObjectURL(new Blob([buffer as BlobPart], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'قالب-جميع-السيارات.xlsx';
+    link.download = monthKey ? `قالب-جميع-السيارات-${monthKey}.xlsx` : 'قالب-جميع-السيارات.xlsx';
     link.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  const openAllTemplateDownloadDialog = () => {
+    const currentYearText = String(new Date().getFullYear());
+    setAllTemplateScope('month');
+    setAllTemplateMonthIndex(new Date().getMonth());
+    setAllTemplateYear(allTemplateYears.includes(currentYearText) ? currentYearText : allTemplateYears[0] ?? currentYearText);
+    setIsAllTemplateDownloadOpen(true);
+  };
+
+  const runAllVehicleTemplateDownload = () => {
+    const monthKey = allTemplateScope === 'month' && /^\d{4}$/.test(allTemplateYear)
+      ? `${allTemplateYear}-${String(allTemplateMonthIndex + 1).padStart(2, '0')}`
+      : null;
+    setIsAllTemplateDownloadOpen(false);
+    void downloadAllVehicleTemplate(monthKey).catch((error: unknown) => {
+      setNoticeIsError(true);
+      setNotice(error instanceof Error ? `تعذر تنزيل قالب جميع السيارات: ${error.message}` : 'تعذر تنزيل قالب جميع السيارات.');
+    });
   };
 
   const importAllVehicleTemplate = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -4562,7 +4602,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
       </nav></> : openSection ? <nav className={`fleet-section-bar fleet-section-bar-${openSection.key}`} aria-label={`قسم ${openSection.label}`}>
         <div className="fleet-section-bar-center" dir="rtl">
           <button type="button" className="fleet-section-title-button" onClick={() => { setTab('home'); setSelectedVehicleId(null); }}>{openSection.label}</button>
-          <button type="button" className="fleet-section-back-button" onClick={() => { setTab('home'); setSelectedVehicleId(null); }}>رجوع</button>
+          <button type="button" className="fleet-section-back-button" onClick={() => { setTab('home'); setSelectedVehicleId(null); }} aria-label="رجوع"><ArrowRight size={20} aria-hidden="true" /></button>
         </div>
       </nav> : null}
       {notice && <button className={`fleet-notice${noticeIsError ? ' is-error'  : ''}`} type="button" onClick={() => { setNotice(''); setNoticeIsError(false); }}>{notice}<span>×</span></button>}
@@ -4794,7 +4834,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                   portalStyle={monthPickerPortalStyle}
                 />
                 <button type="button" data-period="custom" className={ledgerPeriod === 'custom' ? 'is-active' : ''} aria-pressed={ledgerPeriod === 'custom'} onClick={() => selectLedgerPeriod('custom')}>تاريخ معين</button>
-                <button className="ledger-filter-reset" type="button" onClick={resetLedgerFilters}><span aria-hidden="true">â†¶</span> إعادة تعيين</button>
+                <button className="ledger-filter-reset" type="button" onClick={resetLedgerFilters}><RefreshCw size={14} aria-hidden="true" /> إعادة تعيين</button>
               </div>
               <div className={`ledger-filter-grid${ledgerPeriod === 'custom' ? ' ledger-filter-grid-custom' : ''}`}>
                 <label className="ledger-filter-vehicle"><span>السيارة</span><select required value={ledgerSummaryVehicleId} disabled={!data.vehicles.length} onChange={(event) => setLedgerSummaryVehicleId(event.target.value)} aria-label="اختر سيارة لكشف المتابعة"><option value="" disabled>{data.vehicles.length ? 'اختر سيارة' : 'لا توجد سيارات'}</option>{data.vehicles.map((vehicle) => <option key={vehicle.id} value={vehicle.id}>{vehicle.plate} · {vehicle.name}</option>)}</select></label>
@@ -5248,7 +5288,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
           <div className="fleet-section-heading fleet-vehicles-heading">
             <div><h2>سيارات الشراكة</h2></div>
             {canEditFleet && <div className="fleet-vehicle-actions">
-              <button className="fleet-button fleet-button-light fleet-vehicle-action-icon fleet-download-vehicle-action" type="button" title="تنزيل قالب جميع السيارات" aria-label="تنزيل قالب جميع السيارات" onClick={() => void downloadAllVehicleTemplate().catch((error: unknown) => { setNoticeIsError(true); setNotice(error instanceof Error ? `تعذر تنزيل قالب جميع السيارات: ${error.message}` : 'تعذر تنزيل قالب جميع السيارات.'); })}><Download size={15} strokeWidth={2} aria-hidden="true" /></button>
+              <button className="fleet-button fleet-button-light fleet-vehicle-action-icon fleet-download-vehicle-action" type="button" title="تنزيل قالب جميع السيارات" aria-label="تنزيل قالب جميع السيارات" onClick={openAllTemplateDownloadDialog}><Download size={15} strokeWidth={2} aria-hidden="true" /></button>
                 <button className="fleet-button fleet-button-light fleet-vehicle-action-icon fleet-import-vehicle-action" type="button" title={isImportingAllVehicleData ? 'جاري استيراد السيارات' : 'استيراد جميع السيارات'} aria-label={isImportingAllVehicleData ? 'جاري استيراد السيارات' : 'استيراد جميع السيارات'} disabled={isImportingAllVehicleData} onClick={() => allVehiclesImportRef.current?.click()}>{isImportingAllVehicleData ? <RefreshCw size={15} strokeWidth={2} aria-hidden="true" /> : <Upload size={15} strokeWidth={2} aria-hidden="true" />}</button>
                 <input ref={allVehiclesImportRef} className="fleet-file-input" type="file" accept=".xlsx" aria-label="اختر قالب جميع السيارات للاستيراد" onChange={importAllVehicleTemplate} />
               <button className="fleet-button fleet-button-primary fleet-vehicle-action-icon fleet-add-vehicle-action" type="button" title="إضافة سيارة" aria-label="إضافة سيارة" onClick={() => setVehicleDialog(true)}><CarFront size={15} strokeWidth={2} aria-hidden="true" /><Plus className="fleet-add-vehicle-plus" size={11} strokeWidth={3} aria-hidden="true" /></button>
@@ -5300,7 +5340,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
               </div>
               {isExpanded && <div className="fleet-vehicle-expanded" id={`vehicle-card-details-${vehicle.id}`}>
                 <div className="fleet-vehicle-data"><span>السائق<strong>{vehicle.driver || 'غير محدد'}</strong></span><span>معدل اللترات<strong>{numberFormat.format(vehicleFuelRate(vehicle))} لتر / {numberFormat.format(vehicleDistanceBase(vehicle))} كم</strong></span><span>العداد الحالي<strong>{numberFormat.format(lastOdometer)} كم</strong></span><span className="fleet-fixed-reading">{canEditFleet ? <label>القراءة السابقة<input type="number" min="0" value={openingOdometerDrafts[vehicle.id] ?? String(vehicle.openingOdometer)} aria-label={`القراءة السابقة لـ ${vehicle.name}`} onChange={(event) => setOpeningOdometerDrafts((current) => ({ ...current, [vehicle.id]: event.target.value }))} /><button type="button" onClick={() => saveOpeningOdometer(vehicle, entries.length)}>حفظ القراءة</button></label> : <>القراءة السابقة<strong>{numberFormat.format(vehicle.openingOdometer)} كم</strong></>}</span><span>المسافة المسجلة<strong>{numberFormat.format(distance)} كم</strong></span><span>كم/لتر الإجمالي<strong>{rateFormat.format(kmPerLiter)}</strong></span><span>إجمالي الانحراف<strong className={`fleet-gap${deviation > 250 ? ' gap-high' : deviation < 0 ? ' gap-low' : ''}`}>{currencyFormat.format(deviation)}</strong></span><span>إجمالي التكلفة<strong>{currencyFormat.format(cost)}</strong></span></div>
-                <div className="fleet-card-actions"><button type="button" className="fleet-open-details" onClick={() => setSelectedVehicleId(vehicle.id)}>عرض تفاصيل السيارة <span aria-hidden="true">â†گ</span></button></div>
+                <div className="fleet-card-actions"><button type="button" className="fleet-open-details" onClick={() => setSelectedVehicleId(vehicle.id)}>عرض تفاصيل السيارة <ArrowRight size={14} aria-hidden="true" /></button></div>
               </div>}
             </article>;
           })}</div>
@@ -5491,7 +5531,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
         <form className="fleet-modal fleet-entry-modal" noValidate onSubmit={saveEntry} onChange={() => { entryDraftSuppressedRef.current = false; if (entryFormError) setEntryFormError(''); }}>
           <header className="entry-form-header">
             <h2>{editingEntryId ? 'تعديل حركة مسجلة' : 'تسجيل تعبئة جديدة'}</h2>
-            <button type="button" className="entry-page-back" aria-label="رجوع" title="رجوع" onClick={closeEntryPage}><ArrowLeft size={20} aria-hidden="true" /></button>
+            <button type="button" className="entry-page-back" aria-label="رجوع" title="رجوع" onClick={closeEntryPage}><ArrowRight size={20} aria-hidden="true" /></button>
           </header>
           {/* زر التبديل */}
           <div className="entry-mode-toggle">
@@ -5528,14 +5568,14 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                 );
               })()} 
               <div className="qc-grid">
-                {(()=>{const v=data.vehicles?.find(v=>v.id===entryForm.vehicleId);const ok=!!v;return(<button type="button" className={['qc-card',quickActiveCard==='vehicle'?'qc-card--active':''].filter(Boolean).join(' ')} onClick={()=>openCard('vehicle')}><div className="qc-card-icon"><Car size={18}/></div><div className="qc-card-label">السيارة</div><div className={'qc-card-value'+(ok?'':' qc-card-value--empty')}>{ok?v.plate+' · '+v.name:'اضغط'}</div>{ok&&<Check size={12} className="qc-card-check"/>}</button>);})()}
-                {(()=>{const ok=!!entryForm.documentNumber.trim();return(<button type="button" className={['qc-card',quickActiveCard==='documentNumber'?'qc-card--active':''].filter(Boolean).join(' ')} onClick={()=>openCard('documentNumber')}><div className="qc-card-icon"><ClipboardList size={18}/></div><div className="qc-card-label">رقم المستند</div><div className={'qc-card-value'+(ok?'':' qc-card-value--empty')}>{ok?entryForm.documentNumber:'اضغط'}</div>{ok&&<Check size={12} className="qc-card-check"/>}</button>);})()}
-                {(()=>{const ok=!!entryForm.date;return(<button type="button" className={['qc-card',quickActiveCard==='date'?'qc-card--active':''].filter(Boolean).join(' ')} onClick={()=>openCard('date')}><div className="qc-card-icon"><CalendarDays size={18}/></div><div className="qc-card-label">التاريخ</div><div className={'qc-card-value'+(ok?'':' qc-card-value--empty')}>{ok?entryForm.date:'اضغط'}</div>{ok&&<Check size={12} className="qc-card-check"/>}</button>);})()}
-                {(()=>{const ok=!!entryForm.driver.trim();return(<button type="button" className={['qc-card',quickActiveCard==='driver'?'qc-card--active':''].filter(Boolean).join(' ')} onClick={()=>openCard('driver')}><div className="qc-card-icon"><Truck size={18}/></div><div className="qc-card-label">السائق</div><div className={'qc-card-value'+(ok?'':' qc-card-value--empty')}>{ok?entryForm.driver:'اضغط'}</div>{ok&&<Check size={12} className="qc-card-check"/>}</button>);})()}
-                {(()=>{const ok=!!entryForm.route.trim();return(<button type="button" className={['qc-card',quickActiveCard==='route'?'qc-card--active':''].filter(Boolean).join(' ')} onClick={()=>openCard('route')}><div className="qc-card-icon"><MapPinned size={18}/></div><div className="qc-card-label">خط السير</div><div className={'qc-card-value'+(ok?'':' qc-card-value--empty')}>{ok?entryForm.route:'اضغط'}</div>{ok&&<Check size={12} className="qc-card-check"/>}</button>);})()}
-                {(()=>{const ok=!!entryForm.currentOdometer;return(<button type="button" className={['qc-card',quickActiveCard==='currentOdometer'?'qc-card--active':''].filter(Boolean).join(' ')} onClick={()=>openCard('currentOdometer')}><div className="qc-card-icon"><Gauge size={18}/></div><div className="qc-card-label">القراءة الحالية</div><div className={'qc-card-value'+(ok?'':' qc-card-value--empty')}>{ok?entryForm.currentOdometer:'اضغط'}</div>{ok&&<Check size={12} className="qc-card-check"/>}</button>);})()}
-                {(()=>{const sl=splitAmountExpression(entryForm.fuelActualValue).filter(s=>s.trim());const tot=parseAmountExpression(entryForm.fuelActualValue);const ok=tot!==null&&tot>0;return(<button type="button" className={['qc-card',quickActiveCard==='fuel'?'qc-card--active':''].filter(Boolean).join(' ')} onClick={()=>openCard('fuel')}><div className="qc-card-icon"><Fuel size={18}/></div><div className="qc-card-label">مصروف الوقود</div><div className={'qc-card-value'+(ok?'':' qc-card-value--empty')}>{ok?numberFormat.format(tot!)+' ('+sl.length+')'  :'اضغط'}</div>{ok&&<Check size={12} className="qc-card-check"/>}</button>);})()}
-                {(()=>{const ev=Object.values(entryForm.expenses);const tot=ev.reduce((s,v)=>s+(parseAmountExpression(v)??0),0);const cnt=ev.filter(v=>v.trim()).length;return(<button type="button" className={['qc-card',quickActiveCard==='expenses'?'qc-card--active':''].filter(Boolean).join(' ')} onClick={()=>openCard('expenses')}><div className="qc-card-icon"><Calculator size={18}/></div><div className="qc-card-label">المصاريف</div><div className={'qc-card-value'+(cnt>0?'':' qc-card-value--empty')}>{cnt>0?numberFormat.format(tot)+' ('+cnt+')'  :'اضغط'}</div>{cnt>0&&<Check size={12} className="qc-card-check"/>}</button>);})()}
+                {(()=>{const v=data.vehicles?.find(v=>v.id===entryForm.vehicleId);const ok=!!v;return(<button type="button" className={['qc-card',quickActiveCard==='vehicle'?'qc-card--active':''].filter(Boolean).join(' ')} onClick={()=>openCard('vehicle')}><div className="qc-card-icon"><Car size={18}/></div><div className="qc-card-body"><div className="qc-card-label">السيارة</div><div className={'qc-card-value'+(ok?'':' qc-card-value--empty')}>{ok?v.plate+' · '+v.name:'اضغط'}</div></div>{ok&&<Check size={12} className="qc-card-check"/>}</button>);})()}
+                {(()=>{const ok=!!entryForm.documentNumber.trim();return(<button type="button" className={['qc-card',quickActiveCard==='documentNumber'?'qc-card--active':''].filter(Boolean).join(' ')} onClick={()=>openCard('documentNumber')}><div className="qc-card-icon"><ClipboardList size={18}/></div><div className="qc-card-body"><div className="qc-card-label">رقم المستند</div><div className={'qc-card-value'+(ok?'':' qc-card-value--empty')}>{ok?entryForm.documentNumber:'اضغط'}</div></div>{ok&&<Check size={12} className="qc-card-check"/>}</button>);})()}
+                {(()=>{const ok=!!entryForm.date;return(<button type="button" className={['qc-card',quickActiveCard==='date'?'qc-card--active':''].filter(Boolean).join(' ')} onClick={()=>openCard('date')}><div className="qc-card-icon"><CalendarDays size={18}/></div><div className="qc-card-body"><div className="qc-card-label">التاريخ</div><div className={'qc-card-value'+(ok?'':' qc-card-value--empty')}>{ok?entryForm.date:'اضغط'}</div></div>{ok&&<Check size={12} className="qc-card-check"/>}</button>);})()}
+                {(()=>{const ok=!!entryForm.driver.trim();return(<button type="button" className={['qc-card',quickActiveCard==='driver'?'qc-card--active':''].filter(Boolean).join(' ')} onClick={()=>openCard('driver')}><div className="qc-card-icon"><Truck size={18}/></div><div className="qc-card-body"><div className="qc-card-label">السائق</div><div className={'qc-card-value'+(ok?'':' qc-card-value--empty')}>{ok?entryForm.driver:'اضغط'}</div></div>{ok&&<Check size={12} className="qc-card-check"/>}</button>);})()}
+                {(()=>{const ok=!!entryForm.route.trim();return(<button type="button" className={['qc-card',quickActiveCard==='route'?'qc-card--active':''].filter(Boolean).join(' ')} onClick={()=>openCard('route')}><div className="qc-card-icon"><MapPinned size={18}/></div><div className="qc-card-body"><div className="qc-card-label">خط السير</div><div className={'qc-card-value'+(ok?'':' qc-card-value--empty')}>{ok?entryForm.route:'اضغط'}</div></div>{ok&&<Check size={12} className="qc-card-check"/>}</button>);})()}
+                {(()=>{const ok=!!entryForm.currentOdometer;return(<button type="button" className={['qc-card',quickActiveCard==='currentOdometer'?'qc-card--active':''].filter(Boolean).join(' ')} onClick={()=>openCard('currentOdometer')}><div className="qc-card-icon"><Gauge size={18}/></div><div className="qc-card-body"><div className="qc-card-label">القراءة الحالية</div><div className={'qc-card-value'+(ok?'':' qc-card-value--empty')}>{ok?entryForm.currentOdometer:'اضغط'}</div></div>{ok&&<Check size={12} className="qc-card-check"/>}</button>);})()}
+                {(()=>{const sl=splitAmountExpression(entryForm.fuelActualValue).filter(s=>s.trim());const tot=parseAmountExpression(entryForm.fuelActualValue);const ok=tot!==null&&tot>0;return(<button type="button" className={['qc-card',quickActiveCard==='fuel'?'qc-card--active':''].filter(Boolean).join(' ')} onClick={()=>openCard('fuel')}><div className="qc-card-icon"><Fuel size={18}/></div><div className="qc-card-body"><div className="qc-card-label">مصروف الوقود</div><div className={'qc-card-value'+(ok?'':' qc-card-value--empty')}>{ok?numberFormat.format(tot!)+' ('+sl.length+')'  :'اضغط'}</div></div>{ok&&<Check size={12} className="qc-card-check"/>}</button>);})()}
+                {(()=>{const ev=Object.values(entryForm.expenses);const tot=ev.reduce((s,v)=>s+(parseAmountExpression(v)??0),0);const cnt=ev.filter(v=>v.trim()).length;return(<button type="button" className={['qc-card',quickActiveCard==='expenses'?'qc-card--active':''].filter(Boolean).join(' ')} onClick={()=>openCard('expenses')}><div className="qc-card-icon"><Calculator size={18}/></div><div className="qc-card-body"><div className="qc-card-label">المصاريف</div><div className={'qc-card-value'+(cnt>0?'':' qc-card-value--empty')}>{cnt>0?numberFormat.format(tot)+' ('+cnt+')'  :'اضغط'}</div></div>{cnt>0&&<Check size={12} className="qc-card-check"/>}</button>);})()}
               </div>
               {/* سطر معلومات للمراجعة: القراءة السابقة والمسافة واللترات */}
               {(()=>{const start=entryForm.startOdometer;const curr=entryForm.currentOdometer;const dist=(curr&&start&&Number(curr)>=Number(start))?Number(curr)-Number(start):null;return(
@@ -5692,7 +5732,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                   } else if (!entryForm.vehicleId) {
                     setQuickCellError('اختر سيارة الأول');
                   } else {
-                    // في سيارة محددة والبحث فاضي â†’ انتقل
+                    // في سيارة محددة والبحث فاضي → انتقل
                     quickDocumentInputRef.current?.focus();
                   }
                   return;
@@ -5741,7 +5781,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
                   // Tab للمغادرة: آخر خلية، يفضل التركيز هنا
                   return;
                 }
-                // باقي الخلايا: Enter أو Tab â†’ التالي
+                // باقي الخلايا: Enter أو Tab → التالي
                 const nextIndex = e.shiftKey ? currentIndex - 1 : currentIndex + 1;
                 if (nextIndex >= 0 && nextIndex < colOrder.length) {
                   const nextCol = colOrder[nextIndex];
@@ -6319,6 +6359,40 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser }) => {
           setIsClearEntriesMonthPickerOpen(false);
         }}>إلغاء</button><button type="button" className="fleet-confirm-ok" disabled={isClearingAllEntries || !isClearEntriesPasswordValid || !cloudLoaded || (clearEntriesMode === 'month' && !data.entries.some((entry) => entry.date.slice(0, 7) === clearEntriesMonth))} onClick={() => void clearAllEntries()}>{isClearingAllEntries ? 'جارٍ المسح...' : 'تأكيد المسح'}</button></div>
       </div></div>}
+      {isAllTemplateDownloadOpen && canEditFleet && <div className="fleet-confirm-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && setIsAllTemplateDownloadOpen(false)}>
+        <div className="fleet-confirm-dialog all-template-download-dialog" role="dialog" aria-modal="true" aria-labelledby="all-template-download-title">
+          <h2 id="all-template-download-title">تنزيل قالب جميع السيارات</h2>
+          <div className="all-template-scope-options" role="radiogroup" aria-label="نطاق تنزيل القالب">
+            <label className={allTemplateScope === 'month' ? 'is-selected' : ''}>
+              <input type="radio" name="all-template-scope" value="month" checked={allTemplateScope === 'month'} onChange={() => setAllTemplateScope('month')} />
+              <span>شهر محدد</span>
+            </label>
+            <label className={allTemplateScope === 'all' ? 'is-selected' : ''}>
+              <input type="radio" name="all-template-scope" value="all" checked={allTemplateScope === 'all'} onChange={() => setAllTemplateScope('all')} />
+              <span>كل الحركات</span>
+            </label>
+          </div>
+          {allTemplateScope === 'month' && <div className="all-template-month-fields">
+            <label>
+              <span>الشهر</span>
+              <select value={allTemplateMonthIndex} onChange={(event) => setAllTemplateMonthIndex(Number(event.target.value))} aria-label="شهر تنزيل القالب">
+                {monthNames.map((month, index) => <option key={month} value={index}>{month}</option>)}
+              </select>
+            </label>
+            <label>
+              <span>السنة</span>
+              <select value={allTemplateYear} onChange={(event) => setAllTemplateYear(event.target.value)} aria-label="سنة تنزيل القالب">
+                {(allTemplateYears.length > 0 ? allTemplateYears : [allTemplateYear]).map((year) => <option key={year} value={year}>{year}</option>)}
+              </select>
+            </label>
+          </div>}
+          <p className="all-template-hint">اختيار «كل الحركات» ينزّل القالب كما هو الآن بكل حركات كل السيارات.</p>
+          <div>
+            <button type="button" className="fleet-confirm-cancel" onClick={() => setIsAllTemplateDownloadOpen(false)}>إلغاء</button>
+            <button type="button" className="fleet-confirm-ok" onClick={runAllVehicleTemplateDownload}>تنزيل</button>
+          </div>
+        </div>
+      </div>}
       {isClearAuditLogConfirmOpen && <div className="fleet-confirm-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && setIsClearAuditLogConfirmOpen(false)}>
         <div className="fleet-confirm-dialog clear-audit-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="clear-audit-title">
           <span className="fleet-confirm-icon">!</span>
