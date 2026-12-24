@@ -754,31 +754,27 @@ const formatEntryDateInput = (value: string) => {
   return match ? `${match[3]}/${match[2]}/${match[1]}` : value;
 };
 const parseEntryDateInput = (value: string): string | null => {
-  const trimmed = value.trim();
-  // صيغة DD/MM/YYYY أو DD/MM
-  let match = /^(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?$/.exec(trimmed);
-  if (match) {
-    const day = Number(match[1]);
-    const month = Number(match[2]);
-    const year = Number(match[3] || new Date().getFullYear());
+  // Normalize Eastern Arabic-Indic digits to ASCII
+  const trimmed = value.trim()
+    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06F0));
+  // Helper: validate and format
+  const makeISO = (day: number, month: number, year: number): string | null => {
     const date = new Date(0);
     date.setUTCHours(0, 0, 0, 0);
     date.setUTCFullYear(year, month - 1, day);
     if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
-    return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-  }
-  // صيغة YYYY-MM-DD
-  match = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(trimmed);
-  if (match) {
-    const year = Number(match[1]);
-    const month = Number(match[2]);
-    const day = Number(match[3]);
-    const date = new Date(0);
-    date.setUTCHours(0, 0, 0, 0);
-    date.setUTCFullYear(year, month - 1, day);
-    if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
-    return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-  }
+    return String(year).padStart(4, '0') + '-' + String(month).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+  };
+  // DD/MM, DD-MM, DD.MM  (year defaults to current year)
+  let m = /^(\d{1,2})[\/\-\.](\d{1,2})$/.exec(trimmed);
+  if (m) return makeISO(Number(m[1]), Number(m[2]), new Date().getFullYear());
+  // DD/MM/YYYY, DD-MM-YYYY, DD.MM.YYYY
+  m = /^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{4})$/.exec(trimmed);
+  if (m) return makeISO(Number(m[1]), Number(m[2]), Number(m[3]));
+  // YYYY-MM-DD
+  m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(trimmed);
+  if (m) return makeISO(Number(m[3]), Number(m[2]), Number(m[1]));
   return null;
 };
 const parseDriverSettlementDate = (value: string) => parseEntryDateInput(value
@@ -1171,6 +1167,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
   const [quickExpenseType, setQuickExpenseType] = useState<keyof ExpenseBreakdown | null>(null);
   const [quickExpenseAmountDraft, setQuickExpenseAmountDraft] = useState('');
   const [quickExpenseHighlight, setQuickExpenseHighlight] = useState(-1);
+  const quickExpenseSnapshotRef = useRef<Record<keyof ExpenseBreakdown, string> | null>(null);
   const [quickExpenseMenuAbove, setQuickExpenseMenuAbove] = useState(false);
   const [quickFuelAmountDraft, setQuickFuelAmountDraft] = useState('');
   
@@ -1433,6 +1430,8 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     if (id === 'vehicle') setQuickVehicleSearch('');
     else if (id === 'fuel') setQuickFuelAmountDraft('');
     else if (id === 'expenses') {
+      // حفظ نسخة من مصاريف النموذج عند فتح المحرر لاستخدامها في الإلغاء بـ ×
+      quickExpenseSnapshotRef.current = { ...entryForm.expenses };
       setQuickExpenseAmountDraft('');
       setQuickExpenseType(null);
       setQuickExpensesMenuOpen(true);
@@ -5941,47 +5940,59 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                     ))}</div>:null;})()}
                 </div>
               ))()}
-              {quickActiveCard&&quickActiveCard==='expenses'&&(()=>(
-                <div className="qc-editor qc-editor--expenses" key="qc-expenses-editor">
-                  <div className="qc-editor-header"><span className="qc-editor-title">المصاريف</span><span className="qc-editor-hint">اختر نوعًا ثم أدخل المبلغ</span></div>
+              {quickActiveCard&&quickActiveCard==='expenses'&&(()=>{
+                const allGroups=expenseFields.map(field=>({field,slices:splitAmountExpression(entryForm.expenses[field.key]).filter(s=>s.trim())}));
+                const addedGroups=allGroups.filter(g=>g.slices.length>0);
+                const grandTotal=Math.round(expenseFields.reduce((s,f)=>s+(parseAmountExpression(entryForm.expenses[f.key])??0),0));
+                const amountRows=addedGroups.flatMap(({field,slices})=>slices.map((amt,idx)=>({field,amt,idx})));
+                return(
+                <div className="qc-expense-panel" key="qc-expenses-editor">
+                  <div className="qc-expense-panel-head">
+                    <button type="button" className="qc-expense-close" aria-label="إغلاق محرر المصاريف" onClick={()=>{const snap=quickExpenseSnapshotRef.current;if(snap)setEntryForm(current=>({...current,expenses:{...snap}}));quickExpenseSnapshotRef.current=null;setQuickActiveCard(null);setQuickCellError('');}}>×</button>
+                    <span className="qc-expense-panel-title">المصاريف</span>
+                    <strong className="qc-expense-grand-total" dir="ltr">{grandTotal>0?numberFormat.format(grandTotal):'—'}</strong>
+                  </div>
                   {quickCellError&&<div className="qc-editor-error">{quickCellError}</div>}
-                  <div className="qc-expense-grid">
-                    {expenseFields.map(field=>{
-                      const fieldTotal=parseAmountExpression(entryForm.expenses[field.key]);
-                      const fieldSlices=splitAmountExpression(entryForm.expenses[field.key]).filter(s=>s.trim());
-                      const hasAmount=fieldTotal!==null&&fieldSlices.length>0;
-                      const isSelected=field.key===quickExpenseType;
-                      const TileIcon=qcExpenseIcons[field.key];
-                      return(
-                        <button type="button" key={field.key} className={['qc-expense-tile',hasAmount?'has-amount':'',isSelected?'is-selected':''].filter(Boolean).join(' ')} onClick={()=>{setQuickExpenseType(field.key);setQuickExpenseAmountDraft('');setQuickCellError('');window.setTimeout(()=>quickExpenseAmountInputRef.current?.focus(),0);}}>
-                          <TileIcon className="qc-expense-tile-icon" size={14} aria-hidden="true" />
-                          <span className="qc-expense-tile-label">{field.label}</span>
-                          {hasAmount&&<span className="qc-expense-tile-badge" dir="ltr">{numberFormat.format(fieldTotal!)}</span>}
-                          {isSelected&&<Check className="qc-expense-tile-check" size={12} aria-hidden="true" />}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  <div className="qc-expense-input-bar">
-                    <span className="qc-expense-input-label">{quickExpenseType?expenseFields.find(f=>f.key===quickExpenseType)?.label:'اختر نوعًا'}</span>
-                    <strong className="qc-expense-input-total" dir="ltr">{quickExpenseType?numberFormat.format(parseAmountExpression(entryForm.expenses[quickExpenseType])??0):'—'}</strong>
-                    <input ref={quickExpenseAmountInputRef} type="text" inputMode="decimal" className="qc-editor-input" value={quickExpenseAmountDraft} disabled={!quickExpenseType} onChange={e=>{setQuickExpenseAmountDraft(e.target.value);setQuickCellError('');}}
-                      onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();commitQuickExpenseAmount();}}}/>
-                    <button type="button" className="qc-editor-commit" disabled={!quickExpenseType} onClick={()=>{commitQuickExpenseAmount();}}>إضافة</button>
-                    <button type="button" className="qc-editor-commit" onClick={()=>{setQuickActiveCard(null);advanceToNextMissingCard('expenses');}}>تم</button>
-                    <button type="button" className="qc-editor-cancel" onClick={()=>{setQuickActiveCard(null);setQuickCellError('');}}>إلغاء</button>
-                  </div>
-                  {(()=>{const groups=expenseFields.map(field=>({field,slices:splitAmountExpression(entryForm.expenses[field.key]).filter(s=>s.trim())})).filter(group=>group.slices.length>0);return groups.length?
-                    <div className="qc-expense-chip-groups">{groups.map(({field,slices})=>(
-                      <div className="qc-expense-chip-group" key={field.key}>
-                        <div className="qc-expense-chip-group-head"><span>{field.label}</span><strong dir="ltr">{numberFormat.format(parseAmountExpression(entryForm.expenses[field.key])??0)}</strong></div>
-                        <div className="qc-chips">{slices.map((amount,index)=>(
-                          <span className="entry-amount-chip" key={`${field.key}-${index}`}><span dir="ltr">{amount}</span><button type="button" aria-label={`حذف ${amount} من ${field.label}`} onClick={()=>removeExpenseAmount(field.key,index)}>×</button></span>
-                        ))}</div>
+                  <div className="qc-expense-panel-body">
+                    {/* right: types grid + input bar */}
+                    <div className="qc-expense-left">
+                      <div className="qc-expense-grid">
+                        {expenseFields.map(field=>{
+                          const ft=parseAmountExpression(entryForm.expenses[field.key]);
+                          const slices=splitAmountExpression(entryForm.expenses[field.key]).filter(s=>s.trim());
+                          const hasAmt=ft!==null&&slices.length>0;
+                          const isSel=field.key===quickExpenseType;
+                          return(<button type="button" key={field.key} className={['qc-expense-tile2',hasAmt?'has-amount':'',isSel?'is-selected':''].filter(Boolean).join(' ')} onClick={()=>{setQuickExpenseType(field.key);setQuickCellError('');window.setTimeout(()=>quickExpenseAmountInputRef.current?.focus(),0);}}>
+                            <span className="qc-expense-tile2-label">{field.label}</span>
+                            {hasAmt&&<span className="qc-expense-tile2-badge" dir="ltr">{numberFormat.format(ft!)}</span>}
+                          </button>);
+                        })}
                       </div>
-                    ))}</div>:null;})()}
+                      <div className="qc-expense-input-bar2">
+                        <span className="qc-expense-input2-label">{quickExpenseType?expenseFields.find(f=>f.key===quickExpenseType)?.label:'اختر نوعًا'}</span>
+                        <input ref={quickExpenseAmountInputRef} type="text" inputMode="decimal" className="qc-expense-amount-input" value={quickExpenseAmountDraft} disabled={!quickExpenseType} placeholder="مبلغ" onChange={e=>{setQuickExpenseAmountDraft(e.target.value);setQuickCellError('');}} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();commitQuickExpenseAmount();window.setTimeout(()=>quickExpenseAmountInputRef.current?.focus(),0);}}}/>
+                        <button type="button" className="qc-expense-add-btn" disabled={!quickExpenseType||!quickExpenseAmountDraft.trim()} onClick={()=>{commitQuickExpenseAmount();window.setTimeout(()=>quickExpenseAmountInputRef.current?.focus(),0);}}>إضافة</button>
+                      </div>
+                    </div>
+                    {/* left: added items + total + done */}
+                    <div className="qc-expense-right">
+                      <div className="qc-expense-list">
+                        {amountRows.length===0&&<div className="qc-expense-empty">لا توجد مصاريف</div>}
+                        {amountRows.map(({field,amt,idx})=>(
+                          <div className="qc-expense-row" key={field.key+'-'+idx}>
+                            <span className="qc-expense-row-label">{field.label}</span>
+                            <span className="qc-expense-row-amt" dir="ltr">{amt}</span>
+                            <button type="button" className="qc-expense-row-del" aria-label={'حذف '+amt+' من '+field.label} onClick={()=>removeExpenseAmount(field.key,idx)}>×</button>
+                          </div>
+                        ))}
+                      </div>
+                      <div className="qc-expense-total-line"><span>الإجمالي</span><strong dir="ltr">{grandTotal>0?numberFormat.format(grandTotal):'—'}</strong></div>
+                      <button type="button" className="qc-expense-done-btn" onClick={()=>{quickExpenseSnapshotRef.current=null;setQuickActiveCard(null);advanceToNextMissingCard('expenses');}}>تم</button>
+                    </div>
+                  </div>
                 </div>
-              ))()}
+                );
+              })()}
               <div className="qc-footer">
                 <span className="qc-total-label">إجمالي الحركة</span>
                 <strong className="qc-total-value">{(()=>{const ft=parseAmountExpression(entryForm.fuelActualValue)??0;const et=Object.values(entryForm.expenses).reduce((s,v)=>s+(parseAmountExpression(v)??0),0);const g=Math.round(ft+et);return g>0?numberFormat.format(g):'—';})()}</strong>
