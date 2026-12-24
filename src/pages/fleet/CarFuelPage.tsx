@@ -1239,9 +1239,9 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
       } else if (quickActiveCard === 'expenses') {
         const el = quickExpenseAmountInputRef.current;
         if (el) { el.focus(); el.select(); }
-      } else if (['documentNumber','date','driver','route','currentOdometer'].includes(quickActiveCard)) {
+      } else if (['vehicle','documentNumber','date','driver','route','currentOdometer'].includes(quickActiveCard)) {
         const el = quickEditorInputRef.current;
-        if (el) { el.focus(); el.select(); }
+        if (el) { el.focus(); if (quickActiveCard !== 'vehicle') el.select(); }
       }
     });
     return () => cancelAnimationFrame(raf);
