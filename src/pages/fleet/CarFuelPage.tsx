@@ -3092,18 +3092,21 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     });
   };
 
+  // فتح نافذة الصيانة مع الاحتفاظ بالمسودة الحالية حتى الحفظ أو المسح اليدوي (من الشريط العلوي ومن الإدخال السريع)
   const openMaintenanceDialog = () => {
     if (!canEditFleet) {
       notifyAccessDenied();
       return;
     }
-    setMaintenanceVehicleSearch('');
-    setMaintenanceForm({
-      vehicleId: '',
-      amount: '',
-      amountDraft: '',
-    });
     setMaintenanceDialog(true);
+  };
+
+  // مسح يدوي لمسودة الصيانة من داخل النافذة (لا يمس أي بيانات محفوظة)
+  const clearMaintenanceDraft = () => {
+    setMaintenanceVehicleSearch('');
+    setMaintenanceForm({ vehicleId: '', amount: '', amountDraft: '' });
+    setNotice('');
+    setNoticeIsError(false);
   };
 
   const addMaintenanceAmount = () => {
@@ -3175,6 +3178,9 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
         : entry),
     }));
     recordAudit('edit', `صيانة سيارة ${vehicle.plate} - تعبئة ${formatDateArabic(latestEntry.date)}`);
+    // المسودة تتمسح فقط بعد نجاح الحفظ؛ الفتح الجديد يبقى فاضي
+    setMaintenanceVehicleSearch('');
+    setMaintenanceForm({ vehicleId: '', amount: '', amountDraft: '' });
     setMaintenanceDialog(false);
     setNotice(`تمت إضافة الصيانة إلى آخر سجل لسيارة ${vehicle.name}`);
     setNoticeIsError(false);
@@ -5792,9 +5798,9 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
 
       {vehicleDialog && <div className="fleet-modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && setVehicleDialog(false)}><form className="fleet-modal" onSubmit={saveVehicle}><div className="fleet-modal-title"><div><span className="fleet-overline">بيانات المركبة</span><h2>{editingVehicleId ? 'تعديل بيانات السيارة' : 'إضافة سيارة'}</h2></div><button type="button" aria-label="إغلاق" onClick={() => { setVehicleDialog(false); setEditingVehicleId(null); }}>×</button></div><label>نوع السيارة<select required value={vehicleForm.vehicleType} onChange={(event) => { if (isVehicleType(event.target.value)) setVehicleForm({ ...vehicleForm, vehicleType: event.target.value }); }}>{vehicleTypeOptions.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}</select></label><label>اسم السيارة<input required value={vehicleForm.name} onChange={(event) => setVehicleForm({ ...vehicleForm, name: event.target.value })} placeholder="مثال: تويوتا هايلوكس" /></label><label>رقم اللوحة<input required value={vehicleForm.plate} onChange={(event) => setVehicleForm({ ...vehicleForm, plate: event.target.value })} /></label><label>اسم السائق<input value={vehicleForm.driver} onChange={(event) => setVehicleForm({ ...vehicleForm, driver: event.target.value })} /></label><div className="fleet-form-row"><label>بداية العداد<input required type="number" min="0" value={vehicleForm.openingOdometer} onChange={(event) => setVehicleForm({ ...vehicleForm, openingOdometer: event.target.value })} /></label><label>اللترات المحددة<input required type="number" min="0.1" step="0.1" value={vehicleForm.kmPerLiter} onChange={(event) => setVehicleForm({ ...vehicleForm, kmPerLiter: event.target.value })} /></label></div><div className="fleet-form-row"><label>مسافة الأساس بالكيلومتر<input required type="number" min="1" step="1" value={vehicleForm.distanceBaseKm} onChange={(event) => setVehicleForm({ ...vehicleForm, distanceBaseKm: event.target.value })} /></label><span className="fleet-rate-help">المعادلة: الفجوة · مسافة الأساس × اللترات</span></div><button className="fleet-button fleet-button-primary fleet-submit" type="submit">{editingVehicleId ? 'حفظ التعديل' : 'حفظ السيارة'}</button></form></div>}
 
-      {maintenanceDialog && <div className="fleet-modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && setMaintenanceDialog(false)}>
-        <form className="fleet-modal" onSubmit={saveMaintenance}>
-          <div className="fleet-modal-title"><div><span className="fleet-overline">مصروف مستقل</span><h2>إضافة صيانة</h2></div><button type="button" aria-label="إغلاق" onClick={() => setMaintenanceDialog(false)}>×</button></div>
+      {maintenanceDialog && <div className="fleet-modal-backdrop maintenance-modal-backdrop" role="presentation">
+        <form className="fleet-modal maintenance-modal" onSubmit={saveMaintenance}>
+          <div className="fleet-modal-title"><div><span className="fleet-overline">مصروف مستقل</span><h2>إضافة صيانة</h2></div><div className="maintenance-title-actions"><button type="button" className="maintenance-clear-draft-btn" onClick={clearMaintenanceDraft}>مسح</button><button type="button" aria-label="إغلاق" onClick={() => setMaintenanceDialog(false)}>×</button></div></div>
           <label>السيارة<input type="search" value={maintenanceVehicleSearch} onChange={(event) => updateMaintenanceVehicleSearch(event.target.value)} placeholder="ابحث بالاسم أو رقم اللوحة" /><select required value={visibleMaintenanceVehicleId} onChange={(event) => setMaintenanceForm((current) => ({ ...current, vehicleId: event.target.value }))}>
             {maintenanceDropdownVehicles.length
               ? <>{!visibleMaintenanceVehicleId && <option value="" disabled>{normalizedMaintenanceSearch ? 'اختر سيارة من النتائج' : 'اختر سيارة'}</option>}{maintenanceDropdownVehicles.map((vehicle) => <option key={vehicle.id} value={vehicle.id}>{vehicle.plate} · {vehicle.name}</option>)}</>
@@ -5837,6 +5843,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
               setQuickExpenseType(null);
               setEntryMode('full');
             }}>النموذج الكامل</button>
+            {canEditFleet && <button type="button" className="entry-mode-maintenance-btn" onClick={openMaintenanceDialog}><Wrench size={15} aria-hidden="true" />صيانة</button>}
           </div>
           {/* شبكة الكروت */}
           {entryMode === 'quick' && (
