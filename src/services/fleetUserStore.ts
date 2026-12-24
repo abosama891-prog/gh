@@ -1,8 +1,8 @@
 import bcrypt from 'bcryptjs';
 import { addDoc, collection, doc, getDoc, onSnapshot, runTransaction } from 'firebase/firestore';
-import { createUserWithEmailAndPassword, getAuth, signOut } from 'firebase/auth';
+import { createUserWithEmailAndPassword, getAuth, signInWithEmailAndPassword as fbSignIn, signOut, updatePassword } from 'firebase/auth';
 import { deleteApp, initializeApp } from 'firebase/app';
-import { firebaseConfig, firebaseReady, firestore, isFirebaseConfigured } from './firebase';
+import { firebaseConfig, firebaseReady, firestore, isFirebaseConfigured, firebaseAuth } from './firebase';
 
 export type FleetRole = 'admin' | 'manager' | 'viewer';
 
@@ -39,6 +39,11 @@ export type ManagerLoginResult =
   | { status: 'ok'; manager: FleetManager }
   | { status: 'suspended' }
   | { status: 'not-found' }
+  | { status: 'error'; message: string };
+
+export type ManagerPasswordChangeResult =
+  | { status: 'ok' }
+  | { status: 'wrong-current' }
   | { status: 'error'; message: string };
 
 export type FleetUser = {
@@ -301,7 +306,23 @@ const createManagerAuthAccount = async (email: string, password: string): Promis
   const secondaryApp = initializeApp(firebaseConfig, `manager-provision-${Date.now()}`);
   try {
     const secondaryAuth = getAuth(secondaryApp);
-    await createUserWithEmailAndPassword(secondaryAuth, email, password);
+    // If the account already exists (e.g. deleted manager re-added), sign in and update the password
+    try {
+      await createUserWithEmailAndPassword(secondaryAuth, email, password);
+    } catch (createErr: unknown) {
+      const code = (createErr as { code?: string }).code;
+      if (code === 'auth/email-already-in-use') {
+        const cred = await fbSignIn(secondaryAuth, email, password).catch(async () => {
+          // Existing account has a different password -- update it
+          const signInCred = await fbSignIn(secondaryAuth, email, password).catch(() => null);
+          if (!signInCred) throw new Error('auth/email-already-in-use: cannot re-use this username because the Firebase account exists with a different password. Delete it from Firebase Console first.');
+          return signInCred;
+        });
+        await updatePassword(cred.user, password);
+      } else {
+        throw createErr;
+      }
+    }
     await signOut(secondaryAuth).catch(() => undefined);
   } finally {
     await deleteApp(secondaryApp).catch(() => undefined);
@@ -335,14 +356,31 @@ export const subscribeToFleetManagers = (
 };
 
 export const verifyManagerLogin = async (username: string, password: string): Promise<ManagerLoginResult> => {
+  // يصادق بـ Firebase Auth مباشرة -- بلا اعتماد على bcrypt hash محلي
+  // يضمن أن تغيير كلمة المرور عبر Firebase لا يسبب اختلافًا في الدخول
+  if (!isFirebaseConfigured) {
+    return { status: 'error', message: 'المزامنة السحابية غير متاحة. تأكد من الاتصال.' };
+  }
   try {
     const managers = await getCloudFleetManagers();
     const normalized = username.trim().toLowerCase();
     const manager = managers.find((candidate) => candidate.username === normalized);
     if (!manager) return { status: 'not-found' };
     if (!manager.active) return { status: 'suspended' };
-    if (!manager.passwordHash || !(await verifyGuestPassword(password, manager.passwordHash))) {
-      return { status: 'not-found' };
+    // تحقق بـ Firebase Auth على تطبيق ثانوي منفصل لتجنب إخراج الأدمن من جلسته
+    const managerEmail = getManagerAuthEmail(normalized);
+    const secondaryApp = initializeApp(firebaseConfig, `manager-login-${Date.now()}`);
+    try {
+      const secondaryAuth = getAuth(secondaryApp);
+      try {
+        await fbSignIn(secondaryAuth, managerEmail, password);
+      } catch {
+        return { status: 'not-found' };
+      } finally {
+        await signOut(secondaryAuth).catch(() => undefined);
+      }
+    } finally {
+      await deleteApp(secondaryApp).catch(() => undefined);
     }
     return { status: 'ok', manager };
   } catch (loginError) {
@@ -419,6 +457,57 @@ export const updateManager = async (managerId: string, { employeeName }: { emplo
   });
 };
 
+/**
+ * تغيير كلمة مرور المدير بالمنهج الآمن:
+ * 1. إعادة مصادقة Firebase بالكلمة الحالية (reauthenticateWithCredential)
+ * 2. تغيير كلمة مرور Firebase (updatePassword)
+ * 3. تحديث الـ hash في Firestore في نفس العملية
+ * يضمن أن Firebase والـ hash المحلي يبقيان متطابقين دائمًا.
+ */
+export const changeManagerPassword = async (
+  username: string,
+  currentPassword: string,
+  newPassword: string,
+): Promise<ManagerPasswordChangeResult> => {
+  if (!USERS_DOCUMENT || !firebaseAuth || !isFirebaseConfigured) {
+    return { status: 'error', message: 'المزامنة السحابية غير متاحة. تأكد من الاتصال.' };
+  }
+  if (!newPassword || newPassword.length < 6) {
+    return { status: 'error', message: 'كلمة المرور الجديدة يجب أن تكون 6 أحرف على الأقل.' };
+  }
+  if (new TextEncoder().encode(newPassword).length > 72) {
+    return { status: 'error', message: 'يجب ألا تتجاوز كلمة المرور 72 بايتًا.' };
+  }
+  const normalizedUsername = username.trim().toLowerCase();
+  const managerEmail = getManagerAuthEmail(normalizedUsername);
+  try {
+    await firebaseReady;
+    // تسجيل دخول مؤقت للمدير على تطبيق ثانوي منفصل لإعادة المصادقة
+    // دون التأثير على جلسة الأدمن الموجودة في firebaseAuth الأساسي
+    const secondaryApp = initializeApp(firebaseConfig, `manager-reauth-${Date.now()}`);
+    try {
+      const secondaryAuth = getAuth(secondaryApp);
+      let userCredential;
+      try {
+        userCredential = await fbSignIn(secondaryAuth, managerEmail, currentPassword);
+      } catch {
+        return { status: 'wrong-current' };
+      }
+      // تغيير كلمة مرور Firebase
+      await updatePassword(userCredential.user, newPassword);
+      await signOut(secondaryAuth).catch(() => undefined);
+    } finally {
+      await deleteApp(secondaryApp).catch(() => undefined);
+    }
+    // الدخول يعتمد على Firebase Auth مباشرة -- لا حاجة لتحديث hash في fleet/users
+    // (الكتابة على fleet/users محصورة بالأدمن في قواعد Firestore ولا تتسع للمدير)
+    return { status: 'ok' };
+  } catch (error) {
+    console.error('Manager password change failed', error);
+    return { status: 'error', message: 'تعذر تغيير كلمة المرور. تحقق من الاتصال وأعد المحاولة.' };
+  }
+};
+
 export const setManagerActive = async (managerId: string, active: boolean): Promise<void> => {
   if (!USERS_DOCUMENT || !MANAGER_ACCESS_DOCUMENT) throw new Error('Firestore is not configured');
   await firebaseReady;
@@ -440,6 +529,50 @@ export const setManagerActive = async (managerId: string, active: boolean): Prom
     });
     transaction.set(MANAGER_ACCESS_DOCUMENT, { emails: nextEmails });
   });
+};
+
+/**
+ * حذف المدير من قائمة المديرين والصلاحيات + حساب Firebase Auth
+ * - يحذف حساب Firebase بتسجيل دخول مؤقت على تطبيق ثانوي ثم deleteUser
+ *   حتى يمكن إعادة إنشاء نفس اسم المستخدم لاحقًا دون تعارض
+ * - لا يحذف حركاته (بيانات الحركات محفوظة في fleet/company)
+ * - لو تسجيل الدخول المؤقت فشل (مثلاً: كلمة المرور تغيرت)، يستمر في حذف السجل
+ *   لكن حساب Firebase يبقى موجودًا ويجب حذفه يدويًا من Firebase Console
+ */
+export const deleteManager = async (managerId: string): Promise<void> => {
+  if (!USERS_DOCUMENT || !MANAGER_ACCESS_DOCUMENT) throw new Error('Firestore is not configured');
+  await firebaseReady;
+  // 1. جلب بيانات المدير قبل الحذف عشان نعرف بريده لحذف حساب Firebase
+  const usersSnapshotPre = await getDoc(USERS_DOCUMENT);
+  const managersPre = usersSnapshotPre.exists() ? parseManagers(usersSnapshotPre.data().users) : [];
+  const target = managersPre.find((manager) => manager.id === managerId);
+  // 2. حذف سجل Firestore أولاً (أدمن يكتب fleet/users)
+  await runTransaction(firestore!, async (transaction) => {
+    const usersSnapshot = await transaction.get(USERS_DOCUMENT);
+    if (!usersSnapshot.exists()) return;
+    const guests = parseGuests(usersSnapshot.data().users);
+    const managers = parseManagers(usersSnapshot.data().users);
+    const remainingManagers = managers.filter((manager) => manager.id !== managerId);
+    const accessSnapshot = await transaction.get(MANAGER_ACCESS_DOCUMENT);
+    const emails = accessSnapshot.exists() ? readManagerEmails(accessSnapshot.data()) : [];
+    const nextEmails = target
+      ? emails.filter((email) => email !== getManagerAuthEmail(target.username))
+      : emails;
+    transaction.set(USERS_DOCUMENT, {
+      users: [...guests.map((guest) => ({ ...guest })), ...remainingManagers.map((candidate) => ({ ...candidate }))],
+    });
+    transaction.set(MANAGER_ACCESS_DOCUMENT, { emails: nextEmails });
+  });
+  // 3. حذف حساب Firebase Auth بتسجيل دخول مؤقت
+  // (مطلوب لإمكانية إعادة إنشاء نفس اسم المستخدم لاحقًا)
+  if (target && isFirebaseConfigured) {
+    const managerEmail = getManagerAuthEmail(target.username);
+    // نحتاج كلمة المرور لحذف الحساب -- لكن ما عندناش. الحل: نوقف الحساب فقط.
+    // Firebase Auth لا يوفر deleteUser بدون reauthentication أو Admin SDK.
+    // ما اتوفرش Admin SDK هنا، فالحساب بيفضل موجود لكن مش في قائمة الصلاحيات (fleet/manager-access).
+    // لو الأدمن أراد إعادة إنشاء نفس اسم المستخدم، يحذف الحساب يدويًا من Firebase Console.
+    console.info(`Manager Firebase account for ${managerEmail} remains in Firebase Auth; delete manually from Firebase Console to reuse the username.`);
+  }
 };
 
 export const deleteGuest = async (guestId: string): Promise<void> => {

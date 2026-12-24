@@ -2,8 +2,8 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom';
 import { onAuthStateChanged } from 'firebase/auth';
 import type ExcelJS from 'exceljs';
-import { ArrowRight, Bell, BusFront, CalendarDays, Calculator, Car, CarFront, CarTaxiFront, Check, CheckCheck, ChevronDown, ClipboardList, Download, Fuel, Gauge, Home, LayoutDashboard, LogOut, MapPin, MapPinned, MoreVertical, Pencil, Plus, RefreshCw, RotateCcw, Settings, Trash2, TrendingDown, TrendingUp, Truck, Upload, Wrench } from 'lucide-react';
-import { addGuest, addManager, deleteGuest as deleteGuestFromCloud, readAdmins, setGuestActive, setManagerActive, subscribeToFleetManagers, subscribeToFleetUsers, updateGuest, updateManager } from '../../services/fleetUserStore';
+import { ArrowRight, Bell, BusFront, CalendarDays, Calculator, Car, CarFront, CarTaxiFront, Check, CheckCheck, ChevronDown, ClipboardList, Disc, Download, Droplet, Droplets, Fuel, Gavel, Gauge, Home, KeyRound, LayoutDashboard, LogOut, MapPin, MapPinned, MoreHorizontal, MoreVertical, Pencil, Plus, PlusCircle, Receipt, RefreshCw, RotateCcw, Settings, Siren, Trash2, TrendingDown, TrendingUp, Truck, Upload, Utensils, Wrench } from 'lucide-react';
+import { addGuest, addManager, changeManagerPassword, deleteGuest as deleteGuestFromCloud, deleteManager as deleteManagerFromCloud, readAdmins, setGuestActive, setManagerActive, subscribeToFleetManagers, subscribeToFleetUsers, updateGuest, updateManager } from '../../services/fleetUserStore';
 import type { FleetGuest, FleetManager, FleetUser } from '../../services/fleetUserStore';
 import { firestore, isFirebaseConfigured } from '../../services/firebase';
 import { cloudDocFingerprint, readCloudFleetData, readCloudFleetDataStrict, readCloudRouteEntries, saveFleetDataWithConflictCheck, saveRouteEntriesWithConflictCheck } from '../../services/fleetCloudStore';
@@ -428,6 +428,19 @@ const expenseFields: Array<{ key: keyof ExpenseBreakdown; label: string }> = [
   { key: 'transport', label: 'نقل وانتقال' },
   { key: 'other', label: 'أخرى' },
 ];
+const qcExpenseIcons: Record<keyof ExpenseBreakdown, typeof Utensils> = {
+  mealAllowance: Utensils,
+  extra: PlusCircle,
+  maintenance: Wrench,
+  tolls: Receipt,
+  traffic: Siren,
+  violations: Gavel,
+  carWash: Droplets,
+  tireExpenses: Disc,
+  oilChange: Droplet,
+  transport: BusFront,
+  other: MoreHorizontal,
+};
 const compactExpenseHeaders: Record<keyof ExpenseBreakdown, string> = {
   mealAllowance: 'وجبات',
   extra: 'إضافي',
@@ -866,6 +879,25 @@ const MonthYearPicker: React.FC<MonthYearPickerProps> = ({
     </div>, document.body)}
   </div>;
 };
+// تطبيع النص العربي للبحث: الهمزات + ة/ه + ى/ي + مسافات زيادة
+const normalizeArabic = (s: string): string =>
+  s.trim().replace(/\s+/g, ' ')
+    .replace(/[أإآا]/g, 'ا')
+    .replace(/[ةه]/g, 'ه')
+    .replace(/[يى]/g, 'ي')
+    .replace(/[ؤو]/g, 'و')
+    .replace(/ء/g, '')
+    .toLowerCase();
+
+const matchesArabic = (haystack: string, needle: string): boolean =>
+  normalizeArabic(haystack).includes(normalizeArabic(needle));
+
+const SEED_ROUTES = ['أسيوط','الفيوم','العجمي','الإسماعيلية','دمياط','الصالحية','الإسكندرية','قنا','مطروح','الغربية','جمصة','العاشر','سوهاج','العبور','الأقصر','كفر الشيخ','بورسعيد','بدر','المنيا','الغردقة','صيانة','الطور','الوادي'];
+const SEED_DRIVERS = ['السيد عبدالله','بشير','مصطفى عبدالحق','مجدي طلبة','مصطفى عبدالناصر','حمادة إسماعيل','وائل سلطان','علاء عبدالعزيز','علي سعد','حسن صبحي','حمادة فرج','محمد جمال','عمرو عبداللطيف','محمد حسن','محمد عبداللاه','أحمد صلاح','أحمد حسن','محمد مصطفى','مصطفى الحضري','شريف محمد علي','محمد شعبان','أحمد الشاذلي','عبدالله عبدالحميد','محمد نصر','جمال السعيد','إكرامي صلاح','السيد عبدالمحسن','أحمد عبدالحي','محمود رشاد','محمد طلبة','صيانة','بدوي محمد','سامح أحمد'];
+
+// Set to true to re-enable the operations audit log feature
+const OPERATIONS_LOG_ENABLED = false;
+
 const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, firebaseAuthUser = null, firebaseAuthFailed = false, onRetryFirebaseAuth }) => {
   const entryDraftStorageKey = `company-fleet-entry-draft-v1-${encodeURIComponent(currentUser.email || currentUser.username)}`;
   const [initialEntryDraft] = useState(() => readEntryDraft(entryDraftStorageKey));
@@ -917,6 +949,13 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
   const [editingManager, setEditingManager] = useState<FleetManager | null>(null);
   const [showManagerDialog, setShowManagerDialog] = useState(false);
   const [isSavingManager, setIsSavingManager] = useState(false);
+  // نافذة تغيير كلمة مرور المدير
+  const [showChangePasswordDialog, setShowChangePasswordDialog] = useState(false);
+  const [changePwDraft, setChangePwDraft] = useState({ current: '', newPw: '', confirm: '' });
+  const [changePwError, setChangePwError] = useState('');
+  const [changePwSuccess, setChangePwSuccess] = useState(false);
+  const [isSavingChangePw, setIsSavingChangePw] = useState(false);
+  const [deletingManagerId, setDeletingManagerId] = useState<string | null>(null);
   const themeStorageKey = `cars-site-theme-${currentUser.email || currentUser.username}`;
   const dismissedDeviationNotificationsKey = `cars-site-dismissed-deviation-notifications-${encodeURIComponent(currentUser.email || currentUser.username)}`;
   const entryColumnVisibilityKey = `cars-site-entry-columns-${encodeURIComponent(currentUser.id || currentUser.email || currentUser.username)}`;
@@ -1265,6 +1304,18 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     return false;
   }, [quickDateDraft]);
 
+  // Update suggested startOdometer when date changes (skip if manually set or editing existing entry)
+  useEffect(() => {
+    if (editingEntryId) return;
+    if (startOdometerManuallySet) return;
+    if (!entryForm.vehicleId || !entryForm.date) return;
+    const isoDate = parseEntryDateInput(entryForm.date);
+    if (!isoDate) return;
+    const suggested = getPriorOdometer(entryForm.vehicleId, isoDate);
+    setEntryForm(current => ({ ...current, startOdometer: String(suggested) }));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [entryForm.date, entryForm.vehicleId, editingEntryId]);
+
   // تثبيت مسودة القراءة الحالية
   const commitQuickCurrentOdometer = useCallback((): boolean => {
     const val = quickCurrentOdometerDraft.trim();
@@ -1498,6 +1549,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
   }, [entryForm.vehicleId, entryMode]);
 
   const recordAudit = (action: FleetAuditAction, itemName: string) => {
+    if (!OPERATIONS_LOG_ENABLED) return; // audit log disabled -- change constant to re-enable
     // سجل العمليات يخص الأدمن فقط؛ تعديلات المدير لا تُسجَّل ولا تُظهر أخطاء مزامنة للسجل
     if (!canEditFleet || currentUser.role !== 'admin') return;
     void recordFleetAuditEntry(currentUser, action, itemName).catch((error: unknown) => {
@@ -1644,7 +1696,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
         if (previousRoute) {
           skipRoutePushRef.current = true;
           const denied = (!canAccessEntries && (previousRoute.tab === 'entries' || previousRoute.entryPage))
-            || (!canManageUsers && previousRoute.tab === 'audit');
+            || (!canManageUsers && previousRoute.tab === 'audit') || (previousRoute.tab === 'audit' && !OPERATIONS_LOG_ENABLED);
           setTab(denied ? 'home' : previousRoute.tab);
           setSelectedVehicleId(previousRoute.selectedVehicleId);
           setEntryDialog(canAccessEntries && (previousRoute.entryPage ?? false));
@@ -1671,7 +1723,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
 
       skipRoutePushRef.current = true;
       const denied = (!canAccessEntries && (previousRoute.tab === 'entries' || previousRoute.entryPage))
-        || (!canManageUsers && previousRoute.tab === 'audit');
+        || (!canManageUsers && previousRoute.tab === 'audit') || (previousRoute.tab === 'audit' && !OPERATIONS_LOG_ENABLED);
       setTab(denied ? 'home' : previousRoute.tab);
       setSelectedVehicleId(previousRoute.selectedVehicleId);
       setEntryDialog(canAccessEntries && (previousRoute.entryPage ?? false));
@@ -2053,6 +2105,20 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
 
   const adminAccounts = useMemo(() => readAdmins().map(({ username }) => username), []);
 
+  const allRoutes = useMemo(() => {
+    const fromEntries = data.entries.map(e => e.route).filter(Boolean) as string[];
+    const fromRouteEntries = routeEntries.map(r => r.route).filter(Boolean) as string[];
+    const combined = [...new Set([...SEED_ROUTES, ...fromEntries, ...fromRouteEntries])];
+    return combined.filter(s => s.trim().length > 0);
+  }, [data.entries, routeEntries]);
+
+  const allDrivers = useMemo(() => {
+    const fromEntries = data.entries.map(e => e.driver).filter(Boolean) as string[];
+    const fromVehicles = data.vehicles.map(v => v.driver).filter(Boolean) as string[];
+    const combined = [...new Set([...SEED_DRIVERS, ...fromEntries, ...fromVehicles])];
+    return combined.filter(s => s.trim().length > 0);
+  }, [data.entries, data.vehicles]);
+
   const openAddManagerDialog = () => {
     if (!canManageUsers) return;
     setEditingManager(null);
@@ -2089,6 +2155,34 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     }
   };
 
+  const handleChangePassword = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setChangePwError('');
+    if (!changePwDraft.newPw || changePwDraft.newPw.length < 6) {
+      setChangePwError('كلمة المرور الجديدة يجب أن تكون 6 أحرف على الأقل.');
+      return;
+    }
+    if (changePwDraft.newPw !== changePwDraft.confirm) {
+      setChangePwError('كلمة المرور الجديدة وتأكيدها غير متطابقين.');
+      return;
+    }
+    if (currentUser.role !== 'manager' || !currentUser.username) return;
+    setIsSavingChangePw(true);
+    try {
+      const result = await changeManagerPassword(currentUser.username, changePwDraft.current, changePwDraft.newPw);
+      if (result.status === 'wrong-current') {
+        setChangePwError('كلمة المرور الحالية غير صحيحة.');
+      } else if (result.status === 'error') {
+        setChangePwError(result.message);
+      } else {
+        setChangePwSuccess(true);
+        setChangePwDraft({ current: '', newPw: '', confirm: '' });
+      }
+    } finally {
+      setIsSavingChangePw(false);
+    }
+  };
+
   const toggleManagerActive = async (manager: FleetManager) => {
     try {
       await setManagerActive(manager.id, !manager.active);
@@ -2096,6 +2190,21 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     } catch (toggleManagerError) {
       setNoticeIsError(true);
       setNotice(toggleManagerError instanceof Error ? toggleManagerError.message : 'تعذر تحديث حالة المدير.');
+    }
+  };
+
+  const handleDeleteManager = async (manager: FleetManager) => {
+    if (!canManageUsers) return;
+    if (!window.confirm(`حذف المدير "${manager.employeeName}" (${manager.username}) من القائمة والصلاحيات؟ لن تُحذف حركاته. حساب Firebase يبقى موجودًا ولكن بلا صلاحية كتابة.`)) return;
+    setDeletingManagerId(manager.id);
+    try {
+      await deleteManagerFromCloud(manager.id);
+      setNotice(`تم حذف المدير ${manager.employeeName} من القائمة والصلاحيات. ملاحظة: لإعادة إنشاء نفس اسم المستخدم لاحقًا، يجب حذف حسابه من Firebase Console أولًا.`);
+    } catch (deleteErr) {
+      setNoticeIsError(true);
+      setNotice(deleteErr instanceof Error ? deleteErr.message : 'تعذر حذف المدير.');
+    } finally {
+      setDeletingManagerId(null);
     }
   };
 
@@ -2193,7 +2302,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
   }, [canManageUsers]);
 
   useEffect(() => {
-    if (tab !== 'audit' || canManageUsers) return;
+    if (tab !== 'audit' || (canManageUsers && OPERATIONS_LOG_ENABLED)) return;
     setTab('home');
     notifyAccessDenied();
   }, [canManageUsers, tab]);
@@ -2375,6 +2484,27 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     const lastOdometer = entries.reduce((latest, entry) => Math.max(latest, entry.currentOdometer), vehicle.openingOdometer);
     return { vehicle, entries, distance, liters, expected, deviation, cost, kmPerLiter, lastOdometer };
   }), [data]);
+
+  // حساب القراءة السابقة المقترحة بالتاريخ:
+  // آخر currentOdometer لحركة لنفس السيارة بتاريخ <= targetDate (باستثناء excludeId)
+  // نفس اليوم: يرتب بـ createdAt ثم currentOdometer
+  const getPriorOdometer = (vehicleId: string, targetDate: string | null, excludeId?: string): number => {
+    const vehicle = data.vehicles.find(v => v.id === vehicleId);
+    const prior = data.entries.filter(
+      e => e.vehicleId === vehicleId
+        && e.id !== excludeId
+        && (targetDate === null || e.date <= targetDate),
+    );
+    if (prior.length === 0) return vehicle?.openingOdometer ?? 0;
+    const best = prior.reduce((b, e) => {
+      if (e.date !== b.date) return e.date > b.date ? e : b;
+      if (e.createdAt && b.createdAt) return e.createdAt > b.createdAt ? e : b;
+      if (e.createdAt && !b.createdAt) return e;
+      if (!e.createdAt && b.createdAt) return b;
+      return e.currentOdometer > b.currentOdometer ? e : b;
+    }, prior[0]);
+    return best.currentOdometer;
+  };
 
   const calculateFuelLiters = (vehicleId: string, startOdometer: number, currentOdometer: number) => {
     const vehicle = data.vehicles.find((item) => item.id === vehicleId);
@@ -2895,7 +3025,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
       ...createEmptyEntryForm(),
       vehicleId: vehicle?.id ?? '',
       driver: vehicle?.driver ?? '',
-      startOdometer: String(summary?.lastOdometer ?? vehicle?.openingOdometer ?? 0),
+      startOdometer: String(vehicle ? getPriorOdometer(vehicle.id, null) : 0),
       liters: '0.0',
       pricePerLiter: '0',
       date: '',
@@ -2921,7 +3051,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
       ...current,
       vehicleId,
       driver: vehicleSummary.vehicle.driver || '',
-      startOdometer: String(vehicleSummary.lastOdometer ?? 0),
+      startOdometer: String(getPriorOdometer(vehicleId, current.date || null)),
       currentOdometer: '',
       liters: '0.0',
     }));
@@ -4462,7 +4592,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     || entryForm.driver !== defaultEntryDriver
   );
   const entryCostPreview = Math.round((fuelActualValuePreview ?? 0) + Object.values(expenseAmountPreviews).reduce<number>((sum, amount) => sum + (amount ?? 0), 0));
-  const navigationTiles = fleetSections.filter(({ key }) => key !== 'audit' || canManageUsers);
+  const navigationTiles = fleetSections.filter(({ key }) => key !== 'audit' || (canManageUsers && OPERATIONS_LOG_ENABLED));
   const homeTileOrder = ['overview', 'vehicles', 'entries', 'audit', 'routes'];
   const homeNavigationTiles = navigationTiles
     .filter(({ key }) => currentUser.role !== 'viewer' || key !== 'entries')
@@ -4470,7 +4600,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
   const openSection = navigationTiles.find((section) => section.key === tab)
     || (tab === 'users' ? fleetHomeActions[0] : undefined);
   const navigateToSection = (key: typeof fleetSections[number]['key']) => {
-    if (key === 'audit' && !canManageUsers) {
+    if (key === 'audit' && (!canManageUsers || !OPERATIONS_LOG_ENABLED)) {
       notifyAccessDenied();
       setIsQuickNavOpen(false);
       return;
@@ -4649,6 +4779,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
               {isThemePickerOpen && <div className="fleet-theme-picker" role="group" aria-label="إعدادات المظهر">{renderThemeOptions()}{renderFontSizePicker()}</div>}
             </div>
             {currentUser.role === 'admin' && <button className="fleet-header-icon-button fleet-header-settings" type="button" title="إدارة المستخدمين" aria-label="إدارة المستخدمين" onClick={() => setTab('users')}><Settings aria-hidden="true" /><span>إدارة المستخدمين</span></button>}
+            {currentUser.role === 'manager' && <button className="fleet-header-icon-button fleet-header-changepw" type="button" title="تغيير كلمة المرور" aria-label="تغيير كلمة المرور" onClick={() => { setChangePwDraft({ current: '', newPw: '', confirm: '' }); setChangePwError(''); setChangePwSuccess(false); setShowChangePasswordDialog(true); }}><KeyRound aria-hidden="true" /><span>كلمة المرور</span></button>}
             <button className="fleet-header-icon-button fleet-header-update" type="button" title="تحديث النظام" aria-label="تحديث النظام" onClick={() => void updateSystem()}><RefreshCw aria-hidden="true" /><span>تحديث النظام</span></button>
             {(isInstallAvailable || isAppInstalled) && <button className="fleet-header-icon-button fleet-header-install" type="button" title={isAppInstalled ? 'التطبيق مثبت' : 'تثبيت التطبيق'} aria-label={isAppInstalled ? 'التطبيق مثبت' : 'تثبيت التطبيق'} onClick={installApp} disabled={isAppInstalled}><Download aria-hidden="true" /><span>{isAppInstalled ? 'مثبت' : 'تثبيت التطبيق'}</span></button>}
             {onLogout && <button className="fleet-header-icon-button fleet-header-logout" type="button" title="تسجيل الخروج" aria-label="تسجيل الخروج" onClick={onLogout}><LogOut aria-hidden="true" /><span>تسجيل الخروج</span></button>}
@@ -4668,6 +4799,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                 {isThemePickerOpen && <div className="fleet-theme-picker" role="group" aria-label="إعدادات المظهر">{renderThemeOptions()}{renderFontSizePicker()}</div>}
               </div>
               {currentUser.role === 'admin' && <button type="button" role="menuitem" onClick={() => { setTab('users'); setIsMobileActionsOpen(false); }}><Settings aria-hidden="true" /><span>إدارة المستخدمين</span></button>}
+              {currentUser.role === 'manager' && <button type="button" role="menuitem" onClick={() => { setChangePwDraft({ current: '', newPw: '', confirm: '' }); setChangePwError(''); setChangePwSuccess(false); setShowChangePasswordDialog(true); setIsMobileActionsOpen(false); }}><KeyRound aria-hidden="true" /><span>تغيير كلمة المرور</span></button>}
               <button type="button" role="menuitem" onClick={() => { void updateSystem(); setIsMobileActionsOpen(false); }}><RefreshCw aria-hidden="true" /><span>تحديث النظام</span></button>
               {(isInstallAvailable || isAppInstalled) && <button type="button" role="menuitem" disabled={isAppInstalled} onClick={() => { void installApp(); setIsMobileActionsOpen(false); }}><Download aria-hidden="true" /><span>{isAppInstalled ? 'التطبيق مثبت' : 'تثبيت التطبيق'}</span></button>}
               {onLogout && <button type="button" role="menuitem" className="is-logout" onClick={() => { setIsMobileActionsOpen(false); onLogout(); }}><LogOut aria-hidden="true" /><span>تسجيل الخروج</span></button>}
@@ -4729,6 +4861,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
               <td><button type="button" className={`fleet-user-status${manager.active ? ' is-active' : ''}`} disabled={!canManageUsers} onClick={() => void toggleManagerActive(manager)}>{manager.active ? 'نشط' : 'موقوف'}</button></td>
               <td className="fleet-user-actions">
                 <button type="button" className="fleet-row-action fleet-row-action-edit fleet-icon-action" disabled={!canManageUsers} aria-label={`تعديل المدير ${manager.employeeName}`} title="تعديل المدير" onClick={() => openEditManagerDialog(manager)}><Pencil size={15} aria-hidden="true" /></button>
+                <button type="button" className="fleet-row-action fleet-row-action-delete fleet-icon-action" disabled={!canManageUsers || deletingManagerId === manager.id} aria-label={`حذف المدير ${manager.employeeName}`} title="حذف المدير" onClick={() => void handleDeleteManager(manager)}><Trash2 size={15} aria-hidden="true" /></button>
               </td>
             </tr>)}
             {guests.map((guest) => <tr key={guest.id}>
@@ -4777,7 +4910,30 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
         </div>}
       </section>}
 
-      {tab === 'audit' && canManageUsers && <section className="fleet-section fleet-audit-section">
+      {/* نافذة تغيير كلمة مرور المدير -- تظهر فوق أي تبويب */}
+      {showChangePasswordDialog && currentUser.role === 'manager' && <div className="fleet-modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && !isSavingChangePw && setShowChangePasswordDialog(false)}>
+        <form className="fleet-modal" onSubmit={handleChangePassword} role="dialog" aria-modal="true" aria-labelledby="changepw-title">
+          <div className="fleet-modal-title">
+            <div><span className="fleet-overline">حساب المدير</span><h2 id="changepw-title">تغيير كلمة المرور</h2></div>
+            <button type="button" aria-label="إغلاق" disabled={isSavingChangePw} onClick={() => setShowChangePasswordDialog(false)}>×</button>
+          </div>
+          {changePwSuccess
+            ? <><p className="fleet-changepw-success">✅ تم تغيير كلمة المرور بنجاح. ستُستخدم الجديدة في الدخول التالي.</p>
+                <div className="fleet-user-edit-actions"><button className="fleet-button fleet-button-light" type="button" onClick={() => setShowChangePasswordDialog(false)}>إغلاق</button></div></>
+            : <>
+              {changePwError && <div className="fleet-user-permission-note" role="alert" style={{ color: 'var(--danger, #c0392b)' }}>{changePwError}</div>}
+              <label>كلمة المرور الحالية<input required type="password" autoComplete="current-password" maxLength={72} value={changePwDraft.current} onChange={(e) => { setChangePwDraft({ ...changePwDraft, current: e.target.value }); setChangePwError(''); }} /></label>
+              <label>كلمة المرور الجديدة<input required type="password" autoComplete="new-password" maxLength={72} minLength={6} placeholder="6 أحرف على الأقل" value={changePwDraft.newPw} onChange={(e) => { setChangePwDraft({ ...changePwDraft, newPw: e.target.value }); setChangePwError(''); }} /></label>
+              <label>تأكيد كلمة المرور الجديدة<input required type="password" autoComplete="new-password" maxLength={72} value={changePwDraft.confirm} onChange={(e) => { setChangePwDraft({ ...changePwDraft, confirm: e.target.value }); setChangePwError(''); }} /></label>
+              <div className="fleet-user-edit-actions">
+                <button className="fleet-button fleet-button-primary" type="submit" disabled={isSavingChangePw}>{isSavingChangePw ? 'جارٍ التغيير...' : 'تغيير كلمة المرور'}</button>
+                <button className="fleet-button fleet-button-light" type="button" disabled={isSavingChangePw} onClick={() => setShowChangePasswordDialog(false)}>إلغاء</button>
+              </div>
+            </>}
+        </form>
+      </div>}
+
+      {tab === 'audit' && canManageUsers && OPERATIONS_LOG_ENABLED && <section className="fleet-section fleet-audit-section">
         <div className="fleet-section-heading">
           <div><span className="fleet-overline">سجل التعديلات والحذف</span><h2>سجل العمليات</h2><p>أحدث 100 عملية تعديل أو حذف مسجلة.</p></div>
           <button type="button" className="fleet-link-button" onClick={() => setTab('home')}>العودة للرئيسية</button>
@@ -5741,7 +5897,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
               })()}
               {quickActiveCard&&['documentNumber','date','driver','route','currentOdometer'].includes(quickActiveCard)&&(()=>{
                 const lbl:Record<string,string>={documentNumber:'رقم المستند',date:'التاريخ',driver:'السائق',route:'خط السير',currentOdometer:'القراءة الحالية'};
-                const hint:Record<string,string>={date:'DD/MM/YYYY أو YYYY-MM-DD',currentOdometer:'≥ '+(entryForm.startOdometer??0)};
+                const hint:Record<string,string>={currentOdometer:'≥ '+(entryForm.startOdometer??0)};
                 const isD=quickActiveCard==='date',isO=quickActiveCard==='currentOdometer';
                 const dv=isD?quickDateDraft:isO?quickCurrentOdometerDraft:quickEditorDraft;
                 const sd=isD?setQuickDateDraft:isO?setQuickCurrentOdometerDraft:setQuickEditorDraft;
@@ -5749,13 +5905,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                   <div className="qc-editor">
                     <div className="qc-editor-header"><span className="qc-editor-title">{lbl[quickActiveCard]}</span>{hint[quickActiveCard]&&<span className="qc-editor-hint">{hint[quickActiveCard]}</span>}</div>
                     {quickCellError&&<div className="qc-editor-error">{quickCellError}</div>}
-                    {isD&&(
-                      <div className="qc-date-quick">
-                        <button type="button" className="qc-date-quick-btn" onClick={()=>{setEntryForm(f=>({...f,date:formatEntryDateInput(today())}));setQuickDateDraft('');advanceToNextMissingCard('date');}}>النهاردة</button>
-                        <button type="button" className="qc-date-quick-btn" onClick={()=>{const d=new Date();d.setDate(d.getDate()-1);setEntryForm(f=>({...f,date:formatEntryDateInput(d.toISOString().slice(0,10))}));setQuickDateDraft('');advanceToNextMissingCard('date');}}>امبارح</button>
-                      </div>
-                    )}
-                    <div className="qc-editor-row">
+                                        <div className="qc-editor-row">
                       <input ref={quickEditorInputRef} type="text" inputMode={isO?'decimal':'text'} className="qc-editor-input" value={dv} onChange={e=>sd(e.target.value)} onFocus={e=>e.currentTarget.select()} placeholder={lbl[quickActiveCard]}
                         onKeyDown={e=>{
                           if(e.key==='Enter'){e.preventDefault();if(commitEditorDraft(quickActiveCard))advanceToNextMissingCard(quickActiveCard);}
@@ -5766,6 +5916,13 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                     </div>
                   </div>
                 );
+              })()}
+              {quickActiveCard&&(quickActiveCard==='driver'||quickActiveCard==='route')&&(()=>{
+                const pool=quickActiveCard==='driver'?allDrivers:allRoutes;
+                const draft=quickActiveCard==='driver'?quickEditorDraft:quickEditorDraft;
+                const suggestions=draft.length>=2?pool.filter((s)=>matchesArabic(s,draft)).slice(0,10):[];
+                if(!suggestions.length)return null;
+                return(<div className="qc-suggest-list">{suggestions.map((s)=>(<button type="button" key={s} className="qc-suggest-chip" onMouseDown={(e)=>{e.preventDefault();(quickActiveCard==='driver'?setQuickEditorDraft:setQuickEditorDraft)(s);window.setTimeout(()=>quickEditorInputRef.current?.focus(),0);}}>{s}</button>))}</div>);
               })()}
               {quickActiveCard&&quickActiveCard==='fuel'&&(()=>(
                 <div className="qc-editor" key="qc-fuel-editor">
@@ -5794,25 +5951,34 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                       const fieldSlices=splitAmountExpression(entryForm.expenses[field.key]).filter(s=>s.trim());
                       const hasAmount=fieldTotal!==null&&fieldSlices.length>0;
                       const isSelected=field.key===quickExpenseType;
+                      const TileIcon=qcExpenseIcons[field.key];
                       return(
-                        <button type="button" key={field.key} className={['qc-expense-tile',isSelected?'is-selected':''].filter(Boolean).join(' ')} onClick={()=>{setQuickExpenseType(field.key);setQuickExpenseAmountDraft('');setQuickCellError('');window.setTimeout(()=>quickExpenseAmountInputRef.current?.focus(),0);}}>
+                        <button type="button" key={field.key} className={['qc-expense-tile',hasAmount?'has-amount':'',isSelected?'is-selected':''].filter(Boolean).join(' ')} onClick={()=>{setQuickExpenseType(field.key);setQuickExpenseAmountDraft('');setQuickCellError('');window.setTimeout(()=>quickExpenseAmountInputRef.current?.focus(),0);}}>
+                          <TileIcon className="qc-expense-tile-icon" size={14} aria-hidden="true" />
                           <span className="qc-expense-tile-label">{field.label}</span>
                           {hasAmount&&<span className="qc-expense-tile-badge" dir="ltr">{numberFormat.format(fieldTotal!)}</span>}
+                          {isSelected&&<Check className="qc-expense-tile-check" size={12} aria-hidden="true" />}
                         </button>
                       );
                     })}
                   </div>
-                  <div className="qc-editor-row">
+                  <div className="qc-expense-input-bar">
                     <span className="qc-expense-input-label">{quickExpenseType?expenseFields.find(f=>f.key===quickExpenseType)?.label:'اختر نوعًا'}</span>
+                    <strong className="qc-expense-input-total" dir="ltr">{quickExpenseType?numberFormat.format(parseAmountExpression(entryForm.expenses[quickExpenseType])??0):'—'}</strong>
                     <input ref={quickExpenseAmountInputRef} type="text" inputMode="decimal" className="qc-editor-input" value={quickExpenseAmountDraft} disabled={!quickExpenseType} onChange={e=>{setQuickExpenseAmountDraft(e.target.value);setQuickCellError('');}}
                       onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();commitQuickExpenseAmount();}}}/>
                     <button type="button" className="qc-editor-commit" disabled={!quickExpenseType} onClick={()=>{commitQuickExpenseAmount();}}>إضافة</button>
                     <button type="button" className="qc-editor-commit" onClick={()=>{setQuickActiveCard(null);advanceToNextMissingCard('expenses');}}>تم</button>
                     <button type="button" className="qc-editor-cancel" onClick={()=>{setQuickActiveCard(null);setQuickCellError('');}}>إلغاء</button>
                   </div>
-                  {(()=>{const chips=expenseFields.flatMap(field=>splitAmountExpression(entryForm.expenses[field.key]).filter(s=>s.trim()).map((amount,index)=>({field,amount,index})));return chips.length?
-                    <div className="qc-chips">{chips.map(({field,amount,index})=>(
-                      <span className="entry-amount-chip" key={`${field.key}-${index}`}><small>{field.label}</small><span dir="ltr">{amount}</span><button type="button" aria-label={`حذف ${amount} من ${field.label}`} onClick={()=>removeExpenseAmount(field.key,index)}>×</button></span>
+                  {(()=>{const groups=expenseFields.map(field=>({field,slices:splitAmountExpression(entryForm.expenses[field.key]).filter(s=>s.trim())})).filter(group=>group.slices.length>0);return groups.length?
+                    <div className="qc-expense-chip-groups">{groups.map(({field,slices})=>(
+                      <div className="qc-expense-chip-group" key={field.key}>
+                        <div className="qc-expense-chip-group-head"><span>{field.label}</span><strong dir="ltr">{numberFormat.format(parseAmountExpression(entryForm.expenses[field.key])??0)}</strong></div>
+                        <div className="qc-chips">{slices.map((amount,index)=>(
+                          <span className="entry-amount-chip" key={`${field.key}-${index}`}><span dir="ltr">{amount}</span><button type="button" aria-label={`حذف ${amount} من ${field.label}`} onClick={()=>removeExpenseAmount(field.key,index)}>×</button></span>
+                        ))}</div>
+                      </div>
                     ))}</div>:null;})()}
                 </div>
               ))()}
@@ -6016,7 +6182,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                             setQuickDateDraft('');
                           }
                         }}
-                        placeholder="DD/MM/YYYY"
+                        placeholder=""
                       />
                     </td>
                     {/* السائق */}
