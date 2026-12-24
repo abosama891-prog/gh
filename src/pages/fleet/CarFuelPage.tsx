@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom';
 import { onAuthStateChanged } from 'firebase/auth';
 import type ExcelJS from 'exceljs';
-import { ArrowRight, Bell, BusFront, CalendarDays, Calculator, Car, CarFront, CarTaxiFront, Check, CheckCheck, ChevronDown, ClipboardList, Disc, Download, Droplet, Droplets, Fuel, Gavel, Gauge, Home, KeyRound, LayoutDashboard, LogOut, MapPin, MapPinned, MoreHorizontal, MoreVertical, Pencil, Plus, PlusCircle, Receipt, RefreshCw, RotateCcw, Settings, Siren, Trash2, TrendingDown, TrendingUp, Truck, Upload, Utensils, Wrench } from 'lucide-react';
+import { ArrowRight, Bell, BusFront, CalendarDays, Calculator, Car, CarFront, CarTaxiFront, Check, CheckCheck, ChevronDown, ClipboardList, Disc, Download, Droplet, Droplets, Fuel, Gavel, Gauge, Home, KeyRound, LayoutDashboard, LogOut, MapPin, MapPinned, MoreHorizontal, MoreVertical, Pencil, Plus, PlusCircle, Receipt, RefreshCw, RotateCcw, Save, Settings, Siren, Trash2, TrendingDown, TrendingUp, Truck, Upload, Utensils, Wrench } from 'lucide-react';
 import { addGuest, addManager, changeManagerPassword, deleteGuest as deleteGuestFromCloud, deleteManager as deleteManagerFromCloud, readAdmins, setGuestActive, setManagerActive, subscribeToFleetManagers, subscribeToFleetUsers, updateGuest, updateManager } from '../../services/fleetUserStore';
 import type { FleetGuest, FleetManager, FleetUser } from '../../services/fleetUserStore';
 import { firestore, isFirebaseConfigured } from '../../services/firebase';
@@ -1441,7 +1441,9 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
   }, [entryForm]);
 
   // ثبّت مسودة المحرر وارجع نجاح/فشل
-  const commitEditorDraft = useCallback((cardId: string): boolean => {
+  const commitEditorDraft = useCallback((cardId: string, overrideValue?: string): boolean => {
+    // لو فيه قيمة بديلة (اختيار شريحة اقتراح) استخدمها بدل مسودة الخانة
+    const textValue = overrideValue !== undefined ? overrideValue : quickEditorDraft;
     switch (cardId) {
       case 'date': {
         const ok = commitQuickDate();
@@ -1452,13 +1454,13 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
         return ok;
       }
       case 'documentNumber':
-        setEntryForm(f => ({ ...f, documentNumber: quickEditorDraft }));
+        setEntryForm(f => ({ ...f, documentNumber: textValue }));
         return true;
       case 'driver':
-        setEntryForm(f => ({ ...f, driver: quickEditorDraft }));
+        setEntryForm(f => ({ ...f, driver: textValue }));
         return true;
       case 'route':
-        setEntryForm(f => ({ ...f, route: quickEditorDraft }));
+        setEntryForm(f => ({ ...f, route: textValue }));
         return true;
       case 'vehicle':
         // السيارة تثبت من اختيار كروت النتائج فقط
@@ -1472,7 +1474,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
   }, [quickEditorDraft, entryForm.vehicleId, commitQuickDate, commitQuickCurrentOdometer, commitQuickFuelAmount, commitQuickExpenseAmount]);
 
   // افتح كارت -- ثبّت المسودة الحالية الأول لو فيه
-  const openCard = useCallback((id: string) => {
+  const openCard = useCallback((id: string, commitOverride?: string) => {
     if (quickActiveCard && quickActiveCard !== id) {
       // ثبّت المسودة الحالية -- لو فشل ابقى في الكارت الحالي
       const editable = CARD_EDIT_ORDER.includes(quickActiveCard);
@@ -1480,7 +1482,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
         // date and odometer have their own drafts; others use quickEditorDraft
         const draftIsLive = quickActiveCard === 'date' ? quickDateDraft !== entryForm.date : quickActiveCard === 'currentOdometer' ? quickCurrentOdometerDraft !== String(entryForm.currentOdometer ?? '') : quickActiveCard === 'vehicle' ? quickVehicleSearch.trim() !== '' : quickActiveCard === 'fuel' ? quickFuelAmountDraft.trim() !== '' : quickActiveCard === 'expenses' ? quickExpenseAmountDraft.trim() !== '' : quickEditorDraft !== '';
         if (draftIsLive) {
-          if (!commitEditorDraft(quickActiveCard)) return; // stay on current
+          if (!commitEditorDraft(quickActiveCard, commitOverride)) return; // stay on current
         }
       }
     }
@@ -1504,11 +1506,11 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
   }, [quickActiveCard, quickDateDraft, quickCurrentOdometerDraft, quickEditorDraft, entryForm, commitEditorDraft, quickFuelAmountDraft, quickExpenseAmountDraft, quickExpenseType]);
 
   // بعد تثبيت ناجح: افتح الكارت التالي في الترتيب نفسه (مكتوب قبل كده ولا فاضي)
-  const advanceToNextCard = useCallback((currentId: string) => {
+  const advanceToNextCard = useCallback((currentId: string, commitOverride?: string) => {
     const idx = CARD_EDIT_ORDER.indexOf(currentId);
     const next = idx >= 0 ? CARD_EDIT_ORDER[idx + 1] : undefined;
     if (next) {
-      openCard(next);
+      openCard(next, commitOverride);
       return;
     }
     // آخر كارت في الترتيب -- اقفل المحرر
@@ -6155,9 +6157,8 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                 const isAddMode=suggestAddMode===kind;
                 const filtered=isManage?pool:(draft.length>=1?pool.filter((s)=>matchesArabic(s,draft)):pool);
                 const isNew=!isManage&&draft.trim()&&!pool.some(s=>s===draft.trim());
-                const nextCard=kind==='driver'?'route':'currentOdometer';
                 const lbl2=kind==='driver'?'السائق':'خط السير';
-                const selectSuggestion=(s:string)=>{if(isManage)return;setQuickEditorDraft(s);if(kind==='driver')setEntryForm(f=>({...f,driver:s}));else setEntryForm(f=>({...f,route:s}));window.setTimeout(()=>openCard(nextCard),0);};
+                const selectSuggestion=(s:string)=>{if(isManage)return;setQuickEditorDraft(s);setQuickCellError('');if(kind==='driver')setEntryForm(f=>({...f,driver:s}));else setEntryForm(f=>({...f,route:s}));advanceToNextCard(kind,s);};
                 const toggleManage=()=>{setSuggestManageMode(isManage?null:kind);setSuggestShowHidden(null);setSuggestAddMode(null);setSuggestAddDraft('');};
                 const toggleAddMode=()=>{setSuggestAddMode(isAddMode?null:kind);setSuggestAddDraft('');setSuggestManageMode(null);setSuggestShowHidden(null);};
                 const commitAdd=()=>{const n=suggestAddDraft.trim();if(!n)return;addSuggestion(kind,n);setSuggestAddMode(null);setSuggestAddDraft('');};
@@ -6242,7 +6243,6 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                   <div className="qc-expense-panel-head">
                     <button type="button" className="qc-expense-close" aria-label="إغلاق محرر المصاريف" onClick={()=>{const snap=quickExpenseSnapshotRef.current;if(snap)setEntryForm(current=>({...current,expenses:{...snap}}));quickExpenseSnapshotRef.current=null;setQuickActiveCard(null);setQuickCellError('');}}>×</button>
                     <span className="qc-expense-panel-title">المصاريف</span>
-                    <strong className="qc-expense-grand-total" dir="ltr">{numberFormat.format(grandTotal)}</strong>
                   </div>
                   {quickCellError&&<div className="qc-editor-error">{quickCellError}</div>}
                   <div className="qc-expense-body3">
@@ -6288,11 +6288,13 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                 );
               })()}
               <div className="qc-footer">
-                <span className="qc-total-label">إجمالي الحركة</span>
-                <strong className="qc-total-value">{(()=>{const ft=parseAmountExpression(entryForm.fuelActualValue)??0;const et=Object.values(entryForm.expenses).reduce((s,v)=>s+(parseAmountExpression(v)??0),0);const g=Math.round(ft+et);return g>0?numberFormat.format(g):'—';})()}</strong>
-                <button type="button" className="entry-cancel-button" onClick={closeEntryPage}>العودة</button>
+                <div className="qc-total-badge">
+                  <span className="qc-total-badge-label">إجمالي الحركة</span>
+                  <strong className="qc-total-badge-value">{(()=>{const ft=parseAmountExpression(entryForm.fuelActualValue)??0;const et=Object.values(entryForm.expenses).reduce((s,v)=>s+(parseAmountExpression(v)??0),0);const g=Math.round(ft+et);return g>0?numberFormat.format(g):'—';})()}</strong>
+                </div>
+                <button type="button" className="entry-cancel-button" onClick={closeEntryPage}>العودة ←</button>
                 {!editingEntryId && hasEnteredEntryData && <button type="button" className="entry-clear-button" onClick={clearEntryForm}><RotateCcw size={15} aria-hidden="true" />مسح البيانات</button>}
-                <button type="button" className="qc-save-btn" onClick={e=>saveFromQuickTable(e as unknown as React.KeyboardEvent<HTMLDivElement>)}>حفظ</button>
+                <button type="button" className="qc-save-btn" onClick={e=>saveFromQuickTable(e as unknown as React.KeyboardEvent<HTMLDivElement>)}><Save size={22} aria-hidden="true" />حفظ</button>
               </div>
             </div>
           )}
