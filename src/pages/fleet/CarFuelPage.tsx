@@ -175,7 +175,7 @@ const readDetailColumnVisibility = (storageKey: string, legacyStorageKey: string
   }
 };
 
-type FleetData = { vehicles: Vehicle[]; entries: FuelEntry[]; allowancePricePerLiter?: number; vehicleTypeColors?: VehicleTypeColors; hiddenDeviationVehicleIds?: string[] };
+type FleetData = { vehicles: Vehicle[]; entries: FuelEntry[]; allowancePricePerLiter?: number; vehicleTypeColors?: VehicleTypeColors; hiddenDeviationVehicleIds?: string[]; customDriverNames?: string[]; customRouteNames?: string[]; hiddenDriverNames?: string[]; hiddenRouteNames?: string[] };
 const STORAGE_KEY = 'company-fleet-fuel-v1';
 const ROUTE_STORAGE_KEY = 'company-fleet-routes-v1';
 const DEFAULT_ALLOWANCE_PRICE = 15.75;
@@ -415,18 +415,18 @@ const vehicleFuelRate = (vehicle: Vehicle) => vehicle.fuelLitersPer105Km ?? 20;
 const vehicleDistanceBase = (vehicle: Vehicle) => vehicle.fuelDistanceBaseKm ?? 105;
 const litersForDistance = (vehicle: Vehicle, distance: number) => Math.max(0, distance) / vehicleDistanceBase(vehicle) * vehicleFuelRate(vehicle);
 const litersForEntry = (entry: FuelEntry, vehicle?: Vehicle) => vehicle ? litersForDistance(vehicle, entry.currentOdometer - entry.startOdometer) : entry.liters;
-const expenseFields: Array<{ key: keyof ExpenseBreakdown; label: string }> = [
-  { key: 'mealAllowance', label: 'بدل وجبات' },
-  { key: 'extra', label: 'إضافي' },
-  { key: 'maintenance', label: 'صيانة' },
-  { key: 'tolls', label: 'كارتة' },
-  { key: 'traffic', label: 'مرور' },
-  { key: 'violations', label: 'مخالفات' },
-  { key: 'carWash', label: 'غسيل سيارة' },
-  { key: 'tireExpenses', label: 'مصاريف كاوتش' },
-  { key: 'oilChange', label: 'غيار زيت' },
-  { key: 'transport', label: 'نقل وانتقال' },
-  { key: 'other', label: 'أخرى' },
+const expenseFields: Array<{ key: keyof ExpenseBreakdown; label: string; color: string }> = [
+  { key: 'mealAllowance', label: 'بدل وجبات', color: '#3d7a26' },
+  { key: 'extra', label: 'إضافي', color: '#7c3fa0' },
+  { key: 'maintenance', label: 'صيانة', color: '#1e5c9e' },
+  { key: 'tolls', label: 'كارتة', color: '#8a6000' },
+  { key: 'traffic', label: 'مرور', color: '#3c3fb8' },
+  { key: 'violations', label: 'مخالفات', color: '#b02020' },
+  { key: 'carWash', label: 'غسيل سيارة', color: '#1478a0' },
+  { key: 'tireExpenses', label: 'مصاريف كاوتش', color: '#6b5040' },
+  { key: 'oilChange', label: 'غيار زيت', color: '#c05000' },
+  { key: 'transport', label: 'نقل وانتقال', color: '#1a6b60' },
+  { key: 'other', label: 'أخرى', color: '#56607a' },
 ];
 const qcExpenseIcons: Record<keyof ExpenseBreakdown, typeof Utensils> = {
   mealAllowance: Utensils,
@@ -780,6 +780,37 @@ const parseEntryDateInput = (value: string): string | null => {
 const parseDriverSettlementDate = (value: string) => parseEntryDateInput(value
   .replace(/[٠-٩]/g, (digit) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
   .replace(/[۰-۹]/g, (digit) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit))));
+// إعادة بناء مسودة التاريخ من لوحة الأرقام: أرقام فقط و / تلقائي بعد اليوم والشهر
+const rebuildQuickDateDraft = (raw: string): string => {
+  const digits = raw.replace(/\D/g, '').slice(0, 8);
+  let out = digits.slice(0, 2);
+  if (digits.length > 2) out += '/' + digits.slice(2, 4);
+  if (digits.length > 4) out += '/' + digits.slice(4);
+  return out;
+};
+// لوحة أرقام الإدخال السريع: جزء من شريط التحرير مش نافذة طايرة
+type QuickNumpadProps = {
+  onKey: (key: string) => void;
+  onBackspace: () => void;
+  onClear: () => void;
+  onCommit: () => void;
+  dotLabel: string;
+  dotDisabled?: boolean;
+  commitLabel?: string;
+  commitDisabled?: boolean;
+};
+const QuickNumpad = ({ onKey, onBackspace, onClear, onCommit, dotLabel, dotDisabled, commitLabel = 'تثبيت وانتقال', commitDisabled }: QuickNumpadProps) => (
+  <div className="qc-numpad" dir="ltr" aria-label="لوحة الأرقام">
+    {(['7', '8', '9'] as const).map((digit) => <button key={digit} type="button" className="qc-numpad-key" onMouseDown={(event) => event.preventDefault()} onClick={() => onKey(digit)}>{digit}</button>)}
+    <button type="button" className="qc-numpad-key qc-numpad-key--action" aria-label="حذف" onMouseDown={(event) => event.preventDefault()} onClick={onBackspace}>⌫</button>
+    {(['4', '5', '6'] as const).map((digit) => <button key={digit} type="button" className="qc-numpad-key" onMouseDown={(event) => event.preventDefault()} onClick={() => onKey(digit)}>{digit}</button>)}
+    <button type="button" className="qc-numpad-key qc-numpad-key--action" onMouseDown={(event) => event.preventDefault()} onClick={onClear}>مسح</button>
+    {(['1', '2', '3'] as const).map((digit) => <button key={digit} type="button" className="qc-numpad-key" onMouseDown={(event) => event.preventDefault()} onClick={() => onKey(digit)}>{digit}</button>)}
+    <button type="button" className="qc-numpad-key" disabled={dotDisabled} onMouseDown={(event) => event.preventDefault()} onClick={() => onKey('.')}>{dotLabel}</button>
+    <button type="button" className="qc-numpad-key qc-numpad-key--zero" onMouseDown={(event) => event.preventDefault()} onClick={() => onKey('0')}>0</button>
+    <button type="button" className={`qc-numpad-key qc-numpad-key--commit${commitDisabled ? ' qc-numpad-key--commit-disabled' : ''}`} disabled={commitDisabled} onMouseDown={(event) => event.preventDefault()} onClick={onCommit}>{commitLabel}</button>
+  </div>
+);
 const deviationClass = (value: number) => value < 0 ? 'ledger-ok' : value > 250 ? 'ledger-warning' : 'ledger-neutral';
 const CLEAR_ENTRIES_CONFIRMATION_PASSWORD = '1020350';
 const monthNames = Array.from({ length: 12 }, (_, index) => new Intl.DateTimeFormat('ar-EG', { month: 'long' }).format(new Date(2020, index, 1)));
@@ -1155,6 +1186,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
 
   // --- مسودات محلية للخلايا أثناء الكتابة ---
   const [quickDateDraft, setQuickDateDraft] = useState('');
+  const [calendarViewMonth, setCalendarViewMonth] = useState<{ year: number; month: number } | null>(null);
   const [quickCurrentOdometerDraft, setQuickCurrentOdometerDraft] = useState('');
   const [quickCellError, setQuickCellError] = useState('');
   
@@ -1188,6 +1220,11 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
   const [quickActiveCard, setQuickActiveCard] = useState<string | null>(null);
   const [quickEditorDraft, setQuickEditorDraft] = useState('');
   const quickEditorInputRef = useRef<HTMLInputElement>(null);
+  // إدارة اقتراحات السائق / خط السير
+  const [suggestManageMode, setSuggestManageMode] = useState<'driver'|'route'|null>(null);
+  const [suggestShowHidden, setSuggestShowHidden] = useState<'driver'|'route'|null>(null);
+  const [suggestAddMode, setSuggestAddMode] = useState<'driver'|'route'|null>(null);
+  const [suggestAddDraft, setSuggestAddDraft] = useState('');
 
   const exportLocalDataAsJson = () => {
     try {
@@ -1448,19 +1485,50 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     }
   }, [quickActiveCard, quickDateDraft, quickCurrentOdometerDraft, quickEditorDraft, entryForm, commitEditorDraft, quickFuelAmountDraft, quickExpenseAmountDraft, quickExpenseType]);
 
-  // بعد تثبيت ناجح: انتقل للكارت الناقص التالي
-  const advanceToNextMissingCard = useCallback((currentId: string) => {
+  // بعد تثبيت ناجح: افتح الكارت التالي في الترتيب نفسه (مكتوب قبل كده ولا فاضي)
+  const advanceToNextCard = useCallback((currentId: string) => {
     const idx = CARD_EDIT_ORDER.indexOf(currentId);
-    for (let i = idx + 1; i < CARD_EDIT_ORDER.length; i++) {
-      if (!isCardFilled(CARD_EDIT_ORDER[i])) {
-        openCard(CARD_EDIT_ORDER[i]);
-        return;
-      }
+    const next = idx >= 0 ? CARD_EDIT_ORDER[idx + 1] : undefined;
+    if (next) {
+      openCard(next);
+      return;
     }
-    // ما فيش ناقص -- اقفل المحرر
+    // آخر كارت في الترتيب -- اقفل المحرر
     setQuickActiveCard(null);
     setQuickCellError('');
-  }, [isCardFilled, openCard]);
+  }, [openCard]);
+
+  // أدوات لوحة الأرقام: تكتب عند المؤشر وتستبدل التحديد، والتركيز يفضل جوه خانة الكتابة
+  const makeQuickNumpad = (options: { getInput: () => HTMLInputElement | null; getValue: () => string; setValue: (value: string) => void; isDate?: boolean; allowDot?: boolean }) => ({
+    press: (key: string) => {
+      const input = options.getInput();
+      const value = options.getValue();
+      const start = input ? (input.selectionStart ?? value.length) : value.length;
+      const end = input ? (input.selectionEnd ?? start) : value.length;
+      if (key === '.' && !options.isDate && (!options.allowDot || value.includes('.'))) return;
+      const inserted = options.isDate && key === '.' ? '/' : key;
+      let next = value.slice(0, start) + inserted + value.slice(end);
+      if (options.isDate) next = rebuildQuickDateDraft(next);
+      options.setValue(next);
+      const caret = options.isDate ? next.length : start + inserted.length;
+      window.setTimeout(() => { input?.focus(); if (input) { try { input.setSelectionRange(caret, caret); } catch { /* تجاهل */ } } }, 0);
+    },
+    backspace: () => {
+      const input = options.getInput();
+      const value = options.getValue();
+      const start = input ? (input.selectionStart ?? value.length) : value.length;
+      const end = input ? (input.selectionEnd ?? start) : value.length;
+      let next = value;
+      let caret = start;
+      if (end > start) next = value.slice(0, start) + value.slice(end);
+      else if (start > 0) { next = value.slice(0, start - 1) + value.slice(start); caret = start - 1; }
+      else return;
+      if (options.isDate) next = rebuildQuickDateDraft(next);
+      options.setValue(next);
+      window.setTimeout(() => { input?.focus(); if (input) { try { input.setSelectionRange(caret, caret); } catch { /* تجاهل */ } } }, 0);
+    },
+    clear: () => { options.setValue(''); options.getInput()?.focus(); },
+  });
 
   const saveFromQuickTable = useCallback((event: React.KeyboardEvent) => {
     // تثبيت المسودات الأول
@@ -2107,16 +2175,69 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
   const allRoutes = useMemo(() => {
     const fromEntries = data.entries.map(e => e.route).filter(Boolean) as string[];
     const fromRouteEntries = routeEntries.map(r => r.route).filter(Boolean) as string[];
-    const combined = [...new Set([...SEED_ROUTES, ...fromEntries, ...fromRouteEntries])];
-    return combined.filter(s => s.trim().length > 0);
-  }, [data.entries, routeEntries]);
+    const custom = data.customRouteNames || [];
+    const hidden = data.hiddenRouteNames || [];
+    const rawCombined = [...new Set([...SEED_ROUTES, ...fromEntries, ...fromRouteEntries, ...custom])];
+    const normalizeAr = (s: string) => s.trim().replace(/[اأإآ]/g,'ا').replace(/[ةه]/g,'ه').replace(/[يى]/g,'ي');
+    const hiddenNorm = hidden.map(normalizeAr);
+    return rawCombined
+      .filter(s => s.trim().length > 0)
+      .filter(s => !s.startsWith('GPS:'))
+      .filter(s => s.trim() !== 'صيانة')
+      .filter(s => !hiddenNorm.includes(normalizeAr(s)));
+  }, [data.entries, data.customRouteNames, data.hiddenRouteNames, routeEntries]);
 
   const allDrivers = useMemo(() => {
     const fromEntries = data.entries.map(e => e.driver).filter(Boolean) as string[];
     const fromVehicles = data.vehicles.map(v => v.driver).filter(Boolean) as string[];
-    const combined = [...new Set([...SEED_DRIVERS, ...fromEntries, ...fromVehicles])];
-    return combined.filter(s => s.trim().length > 0);
-  }, [data.entries, data.vehicles]);
+    const custom = data.customDriverNames || [];
+    const hidden = data.hiddenDriverNames || [];
+    const rawCombined = [...new Set([...SEED_DRIVERS, ...fromEntries, ...fromVehicles, ...custom])];
+    const normalizeAr = (s: string) => s.trim().replace(/[اأإآ]/g,'ا').replace(/[ةه]/g,'ه').replace(/[يى]/g,'ي');
+    const hiddenNorm = hidden.map(normalizeAr);
+    return rawCombined
+      .filter(s => s.trim().length > 0)
+      .filter(s => s.trim() !== 'صيانة')
+      .filter(s => !hiddenNorm.includes(normalizeAr(s)));
+  }, [data.entries, data.vehicles, data.customDriverNames, data.hiddenDriverNames]);
+
+  const normalizeAr = (s: string) => s.trim().replace(/[اأإآ]/g,'ا').replace(/[ةه]/g,'ه').replace(/[يى]/g,'ي');
+
+  const addSuggestion = useCallback((kind: 'driver'|'route', name: string) => {
+    const trimmed = name.trim();
+    if (!trimmed || !canEditFleet) return;
+    setData(prev => {
+      const field = kind === 'driver' ? 'customDriverNames' : 'customRouteNames';
+      const hidField = kind === 'driver' ? 'hiddenDriverNames' : 'hiddenRouteNames';
+      const existing = prev[field] || [];
+      const hidden = prev[hidField] || [];
+      const normNew = normalizeAr(trimmed);
+      if (existing.some(s => normalizeAr(s) === normNew)) return prev;
+      const newHidden = hidden.filter(s => normalizeAr(s) !== normNew);
+      return { ...prev, [field]: [...existing, trimmed], [hidField]: newHidden };
+    });
+  }, [canEditFleet]);
+
+  const hideSuggestion = useCallback((kind: 'driver'|'route', name: string) => {
+    if (!canEditFleet) return;
+    const hidField = kind === 'driver' ? 'hiddenDriverNames' : 'hiddenRouteNames';
+    setData(prev => {
+      const hidden = prev[hidField] || [];
+      const normNew = normalizeAr(name.trim());
+      if (hidden.some(s => normalizeAr(s) === normNew)) return prev;
+      return { ...prev, [hidField]: [...hidden, name.trim()] };
+    });
+  }, [canEditFleet]);
+
+  const restoreSuggestion = useCallback((kind: 'driver'|'route', name: string) => {
+    if (!canEditFleet) return;
+    const hidField = kind === 'driver' ? 'hiddenDriverNames' : 'hiddenRouteNames';
+    setData(prev => {
+      const hidden = prev[hidField] || [];
+      const normNew = normalizeAr(name.trim());
+      return { ...prev, [hidField]: hidden.filter(s => normalizeAr(s) !== normNew) };
+    });
+  }, [canEditFleet]);
 
   const openAddManagerDialog = () => {
     if (!canManageUsers) return;
@@ -5884,7 +6005,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                     <div className="qc-editor-row">
                       <input ref={quickEditorInputRef} type="search" className="qc-editor-input" value={quickVehicleSearch} onChange={e=>{setQuickVehicleSearch(e.target.value);setQuickCellError('');}} placeholder="رقم اللوحة أو الاسم"
                         onKeyDown={e=>{
-                          if(e.key==='Enter'){e.preventDefault();if(qcVehicleMatches.length===1){selectEntryVehicle(qcVehicleMatches[0].id);setQuickVehicleSearch('');advanceToNextMissingCard('vehicle');}else if(qcVehicleMatches.length===0){setQuickCellError(quickVehicleSearch.trim()?'لا توجد سيارة مطابقة':'اكتب رقم اللوحة أو الاسم');}else{setQuickCellError('اختر سيارة من النتائج');}}
+                          if(e.key==='Enter'){e.preventDefault();if(qcVehicleMatches.length===1){selectEntryVehicle(qcVehicleMatches[0].id);setQuickVehicleSearch('');advanceToNextCard('vehicle');}else if(qcVehicleMatches.length===0){setQuickCellError(quickVehicleSearch.trim()?'لا توجد سيارة مطابقة':'اكتب رقم اللوحة أو الاسم');}else{setQuickCellError('اختر سيارة من النتائج');}}
                           else if(e.key==='Escape'){e.preventDefault();setQuickActiveCard(null);setQuickCellError('');}
                         }}/>
                     </div>
@@ -5892,7 +6013,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                       {qcVehicleMatches.length===0
                         ? <div className="qc-vehicle-empty">{quickVehicleSearch.trim()?'لا توجد سيارات مطابقة للبحث':'اكتب للبحث عن سيارة'}</div>
                         : qcVehicleMatches.map(vehicle=>(
-                          <button type="button" key={vehicle.id} className={['qc-vehicle-chip','qc-vehicle-tone',entryForm.vehicleId===vehicle.id?'is-selected':''].filter(Boolean).join(' ')} style={vehicleToneStyle(vehicle.id,data.vehicles,normalizeVehicleTypeColors(data.vehicleTypeColors))} onClick={()=>{selectEntryVehicle(vehicle.id);setQuickVehicleSearch('');setQuickCellError('');advanceToNextMissingCard('vehicle');}}>
+                          <button type="button" key={vehicle.id} className={['qc-vehicle-chip','qc-vehicle-tone',entryForm.vehicleId===vehicle.id?'is-selected':''].filter(Boolean).join(' ')} style={vehicleToneStyle(vehicle.id,data.vehicles,normalizeVehicleTypeColors(data.vehicleTypeColors))} onClick={()=>{selectEntryVehicle(vehicle.id);setQuickVehicleSearch('');setQuickCellError('');advanceToNextCard('vehicle');}}>
                             <span className="qc-vehicle-chip-plate" dir="ltr">{vehicle.plate}</span>
                             <span className="qc-vehicle-chip-name">{vehicle.name}</span>
                           </button>
@@ -5901,57 +6022,180 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                   </div>
                 );
               })()}
-              {quickActiveCard&&['documentNumber','date','driver','route','currentOdometer'].includes(quickActiveCard)&&(()=>{
-                const lbl:Record<string,string>={documentNumber:'رقم المستند',date:'التاريخ',driver:'السائق',route:'خط السير',currentOdometer:'القراءة الحالية'};
-                const hint:Record<string,string>={currentOdometer:'≥ '+(entryForm.startOdometer??0)};
-                const isD=quickActiveCard==='date',isO=quickActiveCard==='currentOdometer';
-                const dv=isD?quickDateDraft:isO?quickCurrentOdometerDraft:quickEditorDraft;
-                const sd=isD?setQuickDateDraft:isO?setQuickCurrentOdometerDraft:setQuickEditorDraft;
+              {quickActiveCard&&quickActiveCard==='date'&&(()=>{
+                // حساب شهر التقويم المعروض من المسودة أو من entryForm.date أو النهاردة
+                const parsedDraft = parseEntryDateInput(quickDateDraft);
+                const parsedEntry = parseEntryDateInput(entryForm.date || '');
+                const baseIso = parsedDraft || parsedEntry || '';
+                const todayD = new Date();
+                const todayYear = todayD.getFullYear();
+                const todayMonth = todayD.getMonth()+1;
+                const todayDate2 = todayD.getDate();
+                const baseYear = baseIso ? parseInt(baseIso.slice(0,4)) : todayYear;
+                const baseMonth = baseIso ? parseInt(baseIso.slice(5,7)) : todayMonth;
+                const baseDay = baseIso ? parseInt(baseIso.slice(8,10)) : 0;
+                const cv = calendarViewMonth || { year: baseYear, month: baseMonth };
+                // حساب خلايا الشهر (السبت=0 ... الجمعة=6)
+                const daysInMonth = new Date(cv.year, cv.month, 0).getDate();
+                const firstDow = new Date(cv.year, cv.month-1, 1).getDay(); // 0=Sun..6=Sat
+                const calOffset = (firstDow + 1) % 7; // تحويل لبداية السبت
+                const cells: (number|null)[] = Array(calOffset).fill(null).concat(Array.from({length:daysInMonth},(_,i)=>i+1));
+                while(cells.length % 7 !== 0) cells.push(null);
+                const monthAr = new Intl.DateTimeFormat('ar-EG',{month:'long'}).format(new Date(cv.year,cv.month-1,1));
+                const selectedDay = (parsedDraft||parsedEntry) && parseInt((parsedDraft||parsedEntry||'').slice(0,4))===cv.year && parseInt((parsedDraft||parsedEntry||'').slice(5,7))===cv.month ? parseInt((parsedDraft||parsedEntry||'').slice(8,10)) : 0;
+                const todayDay = todayYear===cv.year && todayMonth===cv.month ? todayDate2 : 0;
+                const dowAr=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+                const dayName = baseIso ? dowAr[new Date(baseIso).getDay()] : '';
+                const pickDay = (d:number) => {
+                  const iso = `${cv.year}-${String(cv.month).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+                  const display = `${String(d).padStart(2,'0')}/${String(cv.month).padStart(2,'0')}/${cv.year}`;
+                  setQuickDateDraft(display);
+                };
                 return(
-                  <div className="qc-editor">
+                  <div className="qc-editor qc-date-editor" key="qc-date-editor">
+                    <div className="qc-editor-header"><span className="qc-editor-title">التاريخ</span></div>
+                    {quickCellError&&<div className="qc-editor-error">{quickCellError}</div>}
+                    <div className="qc-date-body">
+                      <div className="qc-date-left">
+                        <div className="qc-date-input-row">
+                          <input ref={quickEditorInputRef} type="text" inputMode="none" className="qc-editor-input" value={quickDateDraft} onChange={e=>{setQuickDateDraft(e.target.value);const p=parseEntryDateInput(e.target.value);if(p){const y=parseInt(p.slice(0,4)),m=parseInt(p.slice(5,7));setCalendarViewMonth({year:y,month:m});}}} onFocus={e=>e.currentTarget.select()} placeholder="يوم/شهر/سنة"
+                            onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();if(commitEditorDraft('date'))advanceToNextCard('date');}else if(e.key==='Escape'){e.preventDefault();setQuickActiveCard(null);setQuickCellError('');}}}/>
+                          <button type="button" className="qc-editor-commit" onClick={()=>{if(commitEditorDraft('date'))advanceToNextCard('date');}}>◄ تثبيت وانتقال</button>
+                          <button type="button" className="qc-editor-cancel" onClick={()=>{setQuickActiveCard(null);setQuickCellError('');}}>إلغاء</button>
+                        </div>
+                        {dayName&&<div className="qc-date-dayname"><span>🗓</span> {dayName}</div>}
+                      </div>
+                      <div className="qc-cal">
+                        <div className="qc-cal-head">
+                          <button type="button" className="qc-cal-nav" onClick={()=>setCalendarViewMonth(p=>{const c=p||{year:cv.year,month:cv.month};const m=c.month===1?12:c.month-1;const y=c.month===1?c.year-1:c.year;return{year:y,month:m};})}>{'<'}</button>
+                          <span className="qc-cal-title">{monthAr} {cv.year}</span>
+                          <button type="button" className="qc-cal-nav" onClick={()=>setCalendarViewMonth(p=>{const c=p||{year:cv.year,month:cv.month};const m=c.month===12?1:c.month+1;const y=c.month===12?c.year+1:c.year;return{year:y,month:m};})}>{'>'}</button>
+                        </div>
+                        <div className="qc-cal-grid">
+                          {['السبت','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'].map(d=><span key={d} className="qc-cal-dow">{d}</span>)}
+                          {cells.map((d,i)=>d===null?<span key={'e'+i} className="qc-cal-empty"/>:<button key={d} type="button" className={['qc-cal-day',d===selectedDay?'is-selected':'',d===todayDay&&d!==selectedDay?'is-today':''].filter(Boolean).join(' ')} onMouseDown={e=>e.preventDefault()} onClick={()=>{pickDay(d);window.setTimeout(()=>quickEditorInputRef.current?.focus(),0);}}>{d}</button>)}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
+              {quickActiveCard&&['documentNumber','currentOdometer'].includes(quickActiveCard)&&(()=>{
+                const lbl:Record<string,string>={documentNumber:'رقم المستند',currentOdometer:'القراءة الحالية'};
+                const hint:Record<string,string>={currentOdometer:'≥ '+(entryForm.startOdometer??0)};
+                const isO=quickActiveCard==='currentOdometer';
+                const numericCard=quickActiveCard==='documentNumber'||isO;
+                const dv=isO?quickCurrentOdometerDraft:quickEditorDraft;
+                const sd=isO?setQuickCurrentOdometerDraft:setQuickEditorDraft;
+                return(
+                  <div className="qc-editor" key={quickActiveCard}>
                     <div className="qc-editor-header"><span className="qc-editor-title">{lbl[quickActiveCard]}</span>{hint[quickActiveCard]&&<span className={'qc-editor-hint'+(isO?' qc-editor-hint-strong':'')}>{hint[quickActiveCard]}</span>}</div>
                     {quickCellError&&<div className="qc-editor-error">{quickCellError}</div>}
                                         <div className="qc-editor-row">
-                      <input ref={quickEditorInputRef} type="text" inputMode={isO?'decimal':'text'} className={'qc-editor-input'+(isO?' qc-editor-input--odometer':'')} onChange={e=>sd(e.target.value)} onFocus={e=>e.currentTarget.select()} placeholder={lbl[quickActiveCard]}
+                      <input ref={quickEditorInputRef} type="text" inputMode={numericCard?'none':'text'} className={'qc-editor-input'+(isO?' qc-editor-input--odometer':'')} value={dv} onChange={e=>sd(e.target.value)} onFocus={e=>e.currentTarget.select()} placeholder={lbl[quickActiveCard]}
                         onKeyDown={e=>{
-                          if(e.key==='Enter'){e.preventDefault();if(commitEditorDraft(quickActiveCard))advanceToNextMissingCard(quickActiveCard);}
+                          if(e.key==='Enter'){e.preventDefault();if(commitEditorDraft(quickActiveCard))advanceToNextCard(quickActiveCard);}
                           else if(e.key==='Escape'){e.preventDefault();setQuickActiveCard(null);setQuickCellError('');}
                         }}/>
-                      <button type="button" className="qc-editor-commit" onClick={()=>{if(commitEditorDraft(quickActiveCard))advanceToNextMissingCard(quickActiveCard);}}>تثبيت</button>
+                      {!numericCard&&<button type="button" className="qc-editor-commit" onClick={()=>{if(commitEditorDraft(quickActiveCard))advanceToNextCard(quickActiveCard);}}>تثبيت</button>}
                       <button type="button" className="qc-editor-cancel" onClick={()=>{setQuickActiveCard(null);setQuickCellError('');}}>إلغاء</button>
+                      {numericCard&&(()=>{const np=makeQuickNumpad({getInput:()=>quickEditorInputRef.current,getValue:()=>dv,setValue:(v)=>sd(v)});return <QuickNumpad onKey={np.press} onBackspace={np.backspace} onClear={np.clear} onCommit={()=>{if(commitEditorDraft(quickActiveCard))advanceToNextCard(quickActiveCard);}} dotLabel="."/>;})()}
                     </div>
                   </div>
                 );
               })()}
               {quickActiveCard&&(quickActiveCard==='driver'||quickActiveCard==='route')&&(()=>{
-                const pool=quickActiveCard==='driver'?allDrivers:allRoutes;
-                const draft=quickActiveCard==='driver'?quickEditorDraft:quickEditorDraft;
-                const suggestions=draft.length>=2?pool.filter((s)=>matchesArabic(s,draft)).slice(0,10):[];
-                if(!suggestions.length)return null;
-                return(<div className="qc-suggest-list">{suggestions.map((s)=>(<button type="button" key={s} className="qc-suggest-chip" onMouseDown={(e)=>{e.preventDefault();(quickActiveCard==='driver'?setQuickEditorDraft:setQuickEditorDraft)(s);window.setTimeout(()=>quickEditorInputRef.current?.focus(),0);}}>{s}</button>))}</div>);
+                const kind=quickActiveCard as 'driver'|'route';
+                const pool=kind==='driver'?allDrivers:allRoutes;
+                const hiddenPool=(kind==='driver'?(data.hiddenDriverNames||[]):(data.hiddenRouteNames||[]));
+                const draft=quickEditorDraft;
+                const isManage=suggestManageMode===kind;
+                const isShowHidden=suggestShowHidden===kind;
+                const isAddMode=suggestAddMode===kind;
+                const filtered=isManage?pool:(draft.length>=1?pool.filter((s)=>matchesArabic(s,draft)):pool);
+                const isNew=!isManage&&draft.trim()&&!pool.some(s=>s===draft.trim());
+                const nextCard=kind==='driver'?'route':'currentOdometer';
+                const lbl2=kind==='driver'?'السائق':'خط السير';
+                const selectSuggestion=(s:string)=>{if(isManage)return;setQuickEditorDraft(s);if(kind==='driver')setEntryForm(f=>({...f,driver:s}));else setEntryForm(f=>({...f,route:s}));window.setTimeout(()=>openCard(nextCard),0);};
+                const toggleManage=()=>{setSuggestManageMode(isManage?null:kind);setSuggestShowHidden(null);setSuggestAddMode(null);setSuggestAddDraft('');};
+                const toggleAddMode=()=>{setSuggestAddMode(isAddMode?null:kind);setSuggestAddDraft('');setSuggestManageMode(null);setSuggestShowHidden(null);};
+                const commitAdd=()=>{const n=suggestAddDraft.trim();if(!n)return;addSuggestion(kind,n);setSuggestAddMode(null);setSuggestAddDraft('');};
+                return(
+                  <div className="qc-editor qc-suggest-editor" key={quickActiveCard}>
+                    <div className="qc-suggest-right">
+                      <div className="qc-editor-header">
+                        <span className="qc-editor-title">{lbl2}</span>
+                        {canEditFleet&&<>
+                          <button type="button" className="qc-smgr-btn" onClick={toggleAddMode} title="إضافة اسم جديد">+ إضافة</button>
+                          <button type="button" className={['qc-smgr-btn',isManage?'qc-smgr-btn--active':''].join(' ')} onClick={toggleManage} title="إدارة الشرائح">إدارة</button>
+                        </>}
+                      </div>
+                      {quickCellError&&<div className="qc-editor-error">{quickCellError}</div>}
+                      {isAddMode&&<div className="qc-suggest-add-row">
+                        <input type="text" className="qc-suggest-add-input" value={suggestAddDraft} onChange={e=>setSuggestAddDraft(e.target.value)} placeholder={`اسم ${lbl2} الجديد`}
+                          onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();commitAdd();}else if(e.key==='Escape'){e.preventDefault();setSuggestAddMode(null);setSuggestAddDraft('');}}}
+                          autoFocus/>
+                        <button type="button" className="qc-suggest-add-save" onClick={commitAdd} disabled={!suggestAddDraft.trim()}>حفظ</button>
+                        <button type="button" className="qc-smgr-btn" onClick={()=>{setSuggestAddMode(null);setSuggestAddDraft('');}}>إلغاء</button>
+                      </div>}
+                      <div className="qc-editor-row">
+                        <input ref={quickEditorInputRef} type="text" className="qc-editor-input" value={draft} onChange={e=>{setQuickEditorDraft(e.target.value);setQuickCellError('');}} onFocus={e=>e.currentTarget.select()} placeholder={lbl2}
+                          onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();if(commitEditorDraft(quickActiveCard))advanceToNextCard(quickActiveCard);}else if(e.key==='Escape'){e.preventDefault();setQuickActiveCard(null);setQuickCellError('');}}}/>
+                        <button type="button" className="qc-editor-commit" onClick={()=>{if(commitEditorDraft(quickActiveCard))advanceToNextCard(quickActiveCard);}}>تثبيت</button>
+                        <button type="button" className="qc-editor-cancel" onClick={()=>{setQuickActiveCard(null);setQuickCellError('');setSuggestManageMode(null);setSuggestShowHidden(null);setSuggestAddMode(null);}}>إلغاء</button>
+                      </div>
+                    </div>
+                    <div className="qc-suggest-left">
+                      {filtered.map((s)=>(
+                        <button type="button" key={s} className={['qc-suggest-chip',!isManage&&s===draft.trim()?'qc-suggest-chip--active':'',isManage?'qc-suggest-chip--manage':''].join(' ')}
+                          onMouseDown={(e)=>e.preventDefault()}
+                          onClick={()=>isManage?undefined:selectSuggestion(s)}>
+                          {s}
+                          {isManage&&<span className="qc-suggest-chip-x" onMouseDown={e=>e.preventDefault()} onClick={e=>{e.stopPropagation();hideSuggestion(kind,s);}}>×</span>}
+                        </button>
+                      ))}
+                      {isManage&&hiddenPool.length>0&&<button type="button" className="qc-smgr-hidden-btn" onClick={()=>setSuggestShowHidden(isShowHidden?null:kind)}>
+                        {isShowHidden?'إخفاء المخفية':'المخفية'} ({hiddenPool.length})
+                      </button>}
+                      {isManage&&isShowHidden&&hiddenPool.map(s=>(
+                        <button type="button" key={'h-'+s} className="qc-suggest-chip qc-suggest-chip--hidden" onMouseDown={e=>e.preventDefault()} onClick={()=>restoreSuggestion(kind,s)} title="اضغط لاسترجاعها">
+                          {s}
+                        </button>
+                      ))}
+                      {!isManage&&isNew&&<span className="qc-suggest-new">اسم جديد — سيُثبَّت كما كتبته</span>}
+                      {!isManage&&!filtered.length&&!isNew&&<span className="qc-suggest-new">لا توجد اقتراحات</span>}
+                    </div>
+                  </div>
+                );
               })()}
-              {quickActiveCard&&quickActiveCard==='fuel'&&(()=>(
+              {quickActiveCard&&quickActiveCard==='fuel'&&(()=>{
+                const fuelNp=makeQuickNumpad({getInput:()=>quickEditorInputRef.current,getValue:()=>quickFuelAmountDraft,setValue:setQuickFuelAmountDraft,allowDot:true});
+                const fuelHasDraft=quickFuelAmountDraft.trim()!==''&&(parseFloat(quickFuelAmountDraft)||0)>0;
+                const goToExpenses=()=>{if(quickFuelAmountDraft.trim())commitQuickFuelAmount();openCard('expenses');};
+                return(
                 <div className="qc-editor" key="qc-fuel-editor">
                   <div className="qc-editor-header"><span className="qc-editor-title">مصروف الوقود</span><span className="qc-editor-hint">اكتب المبلغ واضغط إضافة</span></div>
                   {quickCellError&&<div className="qc-editor-error">{quickCellError}</div>}
                   <div className="qc-editor-row">
-                    <input ref={quickEditorInputRef} type="text" inputMode="decimal" className="qc-editor-input" value={quickFuelAmountDraft} onChange={e=>{setQuickFuelAmountDraft(e.target.value);setQuickCellError('');}} placeholder="مبلغ بالجنيه"
+                    <input ref={quickEditorInputRef} type="text" inputMode="none" className="qc-editor-input" value={quickFuelAmountDraft} onChange={e=>{setQuickFuelAmountDraft(e.target.value);setQuickCellError('');}} placeholder="مبلغ بالجنيه"
                       onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();commitQuickFuelAmount();}}}/>
-                    <button type="button" className="qc-editor-commit" onClick={()=>{commitQuickFuelAmount();}}>إضافة</button>
-                    <button type="button" className="qc-editor-commit" onClick={()=>{setQuickActiveCard(null);advanceToNextMissingCard('fuel');}}>تم</button>
                     <button type="button" className="qc-editor-cancel" onClick={()=>{setQuickActiveCard(null);setQuickCellError('');}}>إلغاء</button>
+                    <QuickNumpad onKey={fuelNp.press} onBackspace={fuelNp.backspace} onClear={fuelNp.clear} onCommit={()=>{commitQuickFuelAmount();}} dotLabel="." commitLabel="إضافة" commitDisabled={!fuelHasDraft}/>
+                    <button type="button" className="qc-fuel-next-btn" onClick={goToExpenses}>المصاريف ←</button>
                   </div>
                   {(()=>{const slices=splitAmountExpression(entryForm.fuelActualValue);return slices.length?
                     <div className="qc-chips">{slices.map((amount,index)=>(
                       <span className="entry-amount-chip" key={`${amount}-${index}`}><span dir="ltr">{amount}</span><button type="button" aria-label={`حذف مبلغ ${amount} من الوقود`} onClick={()=>removeFuelAmount(index)}>×</button></span>
                     ))}</div>:null;})()}
                 </div>
-              ))()}
+                );
+              })()}
               {quickActiveCard&&quickActiveCard==='expenses'&&(()=>{
                 const allGroups=expenseFields.map(field=>({field,slices:splitAmountExpression(entryForm.expenses[field.key]).filter(s=>s.trim())}));
                 const addedGroups=allGroups.filter(g=>g.slices.length>0);
                 const grandTotal=Math.round(expenseFields.reduce((s,f)=>s+(parseAmountExpression(entryForm.expenses[f.key])??0),0));
                 const amountRows=addedGroups.flatMap(({field,slices})=>slices.map((amt,idx)=>({field,amt,idx})));
+                const expNp=makeQuickNumpad({getInput:()=>quickExpenseAmountInputRef.current,getValue:()=>quickExpenseAmountDraft,setValue:setQuickExpenseAmountDraft,allowDot:true});
                 return(
                 <div className="qc-expense-panel" key="qc-expenses-editor">
                   <div className="qc-expense-panel-head">
@@ -5960,35 +6204,35 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                     <strong className="qc-expense-grand-total" dir="ltr">{numberFormat.format(grandTotal)}</strong>
                   </div>
                   {quickCellError&&<div className="qc-editor-error">{quickCellError}</div>}
-                  <div className="qc-expense-panel-body">
-                    {/* right: types grid + input bar */}
-                    <div className="qc-expense-left">
-                      <div className="qc-expense-grid">
-                        {expenseFields.map(field=>{
-                          const ft=parseAmountExpression(entryForm.expenses[field.key]);
-                          const slices=splitAmountExpression(entryForm.expenses[field.key]).filter(s=>s.trim());
-                          const hasAmt=ft!==null&&slices.length>0;
-                          const isSel=field.key===quickExpenseType;
-                          const TileIcon=qcExpenseIcons[field.key];
-                          return(<button type="button" key={field.key} className={['qc-expense-tile2',hasAmt?'has-amount':'',isSel?'is-selected':''].filter(Boolean).join(' ')} onClick={()=>{setQuickExpenseType(field.key);setQuickCellError('');window.setTimeout(()=>quickExpenseAmountInputRef.current?.focus(),0);}}>
-                            <span className="qc-expense-tile2-icon"><TileIcon size={20} strokeWidth={2}/></span>
-                            <span className="qc-expense-tile2-label">{field.label}</span>
-                            {hasAmt&&<span className="qc-expense-tile2-badge" dir="ltr">{numberFormat.format(ft!)}</span>}
-                          </button>);
-                        })}
-                      </div>
-                      <div className="qc-expense-input-bar2">
-                        <span className="qc-expense-input2-label">{quickExpenseType?(()=>{const LblIcon=qcExpenseIcons[quickExpenseType];return(<><span className="qc-expense-tile2-icon"><LblIcon size={18} strokeWidth={2}/></span>{expenseFields.find(f=>f.key===quickExpenseType)?.label}</>);})():'المبلغ'}</span>
-                        <input ref={quickExpenseAmountInputRef} type="text" inputMode="decimal" className="qc-expense-amount-input" value={quickExpenseAmountDraft} disabled={!quickExpenseType} placeholder="مبلغ" onChange={e=>{setQuickExpenseAmountDraft(e.target.value);setQuickCellError('');}} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();commitQuickExpenseAmount();window.setTimeout(()=>quickExpenseAmountInputRef.current?.focus(),0);}}}/>
-                        <button type="button" className="qc-expense-add-btn" disabled={!quickExpenseType||!quickExpenseAmountDraft.trim()} onClick={()=>{commitQuickExpenseAmount();window.setTimeout(()=>quickExpenseAmountInputRef.current?.focus(),0);}}>إضافة</button>
-                      </div>
+                  <div className="qc-expense-body3">
+                    {/* قسم 1: أنواع المصاريف */}
+                    <div className="qc-expense-types">
+                      {expenseFields.map(field=>{
+                        const ft=parseAmountExpression(entryForm.expenses[field.key]);
+                        const slices=splitAmountExpression(entryForm.expenses[field.key]).filter(s=>s.trim());
+                        const hasAmt=ft!==null&&slices.length>0;
+                        const isSel=field.key===quickExpenseType;
+                        const TileIcon=qcExpenseIcons[field.key];
+                        return(<button type="button" key={field.key} style={{'--exp-color': field.color} as React.CSSProperties} className={['qc-expense-tile2',hasAmt?'has-amount':'',isSel?'is-selected':''].filter(Boolean).join(' ')} onClick={()=>{setQuickExpenseType(field.key);setQuickCellError('');window.setTimeout(()=>quickExpenseAmountInputRef.current?.focus(),0);}}>
+                          <span className="qc-expense-tile2-icon"><TileIcon size={20} strokeWidth={2}/></span>
+                          <span className="qc-expense-tile2-label">{field.label}</span>
+                          {hasAmt&&<span className="qc-expense-tile2-badge" dir="ltr">{numberFormat.format(ft!)}</span>}
+                        </button>);
+                      })}
                     </div>
-                    {/* left: added items + total + done */}
+                    {/* قسم 2: الحاسبة */}
+                    <div className="qc-expense-calc">
+                      <div className="qc-expense-calc-label" style={quickExpenseType?({'color': expenseFields.find(f=>f.key===quickExpenseType)?.color} as React.CSSProperties):undefined}>{quickExpenseType?(()=>{const LblIcon=qcExpenseIcons[quickExpenseType];return(<><span className="qc-expense-tile2-icon"><LblIcon size={16} strokeWidth={2}/></span>{expenseFields.find(f=>f.key===quickExpenseType)?.label}</>);})():'اختر نوعًا'}</div>
+                      <input ref={quickExpenseAmountInputRef} type="text" inputMode="none" className="qc-expense-amount-input" value={quickExpenseAmountDraft} disabled={!quickExpenseType} placeholder="مبلغ" onChange={e=>{setQuickExpenseAmountDraft(e.target.value);setQuickCellError('');}} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();commitQuickExpenseAmount();window.setTimeout(()=>quickExpenseAmountInputRef.current?.focus(),0);}}}/>
+                      <QuickNumpad onKey={expNp.press} onBackspace={expNp.backspace} onClear={expNp.clear} onCommit={()=>{commitQuickExpenseAmount();window.setTimeout(()=>quickExpenseAmountInputRef.current?.focus(),0);}} dotLabel="." commitLabel="إضافة المبلغ" commitDisabled={!quickExpenseType||!quickExpenseAmountDraft.trim()}/>
+                    </div>
+                    {/* قسم 3: القائمة والإجمالي وتم */}
                     <div className="qc-expense-right">
                       <div className="qc-expense-list">
                         {amountRows.length===0&&<div className="qc-expense-empty">لا توجد مصاريف</div>}
                         {amountRows.map(({field,amt,idx})=>(
-                          <div className="qc-expense-row" key={field.key+'-'+idx}>
+                          <div className="qc-expense-row" key={field.key+'-'+idx} style={{'--exp-color': expenseFields.find(f=>f.key===field.key)?.color} as React.CSSProperties}>
+                            <span className="qc-expense-row-dot" style={{'background': expenseFields.find(f=>f.key===field.key)?.color} as React.CSSProperties}></span>
                             <span className="qc-expense-row-label">{field.label}</span>
                             <span className="qc-expense-row-amt" dir="ltr">{amt}</span>
                             <button type="button" className="qc-expense-row-del" aria-label={'حذف '+amt+' من '+field.label} onClick={()=>removeExpenseAmount(field.key,idx)}>×</button>
@@ -5996,7 +6240,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                         ))}
                       </div>
                       <div className="qc-expense-total-line"><span>الإجمالي</span><strong dir="ltr">{numberFormat.format(grandTotal)}</strong></div>
-                      <button type="button" className="qc-expense-done-btn" onClick={()=>{quickExpenseSnapshotRef.current=null;setQuickActiveCard(null);advanceToNextMissingCard('expenses');}}>تم</button>
+                      <button type="button" className="qc-expense-done-btn" onClick={()=>{quickExpenseSnapshotRef.current=null;setQuickActiveCard(null);advanceToNextCard('expenses');}}>تم</button>
                     </div>
                   </div>
                 </div>
