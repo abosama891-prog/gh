@@ -1226,6 +1226,27 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
   const [suggestAddMode, setSuggestAddMode] = useState<'driver'|'route'|null>(null);
   const [suggestAddDraft, setSuggestAddDraft] = useState('');
 
+  // تركيز تلقائي على الكمبيوتر بعد رسم المحرر الجديد
+  useEffect(() => {
+    if (!quickActiveCard) return;
+    // على الشاشات اللمسية لا نفتح لوحة مفاتيح الجهاز
+    const isTouch = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+    if (isTouch) return;
+    const raf = requestAnimationFrame(() => {
+      if (quickActiveCard === 'fuel') {
+        const el = quickFuelInputRef.current;
+        if (el) { el.focus(); el.select(); }
+      } else if (quickActiveCard === 'expenses') {
+        const el = quickExpenseAmountInputRef.current;
+        if (el) { el.focus(); el.select(); }
+      } else if (['documentNumber','date','driver','route','currentOdometer'].includes(quickActiveCard)) {
+        const el = quickEditorInputRef.current;
+        if (el) { el.focus(); el.select(); }
+      }
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [quickActiveCard]);
+
   const exportLocalDataAsJson = () => {
     try {
       const json = JSON.stringify(data, null, 2);
@@ -1475,14 +1496,11 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     }
     if (id === 'date') setQuickDateDraft(entryForm.date || '');
     else if (id === 'currentOdometer') setQuickCurrentOdometerDraft(entryForm.currentOdometer ? String(entryForm.currentOdometer) : '');
-    else if (id === 'documentNumber') setQuickEditorDraft(entryForm.documentNumber);
+    else if (id === 'documentNumber') setQuickEditorDraft(entryForm.documentNumber || suggestedDocumentNumber);
     else if (id === 'driver') setQuickEditorDraft(entryForm.driver);
     else if (id === 'route') setQuickEditorDraft(entryForm.route);
     setQuickActiveCard(id);
     setQuickCellError('');
-    if (id === 'vehicle' || id === 'date' || id === 'documentNumber' || id === 'driver' || id === 'route' || id === 'currentOdometer') {
-      window.setTimeout(() => quickEditorInputRef.current?.focus(), 0);
-    }
   }, [quickActiveCard, quickDateDraft, quickCurrentOdometerDraft, quickEditorDraft, entryForm, commitEditorDraft, quickFuelAmountDraft, quickExpenseAmountDraft, quickExpenseType]);
 
   // بعد تثبيت ناجح: افتح الكارت التالي في الترتيب نفسه (مكتوب قبل كده ولا فاضي)
@@ -2202,6 +2220,21 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
   }, [data.entries, data.vehicles, data.customDriverNames, data.hiddenDriverNames]);
 
   const normalizeAr = (s: string) => s.trim().replace(/[اأإآ]/g,'ا').replace(/[ةه]/g,'ه').replace(/[يى]/g,'ي');
+
+  // آخر رقم مستند = رقم مستند آخر حركة عادية (غير صيانة) مدخلة، مش الصيانة ملهاش مستند
+  const lastDocumentNumber = useMemo(() => {
+    for (const e of data.entries) {
+      if (e.documentNumber && e.documentNumber.trim()) return e.documentNumber.trim();
+    }
+    return null;
+  }, [data.entries]);
+
+  // الرقم المقترح للحركة الجديدة: آخر رقم + 1 لو كان رقمياً، وإلا نفس الرقم
+  const suggestedDocumentNumber = useMemo(() => {
+    if (!lastDocumentNumber) return '';
+    const n = parseInt(lastDocumentNumber, 10);
+    return !isNaN(n) ? String(n + 1) : lastDocumentNumber;
+  }, [lastDocumentNumber]);
 
   const addSuggestion = useCallback((kind: 'driver'|'route', name: string) => {
     const trimmed = name.trim();
@@ -3127,7 +3160,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     setExpandedExpenseKey(null);
     setIsExpenseSectionExpanded(false);
     setEntryFormError('');
-    setEntryForm({ ...createEmptyEntryForm(), vehicleId: '', driver: '', startOdometer: '', liters: '0.0', pricePerLiter: '0' });
+    setEntryForm({ ...createEmptyEntryForm(), vehicleId: '', driver: '', startOdometer: '', liters: '0.0', pricePerLiter: '0', documentNumber: suggestedDocumentNumber });
     // إعادة ضبط حالة تعديل القراءة السابقة عند فتح نموذج جديد
     setStartOdometerEditMode(false);
     setStartOdometerEditDraft('');
@@ -5767,7 +5800,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
           setIsClearEntriesConfirmationOpen(true);
         }}><Trash2 size={14} aria-hidden="true" /></button>}</div></div><span className="entries-count">عرض آخر {latestEntries.length} من {data.entries.length} حركة</span></div>
         <div className="doc-summary-card">
-          <div className="doc-summary-item"><span className="doc-summary-label">آخر رقم مستند</span><strong className="doc-summary-value">{data.entries[0]?.documentNumber || '—'}</strong></div>
+          <div className="doc-summary-item"><span className="doc-summary-label">آخر رقم مستند</span><strong className="doc-summary-value">{lastDocumentNumber || '—'}</strong></div>
           <div className="doc-summary-item"><span className="doc-summary-label">المستند السابق</span><strong className="doc-summary-value">{data.entries[1]?.documentNumber || '—'}</strong></div>
         </div>
         <div className="entries-actions">
@@ -5965,6 +5998,14 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
               setEntryMode('full');
             }}>النموذج الكامل</button>
             {canEditFleet && <button type="button" className="entry-mode-maintenance-btn" onClick={openMaintenanceDialog}><Wrench size={15} aria-hidden="true" />صيانة</button>}
+            <button
+              type="button"
+              className="entry-mode-docnum-badge"
+              onClick={() => { if (entryMode === 'quick') openCard('documentNumber'); }}
+              title="آخر رقم مستند">
+              <span className="entry-mode-docnum-label">آخر رقم مستند</span>
+              <strong className="entry-mode-docnum-value">{lastDocumentNumber || '—'}</strong>
+            </button>
           </div>
           {/* شبكة الكروت */}
           {entryMode === 'quick' && (
@@ -6169,7 +6210,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                 );
               })()}
               {quickActiveCard&&quickActiveCard==='fuel'&&(()=>{
-                const fuelNp=makeQuickNumpad({getInput:()=>quickEditorInputRef.current,getValue:()=>quickFuelAmountDraft,setValue:setQuickFuelAmountDraft,allowDot:true});
+                const fuelNp=makeQuickNumpad({getInput:()=>quickFuelInputRef.current,getValue:()=>quickFuelAmountDraft,setValue:setQuickFuelAmountDraft,allowDot:true});
                 const fuelHasDraft=quickFuelAmountDraft.trim()!==''&&(parseFloat(quickFuelAmountDraft)||0)>0;
                 const goToExpenses=()=>{if(quickFuelAmountDraft.trim())commitQuickFuelAmount();openCard('expenses');};
                 return(
@@ -6177,10 +6218,10 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                   <div className="qc-editor-header"><span className="qc-editor-title">مصروف الوقود</span><span className="qc-editor-hint">اكتب المبلغ واضغط إضافة</span></div>
                   {quickCellError&&<div className="qc-editor-error">{quickCellError}</div>}
                   <div className="qc-editor-row">
-                    <input ref={quickEditorInputRef} type="text" inputMode="none" className="qc-editor-input" value={quickFuelAmountDraft} onChange={e=>{setQuickFuelAmountDraft(e.target.value);setQuickCellError('');}} placeholder="مبلغ بالجنيه"
+                    <input ref={quickFuelInputRef} type="text" inputMode="none" className="qc-editor-input" value={quickFuelAmountDraft} onChange={e=>{setQuickFuelAmountDraft(e.target.value);setQuickCellError('');}} placeholder="مبلغ بالجنيه"
                       onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();commitQuickFuelAmount();}}}/>
                     <button type="button" className="qc-editor-cancel" onClick={()=>{setQuickActiveCard(null);setQuickCellError('');}}>إلغاء</button>
-                    <QuickNumpad onKey={fuelNp.press} onBackspace={fuelNp.backspace} onClear={fuelNp.clear} onCommit={()=>{commitQuickFuelAmount();}} dotLabel="." commitLabel="إضافة" commitDisabled={!fuelHasDraft}/>
+                    <QuickNumpad onKey={fuelNp.press} onBackspace={fuelNp.backspace} onClear={fuelNp.clear} onCommit={()=>{commitQuickFuelAmount();window.setTimeout(()=>{const el=quickFuelInputRef.current;if(el){el.focus();el.select();}},0);}} dotLabel="." commitLabel="إضافة" commitDisabled={!fuelHasDraft}/>
                     <button type="button" className="qc-fuel-next-btn" onClick={goToExpenses}>المصاريف ←</button>
                   </div>
                   {(()=>{const slices=splitAmountExpression(entryForm.fuelActualValue);return slices.length?
@@ -6214,7 +6255,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                         const isSel=field.key===quickExpenseType;
                         const TileIcon=qcExpenseIcons[field.key];
                         return(<button type="button" key={field.key} style={{'--exp-color': field.color} as React.CSSProperties} className={['qc-expense-tile2',hasAmt?'has-amount':'',isSel?'is-selected':''].filter(Boolean).join(' ')} onClick={()=>{setQuickExpenseType(field.key);setQuickCellError('');window.setTimeout(()=>quickExpenseAmountInputRef.current?.focus(),0);}}>
-                          <span className="qc-expense-tile2-icon"><TileIcon size={20} strokeWidth={2}/></span>
+                          <span className="qc-expense-tile2-icon"><TileIcon size={27} strokeWidth={2.2}/></span>
                           <span className="qc-expense-tile2-label">{field.label}</span>
                           {hasAmt&&<span className="qc-expense-tile2-badge" dir="ltr">{numberFormat.format(ft!)}</span>}
                         </button>);
