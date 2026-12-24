@@ -5950,7 +5950,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                   <div className="qc-expense-panel-head">
                     <button type="button" className="qc-expense-close" aria-label="إغلاق محرر المصاريف" onClick={()=>{const snap=quickExpenseSnapshotRef.current;if(snap)setEntryForm(current=>({...current,expenses:{...snap}}));quickExpenseSnapshotRef.current=null;setQuickActiveCard(null);setQuickCellError('');}}>×</button>
                     <span className="qc-expense-panel-title">المصاريف</span>
-                    <strong className="qc-expense-grand-total" dir="ltr">{grandTotal>0?numberFormat.format(grandTotal):'—'}</strong>
+                    <strong className="qc-expense-grand-total" dir="ltr">{numberFormat.format(grandTotal)}</strong>
                   </div>
                   {quickCellError&&<div className="qc-editor-error">{quickCellError}</div>}
                   <div className="qc-expense-panel-body">
@@ -5962,14 +5962,16 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                           const slices=splitAmountExpression(entryForm.expenses[field.key]).filter(s=>s.trim());
                           const hasAmt=ft!==null&&slices.length>0;
                           const isSel=field.key===quickExpenseType;
+                          const TileIcon=qcExpenseIcons[field.key];
                           return(<button type="button" key={field.key} className={['qc-expense-tile2',hasAmt?'has-amount':'',isSel?'is-selected':''].filter(Boolean).join(' ')} onClick={()=>{setQuickExpenseType(field.key);setQuickCellError('');window.setTimeout(()=>quickExpenseAmountInputRef.current?.focus(),0);}}>
+                            <span className="qc-expense-tile2-icon"><TileIcon size={20} strokeWidth={2}/></span>
                             <span className="qc-expense-tile2-label">{field.label}</span>
                             {hasAmt&&<span className="qc-expense-tile2-badge" dir="ltr">{numberFormat.format(ft!)}</span>}
                           </button>);
                         })}
                       </div>
                       <div className="qc-expense-input-bar2">
-                        <span className="qc-expense-input2-label">{quickExpenseType?expenseFields.find(f=>f.key===quickExpenseType)?.label:'اختر نوعًا'}</span>
+                        <span className="qc-expense-input2-label">{quickExpenseType?(()=>{const LblIcon=qcExpenseIcons[quickExpenseType];return(<><span className="qc-expense-tile2-icon"><LblIcon size={18} strokeWidth={2}/></span>{expenseFields.find(f=>f.key===quickExpenseType)?.label}</>);})():'المبلغ'}</span>
                         <input ref={quickExpenseAmountInputRef} type="text" inputMode="decimal" className="qc-expense-amount-input" value={quickExpenseAmountDraft} disabled={!quickExpenseType} placeholder="مبلغ" onChange={e=>{setQuickExpenseAmountDraft(e.target.value);setQuickCellError('');}} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();commitQuickExpenseAmount();window.setTimeout(()=>quickExpenseAmountInputRef.current?.focus(),0);}}}/>
                         <button type="button" className="qc-expense-add-btn" disabled={!quickExpenseType||!quickExpenseAmountDraft.trim()} onClick={()=>{commitQuickExpenseAmount();window.setTimeout(()=>quickExpenseAmountInputRef.current?.focus(),0);}}>إضافة</button>
                       </div>
@@ -5986,7 +5988,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                           </div>
                         ))}
                       </div>
-                      <div className="qc-expense-total-line"><span>الإجمالي</span><strong dir="ltr">{grandTotal>0?numberFormat.format(grandTotal):'—'}</strong></div>
+                      <div className="qc-expense-total-line"><span>الإجمالي</span><strong dir="ltr">{numberFormat.format(grandTotal)}</strong></div>
                       <button type="button" className="qc-expense-done-btn" onClick={()=>{quickExpenseSnapshotRef.current=null;setQuickActiveCard(null);advanceToNextMissingCard('expenses');}}>تم</button>
                     </div>
                   </div>
