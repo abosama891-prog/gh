@@ -5902,10 +5902,10 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                 const sd=isD?setQuickDateDraft:isO?setQuickCurrentOdometerDraft:setQuickEditorDraft;
                 return(
                   <div className="qc-editor">
-                    <div className="qc-editor-header"><span className="qc-editor-title">{lbl[quickActiveCard]}</span>{hint[quickActiveCard]&&<span className="qc-editor-hint">{hint[quickActiveCard]}</span>}</div>
+                    <div className="qc-editor-header"><span className="qc-editor-title">{lbl[quickActiveCard]}</span>{hint[quickActiveCard]&&<span className={'qc-editor-hint'+(isO?' qc-editor-hint-strong':'')}>{hint[quickActiveCard]}</span>}</div>
                     {quickCellError&&<div className="qc-editor-error">{quickCellError}</div>}
                                         <div className="qc-editor-row">
-                      <input ref={quickEditorInputRef} type="text" inputMode={isO?'decimal':'text'} className="qc-editor-input" value={dv} onChange={e=>sd(e.target.value)} onFocus={e=>e.currentTarget.select()} placeholder={lbl[quickActiveCard]}
+                      <input ref={quickEditorInputRef} type="text" inputMode={isO?'decimal':'text'} className={'qc-editor-input'+(isO?' qc-editor-input--odometer':'')} onChange={e=>sd(e.target.value)} onFocus={e=>e.currentTarget.select()} placeholder={lbl[quickActiveCard]}
                         onKeyDown={e=>{
                           if(e.key==='Enter'){e.preventDefault();if(commitEditorDraft(quickActiveCard))advanceToNextMissingCard(quickActiveCard);}
                           else if(e.key==='Escape'){e.preventDefault();setQuickActiveCard(null);setQuickCellError('');}

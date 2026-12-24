@@ -899,6 +899,8 @@ html, body, #root {
 .qc-editor-error { margin-bottom: 5px; padding: 4px 9px; border-radius: 4px; color: #b93c2c; background: #fdecea; font-size: calc(11px * var(--fleet-font-scale,1)); }
 .qc-editor-row { display: flex; gap: 5px; align-items: stretch; justify-content: flex-start; }
 .qc-editor-input { width: 300px; max-width: 400px; min-width: 0; flex: 0 1 300px; height: 36px; padding: 0 10px; border: 1.5px solid var(--line); border-radius: 7px; font: inherit; font-size: calc(15px * var(--fleet-font-scale,1)); font-weight: 700; background: var(--surface); color: var(--ink); box-sizing: border-box; }
+.qc-editor-input--odometer { max-width: 420px; height: 48px; padding: 0 14px; font-size: calc(34px * var(--fleet-font-scale,1)); font-weight: 800; text-align: center; letter-spacing: .5px; }
+.qc-editor-hint-strong { color: var(--ink); font-size: calc(12px * var(--fleet-font-scale,1)); font-weight: 800; }
 .qc-editor-input:focus { border-color: var(--teal); outline: 3px solid color-mix(in srgb, var(--teal) 20%, transparent); }
 .qc-editor-commit { height: 36px; padding: 0 12px; border: 1.5px solid var(--teal); border-radius: 7px; background: var(--teal); color: #fff; font: inherit; font-size: calc(13px * var(--fleet-font-scale,1)); font-weight: 800; cursor: pointer; white-space: nowrap; }
 .qc-editor-commit:hover { filter: brightness(.94); }
@@ -930,7 +932,7 @@ html, body, #root {
 .qc-chips .entry-amount-chip button { width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; padding: 0; margin-inline-start: 2px; border: 1px solid color-mix(in srgb, #b93c2c 40%, transparent); border-radius: 50%; background: #fdecea; color: #b93c2c; font-size: 13px; font-weight: 700; cursor: pointer; line-height: 1; }
 .qc-chips .entry-amount-chip button:hover { background: #b93c2c; color: #fff; }
 /* شبكة المصاريف في المحرر */
-.qc-expense-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 8px; }
+.qc-expense-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-bottom: 6px; min-width: 0; }
 .qc-expense-tile { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 5px; min-height: 44px; padding: 2px 4px; border: 1.5px solid #eadfc8; border-radius: 8px; background: #fdf8ee; color: #6b5b3e; font: inherit; font-size: calc(11px * var(--fleet-font-scale,1)); font-weight: 650; text-align: center; cursor: pointer; }
 .qc-expense-tile:hover { border-color: #c76a15; }
 .qc-expense-tile-icon { flex: none; color: #b9792a; }
@@ -961,31 +963,32 @@ html, body, #root {
 .qc-expense-input-label { flex: none; min-width: 64px; font-size: calc(11px * var(--fleet-font-scale,1)); font-weight: 800; color: var(--ink); }
 .qc-editor--expenses .qc-editor-input { min-width: 0; }
 .qc-editor--expenses .qc-editor-commit:disabled { opacity: .4; cursor: not-allowed; }
-.qc-expense-panel { display: flex; flex-direction: column; gap: 7px; padding: 8px 10px 10px; border-top: 1.5px solid #eadfc8; }
+.qc-expense-panel { display: flex; flex-direction: column; gap: 6px; padding: 7px 9px 9px; border-top: 1.5px solid #eadfc8; max-height: min(62vh, 480px); overflow-y: auto; overscroll-behavior: contain; }
 .qc-expense-panel-head { display: flex; align-items: center; gap: 8px; }
 .qc-expense-panel-title { flex: 1; color: #7c4c12; font-size: calc(12px * var(--fleet-font-scale,1)); font-weight: 800; }
 .qc-expense-close { flex: none; width: 24px; height: 24px; display: grid; place-items: center; border: 1px solid #eadfc8; border-radius: 6px; background: #fdf8ee; color: #7c4c12; font: inherit; font-size: 15px; line-height: 1; cursor: pointer; }
 .qc-expense-close:hover { border-color: #c76a15; color: #c76a15; }
 .qc-expense-grand-total { flex: none; padding: 2px 10px; border-radius: 999px; background: #c76a15; color: #fff; font-size: calc(12px * var(--fleet-font-scale,1)); font-weight: 700; }
-.qc-expense-panel-body { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(220px, 1fr); gap: 10px; align-items: start; }
+.qc-expense-panel-body { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 12px; align-items: start; }
+.qc-expense-panel-body > * { min-width: 0; }
 .qc-expense-left { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 /* شرائح الأنواع: نص فقط، قصيرة الارتفاع */
-.qc-expense-tile2 { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; padding: 4px 8px; border: 1.5px solid #eadfc8; border-radius: 12px; background: #fdf8ee; color: #6b5b3e; font: inherit; font-size: calc(16px * var(--fleet-font-scale,1)); font-weight: 800; text-align: center; cursor: pointer; transition: border-color .1s, background .1s; }
+.qc-expense-tile2 { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 48px; padding: 3px 7px; border: 1.5px solid #eadfc8; border-radius: 10px; background: #fdf8ee; color: #6b5b3e; font: inherit; font-size: calc(14px * var(--fleet-font-scale,1)); font-weight: 800; text-align: center; cursor: pointer; transition: border-color .1s, background .1s; position: relative; }
 .qc-expense-tile2:hover { border-color: #c76a15; }
 .qc-expense-tile2.is-selected { border-color: #9a4d0a; background: #9a4d0a; color: #fff; font-weight: 800; }
-.qc-expense-tile2-icon { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: #fbe4cb; color: #c76a15; }
+.qc-expense-tile2-icon { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: #fbe4cb; color: #c76a15; }
 .qc-expense-tile2.is-selected .qc-expense-tile2-icon { background: rgba(255,255,255,.22); color: #fff; }
-.qc-expense-tile2-label { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; }
-.qc-expense-tile2-badge { flex: none; padding: 0 5px; border-radius: 999px; background: #c76a15; color: #fff; font-size: calc(10px * var(--fleet-font-scale,1)); font-weight: 700; white-space: nowrap; }
+.qc-expense-tile2-label { min-width: 0; line-height: 1.25; }
+.qc-expense-tile2-badge { position: absolute; top: -6px; inset-inline-end: -5px; padding: 1px 6px; border-radius: 999px; background: #c76a15; color: #fff; font-size: calc(10px * var(--fleet-font-scale,1)); font-weight: 700; white-space: nowrap; box-shadow: 0 1px 4px rgba(122,61,5,.25); }
 .qc-expense-tile2.is-selected .qc-expense-tile2-badge { background: rgba(255,255,255,.28); }
 /* شريط الإدخال: أيقونة + اسم النوع يمين، خانة المبلغ في النص، زر إضافة مدمج شمال */
-.qc-expense-input-bar2 { display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 8px 12px; border: 1.5px solid #eadfc8; border-radius: 12px; background: #fdf8ee; }
+.qc-expense-input-bar2 { display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 6px 10px; border: 1.5px solid #eadfc8; border-radius: 10px; background: #fdf8ee; }
 .qc-expense-input2-label { flex: none; min-width: 0; max-width: 160px; display: inline-flex; align-items: center; gap: 6px; color: #7c4c12; font-size: calc(15px * var(--fleet-font-scale,1)); font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .qc-expense-input2-label .qc-expense-tile2-icon { width: 32px; height: 32px; }
-.qc-expense-amount-input { flex: 1 1 auto; width: auto; max-width: 220px; min-width: 120px; margin: 0 auto; height: 48px; padding: 0 12px; border: 1.5px solid #eadfc8; border-radius: 10px; background: #fff; color: var(--ink); font: inherit; font-size: calc(20px * var(--fleet-font-scale,1)); font-weight: 800; text-align: center; box-sizing: border-box; }
+.qc-expense-amount-input { flex: 1 1 auto; width: auto; max-width: 200px; min-width: 110px; margin: 0 auto; height: 42px; padding: 0 10px; border: 1.5px solid #eadfc8; border-radius: 9px; background: #fff; color: var(--ink); font: inherit; font-size: calc(18px * var(--fleet-font-scale,1)); font-weight: 800; text-align: center; box-sizing: border-box; }
 .qc-expense-amount-input:focus { border-color: #c76a15; outline: 2px solid #c76a1533; }
 .qc-expense-amount-input:disabled { background: #f6efdf; color: #b3a488; cursor: not-allowed; }
-.qc-expense-add-btn { flex: none; height: 48px; padding: 0 18px; border: none; border-radius: 10px; background: #c76a15; color: #fff; font: inherit; font-size: calc(14px * var(--fleet-font-scale,1)); font-weight: 800; cursor: pointer; }
+.qc-expense-add-btn { flex: none; height: 42px; padding: 0 16px; border: none; border-radius: 9px; background: #c76a15; color: #fff; font: inherit; font-size: calc(13px * var(--fleet-font-scale,1)); font-weight: 800; cursor: pointer; }
 .qc-expense-add-btn:disabled { opacity: .4; cursor: not-allowed; }
 @media (max-width: 600px) {
   .qc-expense-tile2 { min-height: 48px; gap: 6px; font-size: calc(13px * var(--fleet-font-scale,1)); }
@@ -998,16 +1001,16 @@ html, body, #root {
 }
 /* القائمة والإجمالي وتم */
 .qc-expense-right { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.qc-expense-list { display: flex; flex-direction: column; gap: 3px; max-height: 190px; overflow-y: auto; }
+.qc-expense-list { display: flex; flex-direction: column; gap: 2px; max-height: 168px; overflow-y: auto; overscroll-behavior: contain; }
 .qc-expense-empty { padding: 8px; border-radius: 7px; background: #fdf8ee; color: #a08c66; font-size: calc(11px * var(--fleet-font-scale,1)); text-align: center; }
-.qc-expense-row { display: flex; align-items: center; gap: 6px; padding: 4px 8px; border: 1px solid #eadfc8; border-radius: 7px; background: #fdf8ee; }
-.qc-expense-row-label { flex: 1; min-width: 0; color: #6b5b3e; font-size: calc(11px * var(--fleet-font-scale,1)); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.qc-expense-row-amt { flex: none; color: #7c4c12; font-size: calc(12px * var(--fleet-font-scale,1)); font-weight: 700; }
+.qc-expense-row { display: flex; align-items: center; gap: 6px; padding: 5px 8px; border: 1px solid #eadfc8; border-radius: 6px; background: #fdf8ee; }
+.qc-expense-row-label { flex: 1; min-width: 0; color: #6b5b3e; font-size: calc(13px * var(--fleet-font-scale,1)); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qc-expense-row-amt { flex: none; color: #7c4c12; font-size: calc(13px * var(--fleet-font-scale,1)); font-weight: 700; }
 .qc-expense-row-del { flex: none; width: 20px; height: 20px; display: grid; place-items: center; border: none; border-radius: 5px; background: transparent; color: #b3a488; font: inherit; font-size: 14px; line-height: 1; cursor: pointer; }
 .qc-expense-row-del:hover { background: #fde3c8; color: #c76a15; }
-.qc-expense-total-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 8px; border-radius: 7px; background: #fdeedd; color: #7c4c12; font-size: calc(11px * var(--fleet-font-scale,1)); font-weight: 700; }
-.qc-expense-total-line strong { font-size: calc(13px * var(--fleet-font-scale,1)); font-weight: 700; color: #6b3d0c; }
-.qc-expense-done-btn { height: 34px; border: 1.5px solid #9a4d0a; border-radius: 7px; background: #9a4d0a; color: #fff; font: inherit; font-size: calc(13px * var(--fleet-font-scale,1)); font-weight: 800; cursor: pointer; }
+.qc-expense-total-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 3px 7px; border-radius: 6px; background: #fdeedd; color: #7c4c12; font-size: calc(11px * var(--fleet-font-scale,1)); font-weight: 700; }
+.qc-expense-total-line strong { font-size: calc(12px * var(--fleet-font-scale,1)); font-weight: 700; color: #6b3d0c; }
+.qc-expense-done-btn { height: 40px; border: 1.5px solid #9a4d0a; border-radius: 7px; background: #9a4d0a; color: #fff; font: inherit; font-size: calc(13px * var(--fleet-font-scale,1)); font-weight: 800; cursor: pointer; }
 .qc-expense-done-btn:hover { background: #7c3d05; }
 @media (max-width: 600px) {
   .qc-expense-panel-body { grid-template-columns: 1fr; }
