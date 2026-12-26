@@ -1206,6 +1206,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
   const quickExpenseSnapshotRef = useRef<Record<keyof ExpenseBreakdown, string> | null>(null);
   const [quickExpenseMenuAbove, setQuickExpenseMenuAbove] = useState(false);
   const [quickFuelAmountDraft, setQuickFuelAmountDraft] = useState('');
+  const [lastSelectedExpenseType, setLastSelectedExpenseType] = useState<keyof ExpenseBreakdown | null>(null);
   
   // --- مراجع الخلايا للتنقل ---
   const quickVehicleInputRef = useRef<HTMLInputElement>(null);
@@ -1220,6 +1221,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
   const quickExpenseListRef = useRef<HTMLDivElement>(null);
   const quickExpenseRowsRef = useRef<HTMLDivElement>(null);
   const quickExpenseMenuRef = useRef<HTMLDivElement>(null);
+  const quickExpenseTypesPanelRef = useRef<HTMLDivElement>(null);
 
   // --- شبكة الكروت ---
   const [quickActiveCard, setQuickActiveCard] = useState<string | null>(null);
@@ -1443,6 +1445,103 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     return true;
   }, [quickExpenseAmountDraft, quickExpenseType, appendExpenseAmountDirect]);
 
+  // --- خريطة التنقل البصري لأنواع المصاريف ---
+  // العمود الأيمن (من فوق لتحت): مصاريف، كارتة، غسيل، مواصلات، زيت
+  // العمود الأيسر (من فوق لتحت): كاوتش، صيانة، إضافي، مرور، مخالفات
+  // أخرى في النص تحتهما
+  const expenseNavigationGrid: (keyof ExpenseBreakdown | null)[][] = [
+    ['mealAllowance', 'tireExpenses'],      // row 0: right=مصاريف, left=كاوتش
+    ['tolls', 'maintenance'],                // row 1: right=كارتة, left=صيانة
+    ['carWash', 'extra'],                   // row 2: right=غسيل, left=إضافي
+    ['transport', 'traffic'],               // row 3: right=مواصلات, left=مرور
+    ['oilChange', 'violations'],            // row 4: right=زيت, left=مخالفات
+    ['other', null],                        // row 5: other centered
+  ];
+
+  // البحث عن موقع نوع في الشبكة
+  const findExpensePosition = (key: keyof ExpenseBreakdown): { row: number; col: number } | null => {
+    for (let r = 0; r < expenseNavigationGrid.length; r++) {
+      for (let c = 0; c < expenseNavigationGrid[r].length; c++) {
+        if (expenseNavigationGrid[r][c] === key) {
+          return { row: r, col: c };
+        }
+      }
+    }
+    return null;
+  };
+
+  // معالجة تنقل الأسهم في شبكة المصاريف
+  const handleExpenseArrowKey = useCallback((direction: 'ArrowUp' | 'ArrowDown' | 'ArrowLeft' | 'ArrowRight') => {
+    const current = quickExpenseType || lastSelectedExpenseType;
+    if (!current) {
+      // أول اختيار: مصاريف
+      setQuickExpenseType('mealAllowance');
+      setLastSelectedExpenseType('mealAllowance');
+      return;
+    }
+
+    const pos = findExpensePosition(current);
+    if (!pos) return;
+
+    let nextKey: keyof ExpenseBreakdown | null = null;
+    let nextRow = pos.row;
+    let nextCol = pos.col;
+
+    switch (direction) {
+      case 'ArrowUp':
+        nextRow = pos.row - 1;
+        if (nextRow < 0) {
+          // في الصف الأول: وقف مكانه
+          nextRow = 0;
+        }
+        break;
+      case 'ArrowDown':
+        nextRow = pos.row + 1;
+        if (nextRow >= expenseNavigationGrid.length) {
+          // في الصف الأخير: وقف مكانه
+          nextRow = expenseNavigationGrid.length - 1;
+        }
+        break;
+      case 'ArrowLeft':
+        if (current === 'other') {
+          // من أخرى شمال: زيت
+          nextKey = 'oilChange';
+        } else {
+          nextCol = pos.col + 1;
+          if (nextCol >= expenseNavigationGrid[pos.row].length) {
+            // في الطرف الأيمن: وقف مكانه
+            nextCol = expenseNavigationGrid[pos.row].length - 1;
+          }
+        }
+        break;
+      case 'ArrowRight':
+        if (current === 'other') {
+          // من أخرى يمين: مخالفات
+          nextKey = 'violations';
+        } else {
+          nextCol = pos.col - 1;
+          if (nextCol < 0) {
+            // في الطرف الأيسر: وقف مكانه
+            nextCol = 0;
+          }
+        }
+        break;
+    }
+
+    if (nextKey === null) {
+      const cell = expenseNavigationGrid[nextRow]?.[nextCol];
+      if (cell) {
+        nextKey = cell;
+      }
+    }
+
+    if (nextKey) {
+      setQuickExpenseType(nextKey);
+      setLastSelectedExpenseType(nextKey);
+      setQuickCellError('');
+    }
+  }, [quickExpenseType, lastSelectedExpenseType]);
+
   // حفظ من جدول الإدخال السريع (Ctrl+Enter)
   // --- دوال شبكة الكروت ---
   // ترتيب الانتقال بين الكروت: السيارة ثم رقم المستند حتى المصاريف
@@ -1516,7 +1615,8 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
       // حفظ نسخة من مصاريف النموذج عند فتح المحرر لاستخدامها في الإلغاء بـ ×
       quickExpenseSnapshotRef.current = { ...entryForm.expenses };
       setQuickExpenseAmountDraft('');
-      setQuickExpenseType(null);
+      // استعادة آخر نوع مختار لو موجود
+      setQuickExpenseType(lastSelectedExpenseType);
       setQuickExpensesMenuOpen(true);
     }
     if (id === 'date') setQuickDateDraft(entryForm.date || '');
@@ -1526,7 +1626,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     else if (id === 'route') setQuickEditorDraft(entryForm.route);
     setQuickActiveCard(id);
     setQuickCellError('');
-  }, [quickActiveCard, quickDateDraft, quickCurrentOdometerDraft, quickEditorDraft, entryForm, commitEditorDraft, quickFuelAmountDraft, quickExpenseAmountDraft, quickExpenseType]);
+  }, [quickActiveCard, quickDateDraft, quickCurrentOdometerDraft, quickEditorDraft, entryForm, commitEditorDraft, quickFuelAmountDraft, quickExpenseAmountDraft, quickExpenseType, lastSelectedExpenseType]);
 
   // بعد تثبيت ناجح: افتح الكارت التالي في الترتيب نفسه (مكتوب قبل كده ولا فاضي)
   const advanceToNextCard = useCallback((currentId: string, skipCommit?: boolean) => {
@@ -6345,7 +6445,12 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                       </div>
                     </div>
                     {/* قسم 2: أنواع المصاريف عمودين بالطول (وسط) */}
-                    <div className="qc-expense-types">
+                    <div ref={quickExpenseTypesPanelRef} className="qc-expense-types" tabIndex={-1} onKeyDown={e=>{
+                      if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) {
+                        e.preventDefault();
+                        handleExpenseArrowKey(e.key as 'ArrowUp'|'ArrowDown'|'ArrowLeft'|'ArrowRight');
+                      }
+                    }}>
                       {(()=>{
                         // ترتيب العرض: عمود يمين ثم عمود شمال
                         const displayOrder: Array<keyof typeof qcExpenseIcons> = [
@@ -6363,7 +6468,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                           const hasAmt=ft!==null&&slices.length>0;
                           const isSel=field.key===quickExpenseType;
                           const TileIcon=qcExpenseIcons[field.key];
-                          return(<button type="button" key={field.key} data-key={field.key} style={{'--exp-color': field.color} as React.CSSProperties} className={['qc-expense-tile2',hasAmt?'has-amount':'',isSel?'is-selected':''].filter(Boolean).join(' ')} onClick={()=>{setQuickExpenseType(field.key);setQuickCellError('');window.setTimeout(()=>quickExpenseAmountInputRef.current?.focus(),0);}}>
+                          return(<button type="button" key={field.key} data-key={field.key} style={{'--exp-color': field.color} as React.CSSProperties} className={['qc-expense-tile2',hasAmt?'has-amount':'',isSel?'is-selected':''].filter(Boolean).join(' ')} onClick={()=>{setQuickExpenseType(field.key);setLastSelectedExpenseType(field.key);setQuickCellError('');window.setTimeout(()=>quickExpenseAmountInputRef.current?.focus(),0);}}>
                             <span className="qc-expense-tile2-icon"><TileIcon size={30} strokeWidth={2.2}/></span>
                             <span className="qc-expense-tile2-label">{field.shortLabel}</span>
                             {hasAmt&&<span className="qc-expense-tile2-badge" dir="ltr">{numberFormat.format(ft!)}</span>}
@@ -6374,7 +6479,10 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                     {/* قسم 3: الحاسبة (يمين) */}
                     <div className="qc-expense-calc">
                       <div className="qc-expense-calc-label" style={quickExpenseType?({'color': expenseFields.find(f=>f.key===quickExpenseType)?.color} as React.CSSProperties):undefined}>{quickExpenseType?(()=>{const LblIcon=qcExpenseIcons[quickExpenseType];return(<><span className="qc-expense-tile2-icon"><LblIcon size={16} strokeWidth={2}/></span>{expenseFields.find(f=>f.key===quickExpenseType)?.shortLabel}</>);})():'اختر نوعًا'}</div>
-                      <input ref={quickExpenseAmountInputRef} type="text" inputMode="none" className="qc-expense-amount-input" value={quickExpenseAmountDraft} disabled={!quickExpenseType} placeholder="مبلغ" onChange={e=>{setQuickExpenseAmountDraft(e.target.value);setQuickCellError('');}} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();commitQuickExpenseAmount();window.setTimeout(()=>quickExpenseAmountInputRef.current?.focus(),0);}}}/>
+                      <input ref={quickExpenseAmountInputRef} type="text" inputMode="none" className="qc-expense-amount-input" value={quickExpenseAmountDraft} disabled={!quickExpenseType} placeholder="مبلغ" onChange={e=>{setQuickExpenseAmountDraft(e.target.value);setQuickCellError('');}} onKeyDown={e=>{
+                        if(e.key==='Enter'){e.preventDefault();commitQuickExpenseAmount();window.setTimeout(()=>quickExpenseAmountInputRef.current?.focus(),0);}
+                        else if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();handleExpenseArrowKey(e.key as 'ArrowUp'|'ArrowDown'|'ArrowLeft'|'ArrowRight');}
+                      }}/>
                       <QuickNumpad onKey={expNp.press} onBackspace={expNp.backspace} onClear={expNp.clear} onCommit={()=>{commitQuickExpenseAmount();window.setTimeout(()=>quickExpenseAmountInputRef.current?.focus(),0);}} dotLabel="." commitLabel="إضافة المبلغ" commitDisabled={!quickExpenseType||!quickExpenseAmountDraft.trim()}/>
                     </div>
                   </div>

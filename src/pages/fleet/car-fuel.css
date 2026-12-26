@@ -7,8 +7,9 @@ html, body, #root {
 
 /* --- قسم الصيانة المطوي داخل الإدخال السريع ---
    مطوي: شريط رفيع 44px — مفتوح: عنوان واحد + صف خانات واحد + ملاحظة، من غير تمرير
-   الألوان محصورة في محددات .maintenance-inline (كحلي #123B4F + برتقالي #E86A17) */
-.maintenance-inline {
+   الألوان والمقاسات محصورة في محددات .fleet-entry-page .maintenance-inline
+   (خصوصية أعلى بطبيعتها من .entry-amount-* العامة) — كحلي #123B4F + برتقالي #E86A17 */
+.fleet-entry-page .maintenance-inline {
   flex: 0 0 auto;
   display: flex;
   flex-direction: column;
@@ -18,7 +19,7 @@ html, body, #root {
   overflow: hidden;
   margin-bottom: 2px;
 }
-.maintenance-inline-bar {
+.fleet-entry-page .maintenance-inline-bar {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -33,54 +34,49 @@ html, body, #root {
   cursor: pointer;
   text-align: start;
 }
-.maintenance-inline-bar:hover { filter: brightness(1.12); }
-.maintenance-inline-bar-text { flex: 1; }
-.maintenance-inline-bar-text small { font-weight: 600; color: rgba(255,255,255,.72); margin-inline-start: 6px; }
-.maintenance-inline-bar-actions { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; }
-.maintenance-inline-bar .maintenance-clear-draft-btn { min-height: 30px; min-width: 60px; padding: 0 12px; border: 1px solid #fff; border-radius: 6px; color: #123B4F; background: #fff; font: inherit; font-size: calc(12px * var(--fleet-font-scale, 1)); font-weight: 700; cursor: pointer; }
-.maintenance-inline-chevron { color: #fff; transition: transform .18s ease; }
-.maintenance-inline.is-open .maintenance-inline-chevron { transform: rotate(180deg); }
-.maintenance-inline-body { display: flex; flex-direction: column; gap: 6px; padding: 8px 12px 10px; background: #fff; }
-.maintenance-inline-label { color: #123B4F; font-size: calc(10px * var(--fleet-font-scale, 1)); font-weight: 700; line-height: 1.2; }
-.maintenance-inline-fields { display: flex; align-items: flex-start; gap: 10px; }
-.maintenance-inline-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.maintenance-inline-field--vehicle { flex: 1 1 auto; min-width: 0; }
-.maintenance-inline-field--amount { flex: 1 1 auto; min-width: 0; }
-.maintenance-inline-vehicle-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.maintenance-inline-vehicle-row input[type="search"],
-.maintenance-inline-vehicle-row select { flex: 1 1 0; width: 100%; min-width: 0; box-sizing: border-box; height: 44px; padding: 0 10px; margin: 0; border: 1px solid #c8d4dc; border-radius: 7px; font: inherit; font-size: calc(13px * var(--fleet-font-scale, 1)); background: #fff; color: #123B4F; }
-.maintenance-inline-vehicle-row input[type="search"]:focus-visible,
-.maintenance-inline-vehicle-row select:focus-visible,
-.maintenance-inline-amount-row .entry-amount-entry input:focus-visible { outline: none; border-color: #E86A17; box-shadow: 0 0 0 2px color-mix(in srgb, #E86A17 25%, transparent); }
-/* البحث 120px ثابت: الخاصية على الحاوية والخانة معًا عشان قواعد .fleet-entry-page الأعم ما تكسبهاش */
-.maintenance-inline-vehicle-row .maintenance-inline-search,
-.maintenance-inline .maintenance-inline-search { flex: 0 0 120px !important; width: 120px !important; min-width: 120px !important; }
-.maintenance-inline-amount-row { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
-.maintenance-inline-amount-row .entry-amount-total { flex: 0 0 120px !important; width: 120px !important; min-width: 120px !important; min-height: 44px; align-self: stretch; display: flex; align-items: center; gap: 6px; padding: 0 8px; margin: 0; border: 1px solid #f0d9c4 !important; border-radius: 7px; background: #fdeee0 !important; box-sizing: border-box; }
-.maintenance-inline-amount-row .entry-amount-total > span { font-size: calc(10px * var(--fleet-font-scale, 1)); color: #123B4F !important; }
-.maintenance-inline-amount-row .entry-amount-total output { font-size: 24px !important; font-weight: 800; color: #E86A17 !important; line-height: 1; font-variant-numeric: tabular-nums; }
-.maintenance-inline-amount-row .entry-amount-entry { flex: 0 0 auto; min-width: 0; display: grid; grid-template-columns: 150px 88px; gap: 6px; align-items: stretch; }
-.maintenance-inline-amount-row .entry-amount-entry input { width: 150px !important; min-width: 0 !important; height: 44px; padding: 0 10px; border: 1px solid #c8d4dc; border-radius: 7px; font: inherit; font-size: calc(13px * var(--fleet-font-scale, 1)); color: #123B4F; background: #fff; text-align: center; }
-.maintenance-inline-amount-row .entry-amount-entry .entry-amount-add { width: 88px; min-width: 88px; max-width: 88px; padding: 0 14px; box-sizing: border-box; overflow: visible; white-space: nowrap; font-family: inherit; font-size: 17px !important; font-weight: 800 !important; line-height: 1; letter-spacing: normal; color: #fff !important; transform: none; }
-.maintenance-inline-amount-row .entry-amount-add { flex: 0 0 auto; min-width: 80px; height: 44px; padding: 0 18px; border: none !important; border-radius: 7px; color: #fff !important; background: #E86A17 !important; font: inherit; font-size: calc(13px * var(--fleet-font-scale, 1)); font-weight: 800; white-space: nowrap; cursor: pointer; }
-.maintenance-inline-amount-row .entry-amount-add:hover { filter: brightness(.94); }
-.maintenance-inline-save { flex: 0 0 auto; height: 44px; min-height: 44px; padding: 0 16px; border: none !important; border-radius: 7px; color: #fff !important; background: #123B4F !important; font: inherit; font-size: calc(13px * var(--fleet-font-scale, 1)); font-weight: 800; cursor: pointer; }
-.maintenance-inline-save:hover { filter: brightness(1.15); }
-.maintenance-inline-save:disabled { color: #8fa3ad !important; background: #cfd8de !important; cursor: not-allowed; }
-.maintenance-inline .entry-amount-list { display: flex; flex-wrap: wrap; gap: 5px; margin: 0; }
-.maintenance-inline .maintenance-entry-help { margin: 0; padding: 4px 8px; border-radius: 5px; background: #eef2f5; color: #123B4F; font-size: calc(11px * var(--fleet-font-scale, 1)); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fleet-entry-page .maintenance-inline-bar:hover { filter: brightness(1.12); }
+.fleet-entry-page .maintenance-inline-bar-text { flex: 1; }
+.fleet-entry-page .maintenance-inline-bar-text small { font-weight: 600; color: rgba(255,255,255,.72); margin-inline-start: 6px; }
+.fleet-entry-page .maintenance-inline-bar-actions { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+.fleet-entry-page .maintenance-inline-bar .maintenance-clear-draft-btn { min-height: 30px; min-width: 60px; padding: 0 12px; border: 1px solid #fff; border-radius: 6px; color: #123B4F; background: #fff; font: inherit; font-size: calc(12px * var(--fleet-font-scale, 1)); font-weight: 700; cursor: pointer; }
+.fleet-entry-page .maintenance-inline-chevron { color: #fff; transition: transform .18s ease; }
+.fleet-entry-page .maintenance-inline.is-open .maintenance-inline-chevron { transform: rotate(180deg); }
+.fleet-entry-page .maintenance-inline-body { display: flex; flex-direction: column; gap: 6px; padding: 8px 12px 10px; background: #fff; }
+.fleet-entry-page .maintenance-inline-label { color: #123B4F; font-size: calc(10px * var(--fleet-font-scale, 1)); font-weight: 700; line-height: 1.2; }
+.fleet-entry-page .maintenance-inline-fields { display: flex; align-items: flex-start; gap: 10px; }
+.fleet-entry-page .maintenance-inline-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.fleet-entry-page .maintenance-inline-field--vehicle,
+.fleet-entry-page .maintenance-inline-field--amount { flex: 1 1 auto; min-width: 0; }
+.fleet-entry-page .maintenance-inline-vehicle-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.fleet-entry-page .maintenance-inline-vehicle-row input[type="search"],
+.fleet-entry-page .maintenance-inline-vehicle-row select { flex: 1 1 0; width: 100%; min-width: 0; box-sizing: border-box; height: 44px; padding: 0 10px; margin: 0; border: 1px solid #c8d4dc; border-radius: 7px; font: inherit; font-size: calc(13px * var(--fleet-font-scale, 1)); background: #fff; color: #123B4F; }
+.fleet-entry-page .maintenance-inline-vehicle-row input[type="search"]:focus-visible,
+.fleet-entry-page .maintenance-inline-vehicle-row select:focus-visible,
+.fleet-entry-page .maintenance-inline-amount-row .entry-amount-entry input:focus-visible { outline: none; border-color: #E86A17; box-shadow: 0 0 0 2px color-mix(in srgb, #E86A17 25%, transparent); }
+/* البحث 120px ثابت، واختيار السيارة ياخد المساحة المتبقية */
+.fleet-entry-page .maintenance-inline-vehicle-row .maintenance-inline-search { flex: 0 0 120px; width: 120px; min-width: 120px; }
+.fleet-entry-page .maintenance-inline-amount-row { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+.fleet-entry-page .maintenance-inline-amount-row .entry-amount-total { flex: 0 0 120px; width: 120px; min-width: 120px; min-height: 44px; align-self: stretch; display: flex; align-items: center; gap: 6px; padding: 0 8px; margin: 0; border: 1px solid #f0d9c4; border-radius: 7px; background: #fdeee0; box-sizing: border-box; }
+.fleet-entry-page .maintenance-inline-amount-row .entry-amount-total > span { font-size: calc(10px * var(--fleet-font-scale, 1)); color: #123B4F; font-weight: 500; }
+.fleet-entry-page .maintenance-inline-amount-row .entry-amount-total output { font-size: 24px; font-weight: 800; color: #E86A17; line-height: 1; font-variant-numeric: tabular-nums; }
+.fleet-entry-page .maintenance-inline-amount-row .entry-amount-entry { flex: 0 0 auto; min-width: 0; display: grid; grid-template-columns: 150px 88px; gap: 6px; align-items: stretch; }
+.fleet-entry-page .maintenance-inline-amount-row .entry-amount-entry input { width: 150px; min-width: 0; height: 44px; padding: 0 10px; border: 1px solid #c8d4dc; border-radius: 7px; font: inherit; font-size: calc(13px * var(--fleet-font-scale, 1)); color: #123B4F; background: #fff; text-align: center; }
+.fleet-entry-page .maintenance-inline-amount-row .entry-amount-entry .entry-amount-add { width: 88px; min-width: 88px; max-width: 88px; height: 44px; min-height: 44px; padding: 0 14px; margin: 0; border: none; border-radius: 7px; box-sizing: border-box; overflow: visible; white-space: nowrap; font-family: inherit; font-size: 17px; font-weight: 800; line-height: 1; letter-spacing: normal; color: #fff; transform: none; background: #E86A17; cursor: pointer; }
+.fleet-entry-page .maintenance-inline-amount-row .entry-amount-entry .entry-amount-add:hover { filter: brightness(.94); }
+.fleet-entry-page .maintenance-inline .maintenance-inline-save { flex: 0 0 auto; height: 44px; min-height: 44px; padding: 0 16px; border: none; border-radius: 7px; color: #fff; background: #123B4F; box-shadow: none; font: inherit; font-size: calc(13px * var(--fleet-font-scale, 1)); font-weight: 800; cursor: pointer; }
+.fleet-entry-page .maintenance-inline .maintenance-inline-save:hover { filter: brightness(.8); }
+.fleet-entry-page .maintenance-inline .maintenance-inline-save:disabled { color: #8fa3ad; background: #cfd8de; box-shadow: none; cursor: not-allowed; }
+.fleet-entry-page .maintenance-inline .entry-amount-list { display: flex; flex-wrap: wrap; gap: 5px; margin: 0; }
+.fleet-entry-page .maintenance-inline .maintenance-entry-help { margin: 0; padding: 4px 8px; border-radius: 5px; background: #eef2f5; color: #123B4F; font-size: calc(11px * var(--fleet-font-scale, 1)); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 640px) {
-  .maintenance-inline-fields { flex-direction: column; }
-  .maintenance-inline-amount-row { flex-wrap: wrap; }
-  .maintenance-inline-vehicle-row .maintenance-inline-search,
-  .maintenance-inline .maintenance-inline-search { flex: 1 1 120px !important; width: auto !important; min-width: 0 !important; }
-  .maintenance-inline-amount-row .entry-amount-total { flex: 0 0 auto !important; width: auto !important; min-width: 0 !important; }
-  .maintenance-inline-amount-row .entry-amount-entry { flex: 1 1 100%; }
-  .maintenance-inline-amount-row .entry-amount-entry { grid-template-columns: minmax(0, 1fr) 88px; }
-  .maintenance-inline-amount-row .entry-amount-entry input { width: auto !important; min-width: 0 !important; }
-  .maintenance-inline-amount-row .entry-amount-add { min-width: 80px; white-space: nowrap; }
-  .maintenance-inline-save { width: 100%; }
-  .maintenance-inline .maintenance-entry-help { white-space: normal; }
+  .fleet-entry-page .maintenance-inline-fields { flex-direction: column; }
+  .fleet-entry-page .maintenance-inline-amount-row { flex-wrap: wrap; }
+  .fleet-entry-page .maintenance-inline-vehicle-row .maintenance-inline-search { flex: 1 1 120px; width: auto; min-width: 0; }
+  .fleet-entry-page .maintenance-inline-amount-row .entry-amount-total { flex: 0 0 auto; width: auto; min-width: 0; }
+  .fleet-entry-page .maintenance-inline-amount-row .entry-amount-entry { flex: 1 1 100%; grid-template-columns: minmax(0, 1fr) 88px; }
+  .fleet-entry-page .maintenance-inline-amount-row .entry-amount-entry input { width: auto; min-width: 0; }
+  .fleet-entry-page .maintenance-inline-save { width: 100%; }
+  .fleet-entry-page .maintenance-inline .maintenance-entry-help { white-space: normal; }
 }
 
 .fleet-app {
@@ -1017,7 +1013,7 @@ html, body, #root {
 /* === محرر المصاريف: 3 أقسام flex نظيفة، من غير grid-column/grid-row متناثرة === */
 /* طي الكروت وشريط القراءة السابقة عند فتح المصاريف */
 .qc-collapsible-top { overflow: hidden; transition: max-height .3s ease, opacity .3s ease; max-height: 500px; opacity: 1; }
-.qc-cards-collapsed .qc-collapsible-top { max-height: 0 !important; opacity: 0; pointer-events: none; }
+.qc-cards-collapsed .qc-wrapper .qc-collapsible-top { max-height: 0; opacity: 0; pointer-events: none; }
 /* منع تمرير الصفحة لما المصاريف مفتوحة ومطوية */
 .qc-cards-collapsed { overflow: hidden; }
 /* عمودا المصاريف بالطول: 2 عمود، خط 24px */
