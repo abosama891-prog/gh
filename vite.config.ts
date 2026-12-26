@@ -28,6 +28,7 @@ export default defineConfig({
   },
   build: {
     outDir: 'dist',
+    modulePreload: false,
   },
   resolve: {
     extensions: ['.tsx', '.ts', '.jsx', '.js'],

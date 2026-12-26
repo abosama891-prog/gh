@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { onAuthStateChanged } from 'firebase/auth';
-import type ExcelJS from 'exceljs';
 import { ArrowRight, Bell, BusFront, CalendarDays, Calculator, Car, CarFront, CarTaxiFront, Check, CheckCheck, ChevronDown, ClipboardList, Disc, Download, Droplet, Droplets, Fuel, Gavel, Gauge, Home, KeyRound, LayoutDashboard, LogOut, MapPin, MapPinned, MoreHorizontal, MoreVertical, Pencil, Plus, PlusCircle, Receipt, RefreshCw, RotateCcw, Save, Settings, Siren, Trash2, TrendingDown, TrendingUp, Truck, Upload, Utensils, Wrench } from 'lucide-react';
 import { addGuest, addManager, changeManagerPassword, deleteGuest as deleteGuestFromCloud, deleteManager as deleteManagerFromCloud, readAdmins, setGuestActive, setManagerActive, subscribeToFleetManagers, subscribeToFleetUsers, updateGuest, updateManager } from '../../services/fleetUserStore';
 import type { FleetGuest, FleetManager, FleetUser } from '../../services/fleetUserStore';
@@ -712,26 +711,6 @@ const parseAmountExpression = (value: string): number | null => {
 const parseSingleAmount = (value: string) => value.includes('+') ? null : parseAmountExpression(value);
 const splitAmountExpression = (value: string) => value.split('+').map((amount) => amount.trim()).filter(Boolean);
 
-const excelCellToString = (value: ExcelJS.CellValue): string => {
-  if (value === null || value === undefined) return '';
-  if (value instanceof Date) return `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}-${String(value.getDate()).padStart(2, '0')}`;
-  if (typeof value === 'object') {
-    if ('result' in value) return excelCellToString(value.result as ExcelJS.CellValue);
-    if ('richText' in value) return value.richText.map((part) => part.text).join('');
-    if ('text' in value) return String(value.text ?? '');
-    return '';
-  }
-  return String(value);
-};
-
-const worksheetToRows = (worksheet: ExcelJS.Worksheet) => {
-  const rows: string[][] = [];
-  worksheet.eachRow({ includeEmpty: true }, (row) => {
-    rows.push(Array.from({ length: worksheet.columnCount }, (_, index) => excelCellToString(row.getCell(index + 1).value)));
-  });
-  return rows;
-};
-
 const fleetSections = [
   { key: 'overview', label: 'نظرة عامة', description: 'ملخص الأداء والحركات', Icon: LayoutDashboard },
   { key: 'vehicles', label: 'منظومة سيارات الشركة', description: 'بيانات ومصروفات المركبات', Icon: CarFront },
@@ -1064,6 +1043,8 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
   const [isImportingAllVehicleData, setIsImportingAllVehicleData] = useState(false);
   const vehicleHistoryImportRef = useRef<HTMLInputElement>(null);
   const [isImportingVehicleHistory, setIsImportingVehicleHistory] = useState(false);
+  const [isExportingExcel, setIsExportingExcel] = useState(false);
+  const [isDownloadingTemplate, setIsDownloadingTemplate] = useState(false);
   const [entryDialog, setEntryDialog] = useState(false);
   const [entryFormError, setEntryFormError] = useState('');
   const entryDatePickerRef = useRef<HTMLInputElement>(null);
@@ -2186,6 +2167,11 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     setIsExportingRoutes(true);
     try {
       const ExcelJS = (await import('exceljs')).default;
+      if (!ExcelJS) {
+        setNoticeIsError(true);
+        setNotice('تعذر تحميل مكتبة Excel. تحقق من اتصال الإنترنت.');
+        return;
+      }
       const workbook = new ExcelJS.Workbook();
       workbook.creator = 'مراقبة سيارات شركة أبو غالي';
       workbook.subject = 'خط سير السيارات اليومي';
@@ -2231,7 +2217,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     } catch (error) {
       console.error('Failed to export daily route sheet', error);
       setNoticeIsError(true);
-      setNotice('تعذر تصدير ملف خط السير. أعد المحاولة.');
+      setNotice(error instanceof Error ? error.message : 'تعذر تصدير ملف خط السير. أعد المحاولة.');
     } finally {
       setIsExportingRoutes(false);
     }
@@ -3752,45 +3738,50 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
       setNotice(`لا توجد حركات مسجلة في الشهر المختار (${monthKey}).`);
       return;
     }
-    const ExcelJS = (await import('exceljs')).default;
-    const normalizedPlates = data.vehicles.map((vehicle) => vehicle.plate.trim().toLocaleLowerCase('ar-EG'));
-    if (new Set(normalizedPlates).size !== normalizedPlates.length) {
-      throw new Error('لا يمكن إنشاء القائمة المنسدلة لوجود أرقام لوحات مكررة. صحح أرقام اللوحات أولًا.');
-    }
-    const workbook = new ExcelJS.Workbook();
-    workbook.creator = 'مراقبة سيارات شركة أبو غالي';
-    workbook.subject = 'قالب بيانات ومصروفات جميع السيارات';
-    workbook.calcProperties.fullCalcOnLoad = true;
+    setIsDownloadingTemplate(true);
+    try {
+      const ExcelJS = (await import('exceljs')).default;
+      if (!ExcelJS) {
+        throw new Error('تعذر تحميل مكتبة Excel. تحقق من اتصال الإنترنت.');
+      }
+      const normalizedPlates = data.vehicles.map((vehicle) => vehicle.plate.trim().toLocaleLowerCase('ar-EG'));
+      if (new Set(normalizedPlates).size !== normalizedPlates.length) {
+        throw new Error('لا يمكن إنشاء القائمة المنسدلة لوجود أرقام لوحات مكررة. صحح أرقام اللوحات أولًا.');
+      }
+      const workbook = new ExcelJS.Workbook();
+      workbook.creator = 'مراقبة سيارات شركة أبو غالي';
+      workbook.subject = 'قالب بيانات ومصروفات جميع السيارات';
+      workbook.calcProperties.fullCalcOnLoad = true;
 
-    const vehicleSheet = workbook.addWorksheet('بيانات السيارات', { views: [{ rightToLeft: true, showGridLines: false, state: 'frozen', ySplit: 1 }] });
-    const vehicleHeaders = ['معرف السيارة', 'اللوحة', 'اسم السيارة', 'السائق', 'بداية العداد', 'معدل الاستهلاك (كم/لتر)', 'القراءة السابقة الافتراضية'];
-    vehicleSheet.columns = [24, 20, 26, 24, 18, 24, 26].map((width) => ({ width }));
-    vehicleSheet.addRow(vehicleHeaders);
-    data.vehicles.forEach((vehicle) => {
-      const latestReading = summaries.find((summary) => summary.vehicle.id === vehicle.id)?.lastOdometer ?? vehicle.openingOdometer;
-      vehicleSheet.addRow([
-        vehicle.id, vehicle.plate, vehicle.name, vehicle.driver, vehicle.openingOdometer, vehicle.kmPerLiter, latestReading,
-      ]);
-    });
-    const vehicleHeader = vehicleSheet.getRow(1);
-    vehicleHeader.height = 34;
-    vehicleHeader.eachCell((cell) => {
-      cell.font = { name: 'Arial', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
-      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF176B64' } };
-      cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
-    });
-    for (let rowNumber = 2; rowNumber <= vehicleSheet.rowCount; rowNumber += 1) {
-      [4, 5, 6].forEach((columnNumber) => {
-        const cell = vehicleSheet.getRow(rowNumber).getCell(columnNumber);
-        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFFF00' } };
-        cell.border = { top: { style: 'thin', color: { argb: 'FFB38F00' } }, bottom: { style: 'thin', color: { argb: 'FFB38F00' } }, left: { style: 'thin', color: { argb: 'FFB38F00' } }, right: { style: 'thin', color: { argb: 'FFB38F00' } } };
+      const vehicleSheet = workbook.addWorksheet('بيانات السيارات', { views: [{ rightToLeft: true, showGridLines: false, state: 'frozen', ySplit: 1 }] });
+      const vehicleHeaders = ['معرف السيارة', 'اللوحة', 'اسم السيارة', 'السائق', 'بداية العداد', 'معدل الاستهلاك (كم/لتر)', 'القراءة السابقة الافتراضية'];
+      vehicleSheet.columns = [24, 20, 26, 24, 18, 24, 26].map((width) => ({ width }));
+      vehicleSheet.addRow(vehicleHeaders);
+      data.vehicles.forEach((vehicle) => {
+        const latestReading = summaries.find((summary) => summary.vehicle.id === vehicle.id)?.lastOdometer ?? vehicle.openingOdometer;
+        vehicleSheet.addRow([
+          vehicle.id, vehicle.plate, vehicle.name, vehicle.driver, vehicle.openingOdometer, vehicle.kmPerLiter, latestReading,
+        ]);
       });
-    }
-    [1, 2, 3].forEach((columnNumber) => {
-      const column = vehicleSheet.getColumn(columnNumber);
-      column.hidden = true;
-      column.width = 0.01;
-    });
+      const vehicleHeader = vehicleSheet.getRow(1);
+      vehicleHeader.height = 34;
+      vehicleHeader.eachCell((cell) => {
+        cell.font = { name: 'Arial', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF176B64' } };
+        cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+      });
+      for (let rowNumber = 2; rowNumber <= vehicleSheet.rowCount; rowNumber += 1) {
+        [4, 5, 6].forEach((columnNumber) => {
+          const cell = vehicleSheet.getRow(rowNumber).getCell(columnNumber);
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFFF00' } };
+          cell.border = { top: { style: 'thin', color: { argb: 'FFB38F00' } }, bottom: { style: 'thin', color: { argb: 'FFB38F00' } }, left: { style: 'thin', color: { argb: 'FFB38F00' } }, right: { style: 'thin', color: { argb: 'FFB38F00' } } };
+        });
+      }
+      [1, 2, 3].forEach((columnNumber) => {
+        const column = vehicleSheet.getColumn(columnNumber);
+        column.hidden = true;
+        column.width = 0.01;
+      });
     vehicleSheet.autoFilter = { from: { row: 1, column: 1 }, to: { row: data.vehicles.length + 1, column: vehicleHeaders.length } };
     workbook.definedNames.add(`'بيانات السيارات'!$B$2:$B$${data.vehicles.length + 1}`, 'VehiclePlates');
 
@@ -3887,6 +3878,12 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     link.download = monthKey ? `قالب-جميع-السيارات-${monthKey}.xlsx` : 'قالب-جميع-السيارات.xlsx';
     link.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (error) {
+      setNoticeIsError(true);
+      setNotice(error instanceof Error ? error.message : 'تعذر تنزيل قالب جميع السيارات.');
+    } finally {
+      setIsDownloadingTemplate(false);
+    }
   };
 
   const openAllTemplateDownloadDialog = () => {
@@ -3918,10 +3915,34 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     try {
       if (!/\.xlsx$/i.test(file.name)) throw new Error('قالب جميع السيارات يجب أن يكون بصيغة Excel (.xlsx).');
       const ExcelJS = (await import('exceljs')).default;
+      if (!ExcelJS) {
+        throw new Error('تعذر تحميل مكتبة Excel. تحقق من اتصال الإنترنت.');
+      }
       const workbook = new ExcelJS.Workbook();
       await workbook.xlsx.load(await file.arrayBuffer());
       const vehicleSheet = workbook.getWorksheet('بيانات السيارات');
       if (!vehicleSheet) throw new Error('لم أجد ورقة «بيانات السيارات» في الملف.');
+
+      const excelCellToString = (value: any): string => {
+        if (value === null || value === undefined) return '';
+        if (value instanceof Date) return `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}-${String(value.getDate()).padStart(2, '0')}`;
+        if (typeof value === 'object') {
+          if ('result' in value) return excelCellToString(value.result);
+          if ('richText' in value) return value.richText.map((part: any) => part.text).join('');
+          if ('text' in value) return String(value.text ?? '');
+          return '';
+        }
+        return String(value);
+      };
+
+      const worksheetToRows = (worksheet: any) => {
+        const rows: string[][] = [];
+        worksheet.eachRow({ includeEmpty: true }, (row: any) => {
+          rows.push(Array.from({ length: worksheet.columnCount }, (_, index) => excelCellToString(row.getCell(index + 1).value)));
+        });
+        return rows;
+      };
+
       const vehicleRows = worksheetToRows(vehicleSheet);
       const vehicleHeaders = normalizeTemplateHeaders(vehicleRows[0] || []);
       const requiredVehicleHeaders = ['رقم اللوحة', 'اسم السيارة', 'اسم السائق', 'بداية العداد', 'معدل الاستهلاك (كم/لتر)'];
@@ -4114,8 +4135,15 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
   const downloadSelectedVehicleTemplate = async () => {
     if (!selectedSummary) return;
     console.info('Exporting Single Vehicle Template');
-    const ExcelJS = (await import('exceljs')).default;
-    const workbook = new ExcelJS.Workbook();
+    setIsDownloadingTemplate(true);
+    try {
+      const ExcelJS = (await import('exceljs')).default;
+      if (!ExcelJS) {
+        setNoticeIsError(true);
+        setNotice('تعذر تحميل مكتبة Excel. تحقق من اتصال الإنترنت.');
+        return;
+      }
+      const workbook = new ExcelJS.Workbook();
     workbook.creator = 'مراقبة سيارات شركة أبو غالي';
     workbook.subject = `قالب مصروفات السيارة ${selectedSummary.vehicle.plate}`;
     workbook.calcProperties.fullCalcOnLoad = true;
@@ -4180,7 +4208,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
       const entry = movementRows[index];
       const rowNumber = index + 5;
       const expenses = entry?.expenses || {};
-      const values: ExcelJS.CellValue[] = [
+      const values: any[] = [
         entry?.id || '', selectedSummary.vehicle.plate, selectedSummary.vehicle.name,
         entry?.documentNumber || '', entry ? new Date(`${entry.date}T00:00:00`) : null,
         entry?.driver || selectedSummary.vehicle.driver, entry?.route || '',
@@ -4241,6 +4269,12 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     link.download = `سجل السيارة ${selectedSummary.vehicle.plate.replace(/[\\/:*?"<>|\s]+/g, '-')}.xlsx`;
     link.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (error) {
+      setNoticeIsError(true);
+      setNotice(error instanceof Error ? error.message : 'تعذر تنزيل قالب السيارة.');
+    } finally {
+      setIsDownloadingTemplate(false);
+    }
   };
 
   const importSelectedVehicleTemplate = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -4255,11 +4289,35 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
       let vehicleInfoRows: string[][] | undefined;
       if (/\.xlsx$/i.test(file.name)) {
         const ExcelJS = (await import('exceljs')).default;
+        if (!ExcelJS) {
+          throw new Error('تعذر تحميل مكتبة Excel. تحقق من اتصال الإنترنت.');
+        }
         const workbook = new ExcelJS.Workbook();
         await workbook.xlsx.load(await file.arrayBuffer());
         const infoSheet = workbook.getWorksheet('بيانات السيارة');
         const worksheet = workbook.getWorksheet('سجل السيارة');
         if (!worksheet) throw new Error('لم أجد ورقة سجل السيارة داخل ملف Excel.');
+
+        const excelCellToString = (value: any): string => {
+          if (value === null || value === undefined) return '';
+          if (value instanceof Date) return `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}-${String(value.getDate()).padStart(2, '0')}`;
+          if (typeof value === 'object') {
+            if ('result' in value) return excelCellToString(value.result);
+            if ('richText' in value) return value.richText.map((part: any) => part.text).join('');
+            if ('text' in value) return String(value.text ?? '');
+            return '';
+          }
+          return String(value);
+        };
+
+        const worksheetToRows = (worksheet: any) => {
+          const rows: string[][] = [];
+          worksheet.eachRow({ includeEmpty: true }, (row: any) => {
+            rows.push(Array.from({ length: worksheet.columnCount }, (_, index) => excelCellToString(row.getCell(index + 1).value)));
+          });
+          return rows;
+        };
+
         rows = worksheetToRows(worksheet);
         if (infoSheet) vehicleInfoRows = worksheetToRows(infoSheet);
       } else {
@@ -4730,6 +4788,8 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
   };
 
   const exportExcel = async () => {
+    setIsExportingExcel(true);
+    try {
     const rows = [
       ['رقم المستند', 'التاريخ', 'اسم السائق', 'خط السير', 'القراءة السابقة', 'القراءة الحالية', 'الفجوة كم', 'عدد اللترات', 'قيمة التموين وفقًا للتر (جنيه)', 'قيمة التموين الفعلية (جنيه)', 'الانحراف (جنيه)', 'كم/لتر', ...expenseFields.map((field) => `${field.label} (جنيه)`), 'إجمالي مصاريف السيارة (جنيه)', 'رقم اللوحة', 'ملاحظات'],
       ...filteredEntries.map((entry) => {
@@ -4754,6 +4814,11 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
       };
     }, { fuel: 0, other: 0, total: 0, deviation: 0 });
     const ExcelJS = (await import('exceljs')).default;
+    if (!ExcelJS) {
+      setNoticeIsError(true);
+      setNotice('تعذر تحميل مكتبة Excel. تحقق من اتصال الإنترنت.');
+      return;
+    }
     const workbook = new ExcelJS.Workbook();
     const worksheet = workbook.addWorksheet('سجل التعبئة', { views: [{ rightToLeft: true }] });
     const lastColumn = String.fromCharCode(64 + rows[0].length);
@@ -4803,6 +4868,12 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     link.download = 'سجل-مصروفات-السيارات.xlsx';
     link.click();
     window.setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    } catch (error) {
+      setNoticeIsError(true);
+      setNotice(error instanceof Error ? error.message : 'تعذر تصدير سجل مصروفات السيارات.');
+    } finally {
+      setIsExportingExcel(false);
+    }
   };
 
   const installApp = async () => {

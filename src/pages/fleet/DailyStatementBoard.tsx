@@ -88,6 +88,10 @@ const DailyStatementBoard: React.FC<Props> = ({ canEdit, dateLabel, notify, open
     setIsExporting(true);
     try {
       const ExcelJS = (await import('exceljs')).default;
+      if (!ExcelJS) {
+        notify('تعذر تحميل مكتبة Excel. تحقق من اتصال الإنترنت.', true);
+        return;
+      }
       const workbook = new ExcelJS.Workbook();
       workbook.creator = 'fleet-app';
       workbook.subject = 'daily-statement';
@@ -121,10 +125,10 @@ const DailyStatementBoard: React.FC<Props> = ({ canEdit, dateLabel, notify, open
       link.download = 'daily-statement.xlsx';
       link.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-      notify('done', false);
+      notify('تم التصدير بنجاح', false);
     } catch (error) {
       console.error('export failed', error);
-      notify('failed', true);
+      notify(error instanceof Error ? error.message : 'فشل التصدير', true);
     } finally {
       setIsExporting(false);
     }
