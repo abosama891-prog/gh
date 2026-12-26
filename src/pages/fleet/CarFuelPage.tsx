@@ -1654,7 +1654,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     clear: () => { options.setValue(''); options.getInput()?.focus(); },
   });
 
-  const saveFromQuickTable = useCallback((event: React.KeyboardEvent) => {
+  const saveFromQuickTable = useCallback((event: React.KeyboardEvent, skipExpenseCommit = false) => {
     // تثبيت المسودات الأول
     if (quickActiveCard && CARD_EDIT_ORDER.includes(quickActiveCard)) {
       if (!commitEditorDraft(quickActiveCard)) return;
@@ -1671,19 +1671,19 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
       quickFuelInputRef.current?.focus();
       return;
     }
-    if (!commitQuickExpenseAmount()) {
+    if (!skipExpenseCommit && !commitQuickExpenseAmount()) {
       quickExpenseAmountInputRef.current?.focus();
       return; // التركيز يفضل في خانة المبلغ
     }
     setQuickExpensesMenuOpen(false);
     setQuickExpenseType(null);
-    
+
     // استدعاء الحفظ الحالي
-    const form = event.currentTarget.closest('form');
+    const form = event.currentTarget ? event.currentTarget.closest('form') : document.querySelector('form');
     if (form) {
       form.requestSubmit();
     }
-    
+
     // بعد الحفظ الناجح، التركيز يرجع لخلية السيارة (useEffect منفصل يتابع editingEntryId)
   }, [quickActiveCard, commitEditorDraft, commitQuickDate, commitQuickCurrentOdometer, commitQuickFuelAmount, commitQuickExpenseAmount]);
 
@@ -6224,45 +6224,44 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
           </div>
           {/* شبكة الكروت */}
           {entryMode === 'quick' && (
-            <div className={['qc-wrapper', qcCardsCollapsed?'qc-cards-collapsed':''].filter(Boolean).join(' ')}>
+            <>
               {canEditFleet && (
                 <section className={['maintenance-inline', maintenanceSectionOpen ? 'is-open' : ''].filter(Boolean).join(' ')} aria-label="إضافة صيانة - مصروف مستقل">
                   <button type="button" className="maintenance-inline-bar" aria-expanded={maintenanceSectionOpen} onClick={(event) => { if ((event.target as HTMLElement).closest('.maintenance-inline-bar-action')) return; toggleMaintenanceSection(); }}>
                     <span className="maintenance-inline-bar-text">إضافة صيانة <small>مصروف مستقل</small></span>
                     <span className="maintenance-inline-bar-actions">
-                      {maintenanceSectionOpen && <button type="button" className="maintenance-clear-draft-btn maintenance-inline-bar-action" onClick={(event) => { event.stopPropagation(); clearMaintenanceDraft(); }}>مسح</button>}
+                      <button type="button" className="maintenance-clear-draft-btn maintenance-inline-bar-action" onClick={(event) => { event.stopPropagation(); clearMaintenanceDraft(); }}>مسح</button>
                       <ChevronDown size={16} aria-hidden="true" className="maintenance-inline-chevron maintenance-inline-bar-action" />
                     </span>
                   </button>
-                  {maintenanceSectionOpen && (
-                    <form className="maintenance-inline-body" onSubmit={saveMaintenance}>
-                      <div className="maintenance-inline-fields">
-                        <div className="maintenance-inline-field maintenance-inline-field--vehicle">
-                          <span className="maintenance-inline-label">السيارة</span>
-                          <div className="maintenance-inline-vehicle-row">
-                            <input ref={maintenanceSectionVehicleSearchRef} type="search" className="maintenance-inline-search" value={maintenanceVehicleSearch} onChange={(event) => updateMaintenanceVehicleSearch(event.target.value)} placeholder="رقم اللوحة" />
-                            <select required value={visibleMaintenanceVehicleId} onChange={(event) => setMaintenanceForm((current) => ({ ...current, vehicleId: event.target.value }))}>
-                              {maintenanceDropdownVehicles.length
-                                ? <>{!visibleMaintenanceVehicleId && <option value="" disabled>{normalizedMaintenanceSearch ? 'اختر سيارة من النتائج' : 'اختر سيارة'}</option>}{maintenanceDropdownVehicles.map((vehicle) => <option key={vehicle.id} value={vehicle.id}>{vehicle.plate} · {vehicle.name}</option>)}</>
-                                : <option value="" disabled>{data.vehicles.length ? 'لا توجد سيارات مطابقة' : 'لا توجد سيارات'}</option>}
-                            </select>
-                          </div>
-                        </div>
-                        <div className="maintenance-inline-field maintenance-inline-field--amount">
-                          <span className="maintenance-inline-label">مبلغ الصيانة بالجنيه</span>
-                          <div className="maintenance-inline-amount-row">
-                            <div className="entry-amount-total"><span>الإجمالي</span><output aria-live="polite">{numberFormat.format(parseAmountExpression(maintenanceForm.amount) ?? 0)}</output></div>
-                            <div className="entry-amount-entry"><input id="maintenance-inline-amount-input" ref={maintenanceAmountInputRef} dir="ltr" type="text" inputMode="decimal" value={maintenanceForm.amountDraft} onChange={(event) => setMaintenanceForm((current) => ({ ...current, amountDraft: event.target.value }))} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); addMaintenanceAmount(); } }} placeholder="أدخل مبلغًا" /><button type="button" className="entry-amount-add" onClick={addMaintenanceAmount}>إضافة</button></div>
-                            <button className="fleet-button fleet-button-primary maintenance-inline-save" type="submit" disabled={!data.vehicles.length}>حفظ صيانة</button>
-                          </div>
-                          {splitAmountExpression(maintenanceForm.amount).length > 0 && <div className="entry-amount-list" aria-label="مبالغ الصيانة المضافة">{splitAmountExpression(maintenanceForm.amount).map((amount, index) => <span className="entry-amount-chip" key={`${amount}-${index}`}><span dir="ltr">{amount}</span><button type="button" aria-label={`حذف مبلغ الصيانة ${amount}`} onClick={() => removeMaintenanceAmount(index)}>×</button></span>)}</div>}
+                  <form className="maintenance-inline-body" onSubmit={saveMaintenance}>
+                    <div className="maintenance-inline-fields">
+                      <div className="maintenance-inline-field maintenance-inline-field--vehicle">
+                        <span className="maintenance-inline-label">السيارة</span>
+                        <div className="maintenance-inline-vehicle-row">
+                          <input ref={maintenanceSectionVehicleSearchRef} type="search" className="maintenance-inline-search" value={maintenanceVehicleSearch} onChange={(event) => updateMaintenanceVehicleSearch(event.target.value)} placeholder="رقم اللوحة" />
+                          <select required value={visibleMaintenanceVehicleId} onChange={(event) => setMaintenanceForm((current) => ({ ...current, vehicleId: event.target.value }))}>
+                            {maintenanceDropdownVehicles.length
+                              ? <>{!visibleMaintenanceVehicleId && <option value="" disabled>{normalizedMaintenanceSearch ? 'اختر سيارة من النتائج' : 'اختر سيارة'}</option>}{maintenanceDropdownVehicles.map((vehicle) => <option key={vehicle.id} value={vehicle.id}>{vehicle.plate} · {vehicle.name}</option>)}</>
+                              : <option value="" disabled>{data.vehicles.length ? 'لا توجد سيارات مطابقة' : 'لا توجد سيارات'}</option>}
+                          </select>
                         </div>
                       </div>
-                      <p className="maintenance-entry-help">سيُضاف المبلغ إلى بند الصيانة في آخر سجل للسيارة المختارة.</p>
-                    </form>
-                  )}
+                      <div className="maintenance-inline-field maintenance-inline-field--amount">
+                        <span className="maintenance-inline-label">مبلغ الصيانة بالجنيه</span>
+                        <div className="maintenance-inline-amount-row">
+                          <div className="entry-amount-total"><span>الإجمالي</span><output aria-live="polite">{numberFormat.format(parseAmountExpression(maintenanceForm.amount) ?? 0)}</output></div>
+                          <div className="entry-amount-entry"><input id="maintenance-inline-amount-input" ref={maintenanceAmountInputRef} dir="ltr" type="text" inputMode="decimal" value={maintenanceForm.amountDraft} onChange={(event) => setMaintenanceForm((current) => ({ ...current, amountDraft: event.target.value }))} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); addMaintenanceAmount(); } }} placeholder="أدخل مبلغًا" /><button type="button" className="entry-amount-add" onClick={addMaintenanceAmount}>إضافة</button></div>
+                          <button className="fleet-button fleet-button-primary maintenance-inline-save" type="submit" disabled={!data.vehicles.length}>حفظ صيانة</button>
+                        </div>
+                        {splitAmountExpression(maintenanceForm.amount).length > 0 && <div className="entry-amount-list" aria-label="مبالغ الصيانة المضافة">{splitAmountExpression(maintenanceForm.amount).map((amount, index) => <span className="entry-amount-chip" key={`${amount}-${index}`}><span dir="ltr">{amount}</span><button type="button" aria-label={`حذف مبلغ الصيانة ${amount}`} onClick={() => removeMaintenanceAmount(index)}>×</button></span>)}</div>}
+                      </div>
+                    </div>
+                    <p className="maintenance-entry-help">سيُضاف المبلغ إلى بند الصيانة في آخر سجل للسيارة المختارة.</p>
+                  </form>
                 </section>
               )}
+              <div className={['qc-wrapper', qcCardsCollapsed?'qc-cards-collapsed':''].filter(Boolean).join(' ')}>
               {(()=>{
                 const ess=['vehicle','date','driver','currentOdometer','fuel'];
                 const done=ess.filter(id=>isCardFilled(id)).length;
@@ -6472,7 +6471,10 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                   {quickCellError&&<div className="qc-editor-error">{quickCellError}</div>}
                   <div className="qc-editor-row">
                     <input ref={quickFuelInputRef} type="text" inputMode="none" className="qc-editor-input" value={quickFuelAmountDraft} onChange={e=>{setQuickFuelAmountDraft(e.target.value);setQuickCellError('');}} placeholder="مبلغ بالجنيه"
-                      onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();commitQuickFuelAmount();}}}/>
+                      onKeyDown={e=>{
+                        if(e.key==='Enter'){e.preventDefault();commitQuickFuelAmount();window.setTimeout(()=>{const el=quickFuelInputRef.current;if(el){el.focus();el.select();}},0);}
+                        else if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();if(quickFuelAmountDraft.trim()){commitQuickFuelAmount();}goToExpenses();}
+                      }}/>
                     <button type="button" className="qc-editor-cancel" onClick={()=>{setQuickActiveCard(null);setQuickCellError('');}}>إلغاء</button>
                     <QuickNumpad onKey={fuelNp.press} onBackspace={fuelNp.backspace} onClear={fuelNp.clear} onCommit={()=>{commitQuickFuelAmount();window.setTimeout(()=>{const el=quickFuelInputRef.current;if(el){el.focus();el.select();}},0);}} dotLabel="." commitLabel="إضافة" commitDisabled={!fuelHasDraft}/>
                     <button type="button" className="qc-fuel-next-btn" onClick={goToExpenses}>المصاريف ←</button>
@@ -6491,7 +6493,18 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                 const amountRows=addedGroups.flatMap(({field,slices})=>slices.map((amt,idx)=>({field,amt,idx})));
                 const expNp=makeQuickNumpad({getInput:()=>quickExpenseAmountInputRef.current,getValue:()=>quickExpenseAmountDraft,setValue:setQuickExpenseAmountDraft,allowDot:true});
                 return(
-                <div className="qc-expense-panel" key="qc-expenses-editor">
+                <div className="qc-expense-panel" key="qc-expenses-editor" onKeyDown={e=>{
+                  if(e.ctrlKey&&e.key==='Enter'){
+                    e.preventDefault();
+                    let committed=false;
+                    if(quickExpenseAmountDraft.trim()){
+                      if(!commitQuickExpenseAmount())return;
+                      committed=true;
+                    }
+                    const fakeEvent={currentTarget:e.currentTarget}as unknown as React.KeyboardEvent<HTMLDivElement>;
+                    saveFromQuickTable(fakeEvent,committed);
+                  }
+                }}>
                   <div className="qc-expense-panel-head">
                     <button type="button" className="qc-expense-close" aria-label="إغلاق محرر المصاريف" onClick={()=>{const snap=quickExpenseSnapshotRef.current;if(snap)setEntryForm(current=>({...current,expenses:{...snap}}));quickExpenseSnapshotRef.current=null;setQuickActiveCard(null);setQuickCellError('');setQcCardsCollapsed(false);}}>×</button>
                     <span className="qc-expense-panel-title">المصاريف</span>
@@ -6551,7 +6564,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                     <div className="qc-expense-calc">
                       <div className="qc-expense-calc-label" style={quickExpenseType?({'color': expenseFields.find(f=>f.key===quickExpenseType)?.color} as React.CSSProperties):undefined}>{quickExpenseType?(()=>{const LblIcon=qcExpenseIcons[quickExpenseType];return(<><span className="qc-expense-tile2-icon"><LblIcon size={16} strokeWidth={2}/></span>{expenseFields.find(f=>f.key===quickExpenseType)?.shortLabel}</>);})():'اختر نوعًا'}</div>
                       <input ref={quickExpenseAmountInputRef} type="text" inputMode="none" className="qc-expense-amount-input" value={quickExpenseAmountDraft} disabled={!quickExpenseType} placeholder="مبلغ" onChange={e=>{setQuickExpenseAmountDraft(e.target.value);setQuickCellError('');}} onKeyDown={e=>{
-                        if(e.key==='Enter'){e.preventDefault();commitQuickExpenseAmount();window.setTimeout(()=>quickExpenseAmountInputRef.current?.focus(),0);}
+                        if(e.key==='Enter'&&!e.ctrlKey){e.preventDefault();commitQuickExpenseAmount();window.setTimeout(()=>quickExpenseAmountInputRef.current?.focus(),0);}
                         else if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();handleExpenseArrowKey(e.key as 'ArrowUp'|'ArrowDown'|'ArrowLeft'|'ArrowRight');}
                       }}/>
                       <QuickNumpad onKey={expNp.press} onBackspace={expNp.backspace} onClear={expNp.clear} onCommit={()=>{commitQuickExpenseAmount();window.setTimeout(()=>quickExpenseAmountInputRef.current?.focus(),0);}} dotLabel="." commitLabel="إضافة المبلغ" commitDisabled={!quickExpenseType||!quickExpenseAmountDraft.trim()}/>
@@ -6570,6 +6583,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                 <button type="button" className="qc-save-btn" onClick={e=>saveFromQuickTable(e as unknown as React.KeyboardEvent<HTMLDivElement>)}><Save size={22} aria-hidden="true" />حفظ</button>
               </div>
             </div>
+            </>
           )}
           {/* جدول الإدخال السريع القديم -- مخفي مؤقتًا؛ يظهر فقط في مرحلة لاحقة */}
           {false && entryMode === 'quick' && (
@@ -7145,7 +7159,32 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                 <div className="entry-field entry-field-primary entry-editable-field">
                   <label className="entry-field-label" htmlFor="fuel-amount-input">مصروف الوقود الفعلي (جنيه)</label>
                   <div className={`entry-amount-total${fuelActualValuePreview !== null && fuelActualValuePreview > 0 ? ' has-value' : ''}`}><span>الإجمالي</span><output aria-live="polite">{fuelActualValuePreview === null ? '—' : currencyFormat.format(fuelActualValuePreview)}</output></div>
-                  <div className="entry-amount-entry"><input id="fuel-amount-input" dir="ltr" type="text" inputMode="decimal" value={fuelAmountDraft} onChange={(event) => setFuelAmountDraft(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); addFuelAmount(); } }} /><button type="button" className="entry-amount-add" onClick={addFuelAmount}>إضافة</button></div>
+                  <div className="entry-amount-entry"><input id="fuel-amount-input" dir="ltr" type="text" inputMode="decimal" value={fuelAmountDraft} onChange={(event) => setFuelAmountDraft(event.target.value)} onKeyDown={(event) => {
+                    if (event.key === 'Enter') {
+                      event.preventDefault();
+                      addFuelAmount();
+                      event.currentTarget.focus();
+                    } else if (event.key === 'Tab' && !event.shiftKey) {
+                      event.preventDefault();
+                      const amount = parseSingleAmount(fuelAmountDraft.trim());
+                      if (amount === null || !fuelAmountDraft.trim()) {
+                        if (fuelAmountDraft.trim()) {
+                          addFuelAmount();
+                          return;
+                        }
+                      } else {
+                        addFuelAmount();
+                      }
+                      if (parseSingleAmount(fuelAmountDraft.trim()) !== null || !fuelAmountDraft.trim()) {
+                        setIsFuelSectionExpanded(false);
+                        setIsExpenseSectionExpanded(true);
+                        setTimeout(() => {
+                          const firstExpenseInput = document.querySelector(`input[id^="expense-amount-"]`) as HTMLInputElement;
+                          firstExpenseInput?.focus();
+                        }, 0);
+                      }
+                    }
+                  }} /><button type="button" className="entry-amount-add" onClick={addFuelAmount}>إضافة</button></div>
                   <div className="entry-amount-list" aria-label="المبالغ المضافة لمصروف الوقود">{splitAmountExpression(entryForm.fuelActualValue).length
                     ? splitAmountExpression(entryForm.fuelActualValue).map((amount, index, amounts) => {
                       const isRecentlyAdded = recentlyAddedAmount?.target === `fuel:${index}` && index === amounts.length - 1;
@@ -7161,7 +7200,25 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
               <button type="button" className="entry-section-title entry-section-toggle" aria-expanded={isExpenseSectionExpanded} aria-controls="entry-expense-content" onClick={() => setIsExpenseSectionExpanded((expanded) => !expanded)}>
                 <span>03</span><div><h3>المصاريف الإضافية</h3>{!isExpenseSectionExpanded && entryExpenseTotal > 0 && <small className="entry-section-summary">إجمالي المصاريف: {currencyFormat.format(entryExpenseTotal)}</small>}</div><ChevronDown aria-hidden="true" />
               </button>
-              {isExpenseSectionExpanded && <div className="entry-expense-grid" id="entry-expense-content">{expenseFields.map((field) => {
+              {isExpenseSectionExpanded && <div className="entry-expense-grid" id="entry-expense-content" onKeyDown={(event) => {
+                if (event.ctrlKey && event.key === 'Enter') {
+                  event.preventDefault();
+                  const currentExpenseKey = expandedExpenseKey;
+                  if (currentExpenseKey) {
+                    const amount = parseSingleAmount(expenseAmountDrafts[currentExpenseKey].trim());
+                    if (amount !== null && expenseAmountDrafts[currentExpenseKey].trim()) {
+                      addExpenseAmount(currentExpenseKey);
+                    }
+                  }
+                  const form = event.currentTarget.closest('form');
+                  if (form) {
+                    const button = form.querySelector('button[type="submit"]') as HTMLButtonElement;
+                    if (button) {
+                      button.click();
+                    }
+                  }
+                }
+              }}>{expenseFields.map((field) => {
                 const amount = expenseAmountPreviews[field.key];
                 const isExpanded = expandedExpenseKey === field.key;
                 return <div className={`entry-field entry-expense-item${isExpanded ? ' is-expanded' : ''}`} key={field.key}>
