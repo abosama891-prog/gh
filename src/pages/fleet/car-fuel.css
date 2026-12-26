@@ -191,7 +191,7 @@ html, body, #root {
 .fleet-app.fleet-theme-dark .fleet-entry-fields .fleet-input-row:nth-child(4n) > span { color: var(--ink); background: var(--surface-soft); }
 .fleet-app.fleet-theme-dark .fleet-entry-fields .fleet-input-row input,
 .fleet-app.fleet-theme-dark .fleet-entry-fields .fleet-input-row select { color: var(--ink); background: var(--surface); }
-.fleet-header { position: relative; z-index: 20; height: 82px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; border: 1px solid var(--line); border-top: 0; border-bottom: 2px solid var(--gold, #d6b06a); border-radius: 0 0 14px 14px; background: linear-gradient(110deg, var(--surface), var(--surface-soft)); box-shadow: 0 12px 30px rgba(0,0,0,0.16); }
+.fleet-header { position: relative; z-index: 20; height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; border: 1px solid var(--line); border-top: 0; border-bottom: 2px solid var(--gold, #d6b06a); border-radius: 0 0 14px 14px; background: linear-gradient(110deg, var(--surface), var(--surface-soft)); box-shadow: 0 12px 30px rgba(0,0,0,0.16); }
 .fleet-quick-nav-anchor { position: relative; flex: 0 0 auto; }
 .fleet-quick-nav { position: absolute; z-index: 30; top: calc(100% + 10px); right: 0; display: flex; flex-direction: column; align-items: stretch; gap: 4px; width: min(250px, 88vw); max-height: min(70vh, 520px); padding: 8px; overflow-x: hidden; overflow-y: auto; border: 1px solid color-mix(in srgb, var(--teal) 22%, var(--line)); border-radius: 14px; background: color-mix(in srgb, var(--surface) 76%, transparent); box-shadow: 0 12px 30px #10292326; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
 .fleet-quick-nav button { width: 100%; min-height: 42px; display: flex; flex: 0 0 auto; align-items: center; justify-content: flex-start; gap: 10px; padding: 0 12px; border: 1px solid transparent; border-radius: 9px; color: var(--muted); background: transparent; font: inherit; font-size: calc(12px * var(--fleet-font-scale, 1)); font-weight: 700; white-space: nowrap; cursor: pointer; transition: color .15s ease, background .15s ease, border-color .15s ease, transform .15s ease; }
@@ -236,11 +236,49 @@ html, body, #root {
 .fleet-install { padding: 9px 14px; color: #176b64; background: #e4f1eb; border-radius: 5px; font-size: calc(13px * var(--fleet-font-scale, 1)); font-weight: 700; }
 .fleet-logout { padding: 9px 14px; border: 1px solid #ead0cc; border-radius: 5px; color: #a34f43; background: #fff7f5; font: inherit; font-size: calc(13px * var(--fleet-font-scale, 1)); font-weight: 700; cursor: pointer; }
 .fleet-logout:hover { border-color: #c9877c; background: #fff0ec; }
-.fleet-header-icon-button { min-height: 38px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 0 11px; border: 1px solid var(--line); border-radius: 5px; color: var(--teal); background: var(--surface); font: inherit; font-size: calc(11px * var(--fleet-font-scale, 1)); font-weight: 700; cursor: pointer; white-space: nowrap; }
-.fleet-header-icon-button svg { width: 17px; height: 17px; flex: 0 0 auto; }
-.fleet-header-icon-button:hover { border-color: color-mix(in srgb, var(--teal) 48%, var(--line)); background: var(--surface-soft); }
-.fleet-header-logout { border-color: #ead0cc; color: #a34f43; background: #fff7f5; }
-.fleet-header-logout:hover { border-color: #c9877c; background: #fff0ec; }
+.fleet-header-icon-button { width: 42px; min-width: 42px; height: 42px; min-height: 42px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 1px solid var(--line); border-radius: 12px; color: inherit; background: var(--surface); font: inherit; font-size: calc(11px * var(--fleet-font-scale, 1)); font-weight: 700; cursor: pointer; white-space: nowrap; transition: background 0.15s ease, transform 0.15s ease, border-color 0.15s ease; }
+.fleet-header-icon-button svg { width: 22px; height: 22px; flex: 0 0 auto; stroke-width: 2.4; }
+.fleet-header-icon-button:hover { filter: brightness(0.92); transform: scale(1.05); }
+.fleet-header-icon-button:active { transform: scale(1); }
+.fleet-header-theme { border-color: #F5C08A; color: #E86A17; background: #FFE8D1; }
+.fleet-header-theme:hover { border-color: #E5A07A; background: #F5D5B1; }
+.fleet-header-users { border-color: #A9C8F5; color: #2563EB; background: #DCEBFF; }
+.fleet-header-users:hover { border-color: #89B8E5; background: #C8D8F0; }
+.fleet-header-changepw { border-color: #D0C8DC; color: #6a5a7a; background: #fcf8fc; }
+.fleet-header-changepw:hover { border-color: #c0a8dc; background: #f4f0f8; }
+.fleet-header-update { border-color: #93D8CB; color: #0F766E; background: #D3F2EC; }
+.fleet-header-update:hover { border-color: #73C8BB; background: #C3E2DC; }
+.fleet-header-install { border-color: #C4B0F5; color: #7C3AED; background: #E9E2FF; }
+.fleet-header-install:hover { border-color: #A490E5; background: #D9D2F0; }
+.fleet-header-install:disabled { opacity: 0.5; cursor: not-allowed; }
+.fleet-header-logout { border-color: #F3A9A3; color: #DC2626; background: #FFE0DE; margin-right: 12px; }
+.fleet-header-logout:hover { border-color: #E38983; background: #F5D0CE; }
+
+/* Notification button as a white circle with clear border */
+.fleet-notification-button { width: 42px; min-width: 42px; height: 42px; min-height: 42px; padding: 0; border: 2px solid #D8CDBB; border-radius: 50%; display: flex; align-items: center; justify-content: center; gap: 0; background: #fff; color: #1F3A5F; }
+.fleet-notification-button svg { width: 22px; height: 22px; stroke-width: 2.4; }
+.fleet-notification-button span { display: none; }
+.fleet-notification-button:hover { border-color: #B8BDA3; background: #f8fafc; }
+.fleet-notification-anchor { position: relative; flex: 0 0 auto; }
+.fleet-notification-anchor .fleet-notification-count { position: absolute; top: -6px; right: -6px; min-width: 17px; height: 17px; display: grid; place-items: center; padding: 0 4px; border: 2px solid #fff; border-radius: 99px; color: #fff; background: #DC2626; font-size: calc(9px * var(--fleet-font-scale, 1)); font-weight: 800; line-height: 1; }
+
+/* Live tracking as a small green capsule with pulsing dot and activity icon */
+.fleet-live { width: 42px; min-width: 42px; height: 42px; min-height: 42px; display: inline-flex; align-items: center; justify-content: center; gap: 0; padding: 0; border: 1px solid #8FD6A4; border-radius: 12px; background: #DDF5E3; color: #16A34A; font-size: calc(11px * var(--fleet-font-scale, 1)); font-weight: 700; white-space: nowrap; transition: background 0.15s ease, transform 0.15s ease, border-color 0.15s ease; }
+.fleet-live:hover { filter: brightness(0.92); transform: scale(1.05); }
+.fleet-live:active { transform: scale(1); }
+.fleet-live i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #16A34A; animation: livePulse 2s ease-in-out infinite; }
+.fleet-live svg { width: 22px; height: 22px; stroke-width: 2.4; }
+@keyframes livePulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(1.2); }
+}
+
+/* Compact brand for the new header */
+.fleet-brand-mark { width: 36px; height: 36px; flex: 0 0 36px; border-radius: 10px; }
+.fleet-brand-copy strong { font-size: calc(14px * var(--fleet-font-scale, 1)); }
+.fleet-brand-copy small { font-size: calc(9px * var(--fleet-font-scale, 1)); }
+
+
 .fleet-intro { min-height: 188px; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 30px 28px 28px; margin: 20px 0 22px; border: 1px solid #dbe8df; border-radius: 12px; background: linear-gradient(120deg, #eff8f2, #ffffff 60%, #edf7f1); box-shadow: 0 10px 28px #214d4810; }
 .fleet-kicker, .fleet-overline { margin: 0 0 8px; color: #73827d; font-size: calc(11px * var(--fleet-font-scale, 1)); font-weight: 600; }
 .fleet-kicker { letter-spacing: 0; }
@@ -1689,7 +1727,7 @@ html, body, #root {
   .fleet-card-actions { gap: 7px; padding-top: 8px; }
   .fleet-card-actions .fleet-open-details { font-size: calc(11px * var(--fleet-font-scale, 1)); }
   .fleet-vehicle-edit { min-height: 28px; padding: 0 7px; font-size: calc(9px * var(--fleet-font-scale, 1)); }
-  .fleet-header { height: 58px; min-width: 0; gap: 5px; padding: 0 7px; }
+  .fleet-header { height: 52px; min-width: 0; gap: 5px; padding: 0 7px; }
   .fleet-brand { min-width: 0; flex: 1 1 auto; gap: 5px; }
   .fleet-brand-mark { width: 36px; height: 36px; flex-basis: 36px; border-radius: 9px; }
   .fleet-brand strong { max-width: 112px; overflow: hidden; font-size: calc(11px * var(--fleet-font-scale, 1)); text-overflow: ellipsis; }
@@ -2329,7 +2367,7 @@ html, body, #root {
   }
   .fleet-app { padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
   .fleet-app:has(.fleet-entry-page) { padding-bottom: 0; }
-  .fleet-header { height: 62px; min-height: 62px; padding-inline: 10px; border-radius: 0 0 9px 9px; box-shadow: 0 5px 14px rgba(0, 0, 0, .1); }
+  .fleet-header { height: 52px; min-height: 52px; padding-inline: 10px; border-radius: 0 0 9px 9px; box-shadow: 0 5px 14px rgba(0, 0, 0, .1); }
   .fleet-entry-page .entry-trip-grid > .entry-field { width: 100%; max-width: 300px; justify-self: start; box-sizing: border-box; }
   .fleet-entry-page .entry-trip-grid .entry-field input,
   .fleet-entry-page .entry-trip-grid .entry-field select { font-size: calc(15px * var(--fleet-font-scale, 1)); }
@@ -2346,6 +2384,8 @@ html, body, #root {
   .fleet-mobile-user { order: 1; }
   .fleet-notification-anchor { min-width: 48px; order: 2; }
   .fleet-header-icon-button { width: 48px; min-width: 48px; min-height: 48px; height: 48px; }
+  .fleet-header-capsule { width: 48px; min-width: 48px; min-height: 48px; height: 48px; padding: 0; border-radius: 50%; }
+  .fleet-header-capsule span { display: none; }
   .fleet-mobile-actions { position: relative; min-width: 48px; display: block; flex: 0 0 48px; order: 3; }
   .fleet-mobile-actions-toggle { width: 48px; min-width: 48px; height: 48px; display: grid; place-items: center; padding: 0; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); background: var(--surface); }
   .fleet-mobile-actions-toggle svg { width: 22px; height: 22px; }

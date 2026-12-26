@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { onAuthStateChanged } from 'firebase/auth';
-import { ArrowRight, Bell, BusFront, CalendarDays, Calculator, Car, CarFront, CarTaxiFront, Check, CheckCheck, ChevronDown, ClipboardList, Disc, Download, Droplet, Droplets, Fuel, Gavel, Gauge, Home, KeyRound, LayoutDashboard, LogOut, MapPin, MapPinned, MoreHorizontal, MoreVertical, Pencil, Plus, PlusCircle, Receipt, RefreshCw, RotateCcw, Save, Settings, Siren, Trash2, TrendingDown, TrendingUp, Truck, Upload, Utensils, Wrench } from 'lucide-react';
+import { Activity, ArrowRight, Bell, BusFront, CalendarDays, Calculator, Car, CarFront, CarTaxiFront, Check, CheckCheck, ChevronDown, ClipboardList, Disc, Download, Droplet, Droplets, Fuel, Gavel, Gauge, Home, KeyRound, LayoutDashboard, LogOut, MapPin, MapPinned, MoreHorizontal, MoreVertical, Palette, Pencil, Plus, PlusCircle, Receipt, RefreshCw, RotateCcw, Save, Settings, Siren, Trash2, TrendingDown, TrendingUp, Truck, Upload, Users, Utensils, Wrench } from 'lucide-react';
 import { addGuest, addManager, changeManagerPassword, deleteGuest as deleteGuestFromCloud, deleteManager as deleteManagerFromCloud, readAdmins, setGuestActive, setManagerActive, subscribeToFleetManagers, subscribeToFleetUsers, updateGuest, updateManager } from '../../services/fleetUserStore';
 import type { FleetGuest, FleetManager, FleetUser } from '../../services/fleetUserStore';
 import { firestore, isFirebaseConfigured } from '../../services/firebase';
@@ -5012,22 +5012,22 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
           <button type="button" className="fleet-update-btn fleet-update-later" onClick={handleUpdateLater}>لاحقاً</button>
         </div>
       </div>}
-      <header className="fleet-header">
+      {tab === 'home' && <header className="fleet-header">
         <div className="fleet-quick-nav-anchor" ref={quickNavRef}>
           <button className="fleet-brand fleet-brand-button" type="button" aria-expanded={window.matchMedia('(min-width: 769px)').matches ? isQuickNavOpen : undefined} aria-haspopup={window.matchMedia('(min-width: 769px)').matches ? 'menu' : undefined} onClick={() => { if (window.matchMedia('(min-width: 769px)').matches) setIsQuickNavOpen((open) => !open); }} aria-label="Abou Ghaly Muraqabat">
             <span className="fleet-brand-mark"><img src="/icon-speedometer.svg" alt="" /></span>
             <span className="fleet-brand-copy"><strong>Abou Ghaly</strong><small>Muraqabat</small></span>
           </button>
           {isQuickNavOpen && <nav className="fleet-quick-nav" aria-label="اختيار القسم" role="menu">
-            <button type="button" className={tab === 'home' ? 'is-active' : ''} role="menuitem" onClick={() => { setTab('home'); setSelectedVehicleId(null); setIsQuickNavOpen(false); }}><Home aria-hidden="true" /><span>الرئيسية</span></button>
-            {navigationTiles.map(({ key, label, Icon }) => <button key={key} type="button" className={tab === key ? 'is-active' : ''} role="menuitem" onClick={() => navigateToSection(key)}><Icon aria-hidden="true" /><span>{label}</span></button>)}
-            {canManageUsers && <button type="button" className={tab === 'users' ? 'is-active' : ''} role="menuitem" onClick={() => { setTab('users'); setSelectedVehicleId(null); setIsQuickNavOpen(false); }}><Settings aria-hidden="true" /><span>إدارة الزوار</span></button>}
+            <button type="button" className="is-active" role="menuitem" onClick={() => { setTab('home'); setSelectedVehicleId(null); setIsQuickNavOpen(false); }}><Home aria-hidden="true" /><span>الرئيسية</span></button>
+            {navigationTiles.map(({ key, label, Icon }) => <button key={key} type="button" role="menuitem" onClick={() => navigateToSection(key)}><Icon aria-hidden="true" /><span>{label}</span></button>)}
+            {canManageUsers && <button type="button" role="menuitem" onClick={() => { setTab('users'); setSelectedVehicleId(null); setIsQuickNavOpen(false); }}><Settings aria-hidden="true" /><span>إدارة الزوار</span></button>}
           </nav>}
         </div>
         <div className="fleet-header-actions">
           <div className="fleet-notification-anchor">
             <button
-              className="fleet-header-icon-button fleet-notification-button"
+              className="fleet-notification-button"
               type="button"
               title="الإشعارات"
               aria-label={unreadNotificationCount ? `الإشعارات، ${unreadNotificationCount} جديد` : 'الإشعارات'}
@@ -5039,8 +5039,8 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
               }}
             >
               <Bell aria-hidden="true" />
-              {unreadNotificationCount > 0 && <span className="fleet-notification-count">{unreadNotificationCount > 99 ? '99+' : unreadNotificationCount}</span>}
             </button>
+            {unreadNotificationCount > 0 && <span className="fleet-notification-count">{unreadNotificationCount > 99 ? '99+' : unreadNotificationCount}</span>}
             {isDeviationNotificationPanelOpen && <section className="fleet-notification-panel" role="dialog" aria-label="الإشعارات">
               <div className="fleet-notification-panel-heading">
                 <strong>الإشعارات</strong>
@@ -5146,17 +5146,17 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
           <span className="fleet-mobile-user" title={currentUser.employeeName || currentUser.guestName || currentUser.username}>
             {currentUser.employeeName || currentUser.guestName || currentUser.username}
           </span>
-          <span className="fleet-live"><i /> متابعة مباشرة</span>
+          <button className="fleet-live" type="button" title="متابعة مباشرة" aria-label="متابعة مباشرة"><i /><Activity aria-hidden="true" /></button>
           <div className="fleet-header-desktop-actions">
             <div className="fleet-theme-dropdown-anchor">
-              <button className="fleet-theme-button" type="button" aria-expanded={isThemePickerOpen} onClick={() => setIsThemePickerOpen((open) => !open)}>ألوان التطبيق</button>
+              <button className="fleet-header-icon-button fleet-header-theme" type="button" aria-expanded={isThemePickerOpen} onClick={() => setIsThemePickerOpen((open) => !open)} title="ألوان التطبيق" aria-label="ألوان التطبيق"><Palette aria-hidden="true" /></button>
               {isThemePickerOpen && <div className="fleet-theme-picker" role="group" aria-label="إعدادات المظهر">{renderThemeOptions()}{renderFontSizePicker()}</div>}
             </div>
-            {currentUser.role === 'admin' && <button className="fleet-header-icon-button fleet-header-settings" type="button" title="إدارة المستخدمين" aria-label="إدارة المستخدمين" onClick={() => setTab('users')}><Settings aria-hidden="true" /><span>إدارة المستخدمين</span></button>}
-            {currentUser.role === 'manager' && <button className="fleet-header-icon-button fleet-header-changepw" type="button" title="تغيير كلمة المرور" aria-label="تغيير كلمة المرور" onClick={() => { setChangePwDraft({ current: '', newPw: '', confirm: '' }); setChangePwError(''); setChangePwSuccess(false); setShowChangePasswordDialog(true); }}><KeyRound aria-hidden="true" /><span>كلمة المرور</span></button>}
-            <button className="fleet-header-icon-button fleet-header-update" type="button" title="تحديث النظام" aria-label="تحديث النظام" onClick={() => void updateSystem()}><RefreshCw aria-hidden="true" /><span>تحديث النظام</span></button>
-            {(isInstallAvailable || isAppInstalled) && <button className="fleet-header-icon-button fleet-header-install" type="button" title={isAppInstalled ? 'التطبيق مثبت' : 'تثبيت التطبيق'} aria-label={isAppInstalled ? 'التطبيق مثبت' : 'تثبيت التطبيق'} onClick={installApp} disabled={isAppInstalled}><Download aria-hidden="true" /><span>{isAppInstalled ? 'مثبت' : 'تثبيت التطبيق'}</span></button>}
-            {onLogout && <button className="fleet-header-icon-button fleet-header-logout" type="button" title="تسجيل الخروج" aria-label="تسجيل الخروج" onClick={onLogout}><LogOut aria-hidden="true" /><span>تسجيل الخروج</span></button>}
+            {currentUser.role === 'admin' && <button className="fleet-header-icon-button fleet-header-users" type="button" title="إدارة المستخدمين" aria-label="إدارة المستخدمين" onClick={() => setTab('users')}><Users aria-hidden="true" /></button>}
+            {currentUser.role === 'manager' && <button className="fleet-header-icon-button fleet-header-changepw" type="button" title="تغيير كلمة المرور" aria-label="تغيير كلمة المرور" onClick={() => { setChangePwDraft({ current: '', newPw: '', confirm: '' }); setChangePwError(''); setChangePwSuccess(false); setShowChangePasswordDialog(true); }}><KeyRound aria-hidden="true" /></button>}
+            <button className="fleet-header-icon-button fleet-header-update" type="button" title="تحديث النظام" aria-label="تحديث النظام" onClick={() => void updateSystem()}><RefreshCw aria-hidden="true" /></button>
+            {(isInstallAvailable || isAppInstalled) && <button className="fleet-header-icon-button fleet-header-install" type="button" title={isAppInstalled ? 'التطبيق مثبت' : 'تثبيت التطبيق'} aria-label={isAppInstalled ? 'التطبيق مثبت' : 'تثبيت التطبيق'} onClick={installApp} disabled={isAppInstalled}><Download aria-hidden="true" /></button>}
+            {onLogout && <button className="fleet-header-icon-button fleet-header-logout" type="button" title="تسجيل الخروج" aria-label="تسجيل الخروج" onClick={onLogout}><LogOut aria-hidden="true" /></button>}
           </div>
           <div className="fleet-mobile-actions" ref={mobileActionsRef}>
             <button
@@ -5169,10 +5169,10 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
             ><MoreVertical aria-hidden="true" /></button>
             {isMobileActionsOpen && <div className="fleet-mobile-actions-menu" role="menu" aria-label="خيارات التطبيق">
               <div className="fleet-mobile-theme-anchor">
-                <button type="button" role="menuitem" aria-expanded={isThemePickerOpen} onClick={() => setIsThemePickerOpen((open) => !open)}>ألوان التطبيق</button>
+                <button type="button" role="menuitem" aria-expanded={isThemePickerOpen} onClick={() => setIsThemePickerOpen((open) => !open)}><Palette aria-hidden="true" /><span>ألوان التطبيق</span></button>
                 {isThemePickerOpen && <div className="fleet-theme-picker" role="group" aria-label="إعدادات المظهر">{renderThemeOptions()}{renderFontSizePicker()}</div>}
               </div>
-              {currentUser.role === 'admin' && <button type="button" role="menuitem" onClick={() => { setTab('users'); setIsMobileActionsOpen(false); }}><Settings aria-hidden="true" /><span>إدارة المستخدمين</span></button>}
+              {currentUser.role === 'admin' && <button type="button" role="menuitem" onClick={() => { setTab('users'); setIsMobileActionsOpen(false); }}><Users aria-hidden="true" /><span>إدارة المستخدمين</span></button>}
               {currentUser.role === 'manager' && <button type="button" role="menuitem" onClick={() => { setChangePwDraft({ current: '', newPw: '', confirm: '' }); setChangePwError(''); setChangePwSuccess(false); setShowChangePasswordDialog(true); setIsMobileActionsOpen(false); }}><KeyRound aria-hidden="true" /><span>تغيير كلمة المرور</span></button>}
               <button type="button" role="menuitem" onClick={() => { void updateSystem(); setIsMobileActionsOpen(false); }}><RefreshCw aria-hidden="true" /><span>تحديث النظام</span></button>
               {(isInstallAvailable || isAppInstalled) && <button type="button" role="menuitem" disabled={isAppInstalled} onClick={() => { void installApp(); setIsMobileActionsOpen(false); }}><Download aria-hidden="true" /><span>{isAppInstalled ? 'التطبيق مثبت' : 'تثبيت التطبيق'}</span></button>}
@@ -5180,7 +5180,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
             </div>}
           </div>
         </div>
-      </header>
+      </header>}
 
       {tab === 'home' ? <><div className="fleet-home-hero"><img className="fleet-home-logo" src="/logo.png" alt="شعار أبو غالي" onError={(event) => { const img = event.currentTarget; img.style.display = 'none'; }} /></div><nav className={`fleet-tabs fleet-tabs-home${currentUser.role === 'viewer' ? ' fleet-tabs-home-viewer' : ''}`} aria-label="أقسام متابعة السيارات">
         {homeNavigationTiles.map(({ key, label, description, Icon }) => (
