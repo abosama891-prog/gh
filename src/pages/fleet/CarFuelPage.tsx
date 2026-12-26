@@ -1297,10 +1297,12 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     const amount = parseSingleAmount(amountValue.trim());
     if (amount === null || !amountValue.trim()) return false;
     const sliceIndex = splitAmountExpression(entryForm.expenses[key]).length;
-    setEntryForm((current) => ({
-      ...current,
-      expenses: { ...current.expenses, [key]: [...splitAmountExpression(current.expenses[key]), String(amount)].join('+') },
-    }));
+    setEntryForm((current) => {
+      const newExpenses = { ...current.expenses, [key]: [...splitAmountExpression(current.expenses[key]), String(amount)].join('+') };
+      // تحديث snapshot ليكون متزامنًا مع الحالة الجديدة
+      quickExpenseSnapshotRef.current = { ...newExpenses };
+      return { ...current, expenses: newExpenses };
+    });
     flashAddedAmount(`expense:${key}:${sliceIndex}`);
     // سكرول القائمة للأسفل لما يتضاف مبلغ جديد
     window.setTimeout(() => {
@@ -1583,9 +1585,16 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
       const editable = CARD_EDIT_ORDER.includes(quickActiveCard);
       if (editable && !skipCommit) {
         // date and odometer have their own drafts; others use quickEditorDraft
-        const draftIsLive = quickActiveCard === 'date' ? quickDateDraft !== entryForm.date : quickActiveCard === 'currentOdometer' ? quickCurrentOdometerDraft !== String(entryForm.currentOdometer ?? '') : quickActiveCard === 'vehicle' ? quickVehicleSearch.trim() !== '' : quickActiveCard === 'fuel' ? quickFuelAmountDraft.trim() !== '' : quickActiveCard === 'expenses' ? quickExpenseAmountDraft.trim() !== '' : quickEditorDraft !== '';
+        // للمصاريف: التحقق من وجود بنود مضافة أو مبلغ مكتوب
+        const hasAddedExpenses = Object.values(entryForm.expenses).some(v => v.trim());
+        const expensesDraftIsLive = quickActiveCard === 'expenses' && (quickExpenseAmountDraft.trim() !== '' || hasAddedExpenses);
+        const draftIsLive = quickActiveCard === 'date' ? quickDateDraft !== entryForm.date : quickActiveCard === 'currentOdometer' ? quickCurrentOdometerDraft !== String(entryForm.currentOdometer ?? '') : quickActiveCard === 'vehicle' ? quickVehicleSearch.trim() !== '' : quickActiveCard === 'fuel' ? quickFuelAmountDraft.trim() !== '' : expensesDraftIsLive ? true : quickEditorDraft !== '';
         if (draftIsLive) {
           if (!commitEditorDraft(quickActiveCard)) return; // stay on current
+        }
+        // للمصاريف: لو فيه بنود مadded والمبلغ المكتوب فارغ، تثبيت المبلغ المكتوب (فاضي) آمن لأن البنود محفوظة
+        if (quickActiveCard === 'expenses' && hasAddedExpenses && quickExpenseAmountDraft.trim() !== '') {
+          commitQuickExpenseAmount();
         }
       }
     }
@@ -1593,7 +1602,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     if (id === 'vehicle') setQuickVehicleSearch('');
     else if (id === 'fuel') setQuickFuelAmountDraft('');
     else if (id === 'expenses') {
-      // حفظ نسخة من مصاريف النموذج عند فتح المحرر لاستخدامها في الإلغاء بـ ×
+      // حفظ نسخة من مصاريف النموذج عند فتح المحرر
       quickExpenseSnapshotRef.current = { ...entryForm.expenses };
       setQuickExpenseAmountDraft('');
       // استعادة آخر نوع مختار لو موجود
@@ -1607,7 +1616,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     else if (id === 'route') setQuickEditorDraft(entryForm.route);
     setQuickActiveCard(id);
     setQuickCellError('');
-  }, [quickActiveCard, quickDateDraft, quickCurrentOdometerDraft, quickEditorDraft, entryForm, commitEditorDraft, quickFuelAmountDraft, quickExpenseAmountDraft, quickExpenseType, lastSelectedExpenseType]);
+  }, [quickActiveCard, quickDateDraft, quickCurrentOdometerDraft, quickEditorDraft, entryForm, commitEditorDraft, quickFuelAmountDraft, quickExpenseAmountDraft, quickExpenseType, lastSelectedExpenseType, commitQuickExpenseAmount]);
 
   // بعد تثبيت ناجح: افتح الكارت التالي في الترتيب نفسه (مكتوب قبل كده ولا فاضي)
   const advanceToNextCard = useCallback((currentId: string, skipCommit?: boolean) => {
@@ -3589,10 +3598,12 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
   };
 
   const removeExpenseAmount = (key: keyof ExpenseBreakdown, indexToRemove: number) => {
-    setEntryForm((current) => ({
-      ...current,
-      expenses: { ...current.expenses, [key]: splitAmountExpression(current.expenses[key]).filter((_, index) => index !== indexToRemove).join('+') },
-    }));
+    setEntryForm((current) => {
+      const newExpenses = { ...current.expenses, [key]: splitAmountExpression(current.expenses[key]).filter((_, index) => index !== indexToRemove).join('+') };
+      // تحديث snapshot ليكون متزامنًا مع الحالة الجديدة
+      quickExpenseSnapshotRef.current = { ...newExpenses };
+      return { ...current, expenses: newExpenses };
+    });
   };
 
   const saveVehicle = (event: React.FormEvent) => {
@@ -6506,7 +6517,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                   }
                 }}>
                   <div className="qc-expense-panel-head">
-                    <button type="button" className="qc-expense-close" aria-label="إغلاق محرر المصاريف" onClick={()=>{const snap=quickExpenseSnapshotRef.current;if(snap)setEntryForm(current=>({...current,expenses:{...snap}}));quickExpenseSnapshotRef.current=null;setQuickActiveCard(null);setQuickCellError('');setQcCardsCollapsed(false);}}>×</button>
+                    <button type="button" className="qc-expense-close" aria-label="إغلاق محرر المصاريف" onClick={()=>{quickExpenseSnapshotRef.current=null;setQuickActiveCard(null);setQuickCellError('');setQcCardsCollapsed(false);}}>×</button>
                     <span className="qc-expense-panel-title">المصاريف</span>
                   </div>
                   {quickCellError&&<div className="qc-editor-error">{quickCellError}</div>}
