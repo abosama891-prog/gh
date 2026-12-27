@@ -1063,12 +1063,93 @@ html, body, #root {
 .qc-wrapper.qc-cards-collapsed .qc-expense-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; max-height: calc(100vh - 100px); }
 .qc-wrapper.qc-cards-collapsed .qc-expense-body3 { flex: 1; min-height: 0; overflow: hidden; }
 .qc-wrapper.qc-cards-collapsed .qc-expense-list-section { flex: 1; min-height: 0; }
-.qc-expense-panel-head { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
-.qc-expense-panel-title { flex: 1; color: #7c4c12; font-size: calc(14px * var(--fleet-font-scale,1)); font-weight: 800; }
-.qc-expense-close { flex: none; width: 24px; height: 24px; display: grid; place-items: center; border: 1px solid #eadfc8; border-radius: 6px; background: #fdf8ee; color: #7c4c12; font: inherit; font-size: 15px; cursor: pointer; }
+.qc-expense-panel-head { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; direction: rtl; }
+.qc-expense-panel-title-group { display: flex; align-items: center; gap: 8px; flex: 1 1 auto; min-width: 0; }
+.qc-expense-panel-title { flex: none; color: #7c4c12; font-size: calc(14px * var(--fleet-font-scale,1)); font-weight: 800; white-space: nowrap; }
+.qc-expense-close { flex: none; width: 24px; height: 24px; display: grid; place-items: center; border: 1px solid #eadfc8; border-radius: 6px; background: #fdf8ee; color: #7c4c12; font: inherit; font-size: 15px; cursor: pointer; margin-inline-start: auto; }
 .qc-expense-close:hover { border-color: #c76a15; color: #c76a15; }
 /* الجسم: 3 أقسام جنب بعض - قائمة يسار، أنواع وسط، حاسبة يمين */
 .qc-expense-body3 { display: flex; flex-direction: row; gap: 12px; align-items: stretch; direction: rtl; flex: 1; min-height: 0; overflow: hidden; }
+
+/* ===== مفتاح تبديل الوضع ===== */
+.qc-expense-mode-toggle { display: flex; flex: none; align-items: center; gap: 2px; padding: 2px; border: 1.5px solid #e0d0b8; border-radius: 999px; background: #fdf5e8; }
+.qc-expense-mode-btn { display: flex; align-items: center; gap: 5px; height: 28px; padding: 0 12px; border: none; border-radius: 999px; background: transparent; font: inherit; font-size: calc(12px * var(--fleet-font-scale,1)); font-weight: 700; cursor: pointer; white-space: nowrap; color: #7c4c12; transition: background .15s, color .15s; }
+.qc-expense-mode-btn:hover { background: rgba(232,106,23,.1); }
+.qc-expense-mode-manual.is-active { background: #E86A17; color: #fff; }
+.qc-expense-mode-smart.is-active { background: #7c3fa0; color: #fff; }
+
+/* ===== الإدخال الذكي ===== */
+.qc-smart-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+/* صف الإدخال */
+.qc-smart-input-row { flex: 0 0 auto; display: flex; align-items: flex-end; gap: 10px; direction: rtl; }
+.qc-smart-label { display: block; font-size: calc(13px * var(--fleet-font-scale,1)); font-weight: 700; color: #7c4c12; margin-bottom: 4px; }
+.qc-smart-amount-wrap { flex: 0 0 240px; }
+.qc-smart-amount { display: block; width: 100%; height: 48px; padding: 0 12px; border: 1.5px solid #e0d0b8; border-radius: 10px; background: #fff; font: inherit; font-size: calc(22px * var(--fleet-font-scale,1)); font-weight: 800; color: #123B4F; text-align: center; box-sizing: border-box; }
+.qc-smart-amount:focus { border-color: #E86A17; outline: 2px solid rgba(232,106,23,.2); }
+.qc-smart-amount.has-error { border-color: #c0392b; outline: 2px solid rgba(192,57,43,.2); }
+.qc-smart-type-wrap { flex: 0 0 480px; min-width: 0; position: relative; }
+.qc-smart-type-box { display: flex; align-items: center; gap: 4px; height: 48px; padding: 0 10px; border: 1.5px solid #e0d0b8; border-radius: 10px; background: #fff; cursor: text; position: relative; }
+.qc-smart-type-box:focus-within, .qc-smart-type-box.is-open { border-color: #7c3fa0; outline: 2px solid rgba(124,63,160,.15); }
+.qc-smart-type-box.has-error { border-color: #c0392b; }
+.qc-smart-search-icon { flex: none; color: #9b8060; }
+.qc-smart-type-input { flex: 1 1 auto; min-width: 0; border: none; outline: none; background: transparent; font: inherit; font-size: calc(15px * var(--fleet-font-scale,1)); font-weight: 700; color: #123B4F; text-align: right; }
+.qc-smart-type-arrow { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border: none; background: transparent; color: #7c4c12; cursor: pointer; padding: 0; }
+.qc-smart-dropdown { position: absolute; top: calc(100% + 4px); right: 0; left: 0; width: 100%; z-index: 200; border: 1.5px solid #e0d0b8; border-radius: 12px; background: #fff; box-shadow: 0 8px 24px rgba(0,0,0,.12); overflow: hidden; max-height: 280px; overflow-y: auto; }
+.qc-smart-option { display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 12px; border: none; background: transparent; font: inherit; font-size: calc(13px * var(--fleet-font-scale,1)); font-weight: 700; cursor: pointer; text-align: right; color: #123B4F; box-sizing: border-box; }
+.qc-smart-option:hover { background: color-mix(in srgb, var(--exp-color,#e86a17) 10%, #fff); }
+.qc-smart-option.is-highlighted { background: color-mix(in srgb, var(--exp-color,#e86a17) 18%, #fff); outline: 2px solid color-mix(in srgb, var(--exp-color,#e86a17) 40%, transparent); outline-offset: -2px; }
+.qc-smart-option.is-selected { background: color-mix(in srgb, var(--exp-color,#e86a17) 15%, #fff); }
+.qc-smart-option-icon { flex: none; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--exp-color,#e86a17) 20%, #fff); color: var(--exp-color,#e86a17); }
+.qc-smart-option-short { font-weight: 800; color: var(--exp-color,#123B4F); }
+.qc-smart-option-full { flex: 1 1 auto; font-size: calc(11px * var(--fleet-font-scale,1)); font-weight: 500; color: #9b8060; }
+.qc-smart-option-badge { flex: none; padding: 1px 7px; border-radius: 999px; background: color-mix(in srgb, var(--exp-color,#e86a17) 90%, #000); color: #fff; font-size: calc(11px * var(--fleet-font-scale,1)); font-weight: 700; }
+.qc-smart-option-check { flex: none; color: var(--exp-color,#e86a17); }
+.qc-smart-other-input { width: 100%; margin-top: 4px; height: 36px; padding: 0 10px; border: 1.5px solid #e0d0b8; border-radius: 8px; font: inherit; font-size: calc(13px * var(--fleet-font-scale,1)); box-sizing: border-box; }
+.qc-smart-add-btn { flex: 0 0 170px; display: flex; align-items: center; justify-content: center; gap: 6px; height: 48px; padding: 0 16px; border: none; border-radius: 10px; background: #E86A17; color: #fff; font: inherit; font-size: calc(15px * var(--fleet-font-scale,1)); font-weight: 800; cursor: pointer; white-space: nowrap; box-shadow: 0 3px 10px rgba(232,106,23,.3); align-self: flex-end; }
+.qc-smart-add-btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+.qc-smart-add-btn:hover:not(:disabled) { filter: brightness(.92); }
+/* منطقة القائمة + الإجمالي */
+.qc-smart-list-area { flex: 1 1 auto; min-height: 0; display: flex; gap: 10px; direction: rtl; overflow: hidden; }
+.qc-smart-list { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; min-height: 0; overflow: hidden; }
+.qc-smart-list-title { flex: none; display: flex; align-items: center; gap: 6px; font-size: calc(12px * var(--fleet-font-scale,1)); font-weight: 800; color: #7c4c12; padding-bottom: 2px; border-bottom: 1px solid #eadfc8; }
+.qc-smart-rows { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; }
+.qc-smart-row { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 8px; background: color-mix(in srgb, var(--exp-color,#e86a17) 8%, #fff); border: 1px solid color-mix(in srgb, var(--exp-color,#e86a17) 25%, #fff); }
+.qc-smart-row-icon { flex: none; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--exp-color,#e86a17) 20%, #fff); color: var(--exp-color,#e86a17); }
+.qc-smart-row-label { flex: 1 1 auto; font-size: calc(13px * var(--fleet-font-scale,1)); font-weight: 700; color: var(--exp-color,#123B4F); }
+.qc-smart-row-amt { flex: none; font-size: calc(14px * var(--fleet-font-scale,1)); font-weight: 800; color: #123B4F; }
+.qc-smart-row-del { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border: none; border-radius: 6px; background: rgba(192,57,43,.08); color: #c0392b; cursor: pointer; padding: 0; }
+.qc-smart-row-del:hover { background: rgba(192,57,43,.18); }
+/* كارت الإجمالي */
+.qc-smart-summary { flex: 0 0 auto; width: 160px; display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border: 1px solid #eadfc8; border-radius: 12px; background: #fdeedd; align-self: flex-start; }
+.qc-smart-total-label, .qc-smart-count-label { font-size: calc(11px * var(--fleet-font-scale,1)); font-weight: 600; color: #9b8060; }
+.qc-smart-total-value { font-size: calc(22px * var(--fleet-font-scale,1)); font-weight: 900; color: #123B4F; direction: ltr; text-align: center; }
+.qc-smart-count-value { font-size: calc(18px * var(--fleet-font-scale,1)); font-weight: 800; color: #7c4c12; text-align: center; }
+.qc-smart-done-btn { margin-top: auto; height: 40px; border: none; border-radius: 10px; background: #E86A17; color: #fff; font: inherit; font-size: calc(14px * var(--fleet-font-scale,1)); font-weight: 800; cursor: pointer; }
+
+/* مصروف الوقود في القائمة المنسدلة */
+.qc-smart-option--fuel { background: #fff8f0; border-bottom: none; }
+.qc-smart-option--fuel:hover, .qc-smart-option--fuel.is-highlighted { background: rgba(232,106,23,.12); }
+.qc-smart-option--fuel.is-selected { background: rgba(232,106,23,.18); }
+.qc-smart-option-icon--fuel { background: rgba(232,106,23,.18); color: #E86A17; }
+.qc-smart-option-fuel-note { flex: 1 1 auto; font-size: calc(10px * var(--fleet-font-scale,1)); font-weight: 500; color: #E86A17; opacity: .8; white-space: nowrap; }
+.qc-smart-option-badge--fuel { background: #E86A17; }
+.qc-smart-divider { height: 1px; background: #eadfc8; margin: 2px 8px; }
+/* رسالة تأكيد الوقود */
+.qc-smart-confirm { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 8px; background: rgba(232,106,23,.12); color: #c76a15; font-size: calc(12px * var(--fleet-font-scale,1)); font-weight: 700; border: 1px solid rgba(232,106,23,.25); }
+
+/* ===== شريط بيانات الحركة في الإدخال الذكي ===== */
+.qc-smart-strip { flex: 0 0 auto; padding: 8px 10px; border: 1px solid #eadfc8; border-radius: 12px; background: #fdf8f0; margin-bottom: 4px; }
+.qc-strip-label { font-size: calc(13px * var(--fleet-font-scale,1)); font-weight: 800; color: #E86A17; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+.qc-strip-opt { font-size: calc(11px * var(--fleet-font-scale,1)); font-weight: 600; color: #7c4c12; opacity: .7; }
+.qc-strip-fields { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; direction: rtl; }
+.qc-strip-field { position: relative; display: flex; flex-direction: column; gap: 2px; }
+.qc-strip-field-label { display: flex; align-items: center; gap: 4px; font-size: calc(13px * var(--fleet-font-scale,1)); font-weight: 800; color: #5a3a10; white-space: nowrap; }
+.qc-strip-field-label svg { flex: none; width: 15px; height: 15px; color: #c76a15; }
+.qc-strip-input { width: 100%; height: 40px; padding: 0 8px; border: 1.5px solid #e0d0b8; border-radius: 8px; background: #fff; font: inherit; font-size: calc(15px * var(--fleet-font-scale,1)); font-weight: 700; color: #123B4F; box-sizing: border-box; text-align: center; }
+.qc-strip-input:focus { border-color: #E86A17; outline: 2px solid rgba(232,106,23,.18); }
+.qc-strip-drop { position: absolute; top: calc(100% + 3px); right: 0; left: 0; z-index: 300; border: 1.5px solid #e0d0b8; border-radius: 10px; background: #fff; box-shadow: 0 6px 20px rgba(0,0,0,.1); overflow: hidden; max-height: 200px; overflow-y: auto; }
+.qc-strip-drop-item { display: block; width: 100%; padding: 7px 10px; border: none; background: transparent; font: inherit; font-size: calc(12px * var(--fleet-font-scale,1)); font-weight: 600; color: #123B4F; text-align: right; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qc-strip-drop-item:hover { background: rgba(232,106,23,.08); }
 /* قسم 1: القائمة والإجمالي وتم (يسار - ضيق ~300px) */
 .qc-expense-list-section { flex: 1 1 auto; min-width: 250px; max-width: 300px; display: flex; flex-direction: column; gap: 6px; align-items: stretch; order: 3; min-height: 0; overflow: hidden; }
 .qc-expense-list { display: flex; flex-direction: column; gap: 3px; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(0,0,0,.1) transparent; }
@@ -3317,4 +3398,34 @@ html, body, #root {
     opacity: .4;
     cursor: not-allowed;
   }
+
+  /* ===== موبايل: مفتاح التبديل والإدخال الذكي ===== */
+  .qc-expense-mode-toggle { gap: 1px; padding: 2px; }
+  .qc-expense-mode-btn { height: 26px; padding: 0 8px; font-size: calc(11px * var(--fleet-font-scale,1)); gap: 3px; }
+  .qc-expense-mode-btn svg { width: 11px; height: 11px; }
+  /* الإدخال الذكي على التلفون: خانات تحت بعض */
+  .qc-smart-input-row { flex-direction: column; gap: 6px; align-items: stretch; }
+  .qc-smart-amount-wrap { flex: 0 0 auto; }
+  .qc-smart-amount { height: 52px; font-size: 16px !important; }
+  .qc-smart-type-box { height: 52px; }
+  .qc-smart-type-input { font-size: 16px !important; }
+  .qc-smart-add-btn { width: 100%; height: 48px; justify-content: center; }
+  /* القائمة + الإجمالي: عمودي */
+  .qc-smart-list-area { flex-direction: column; gap: 6px; }
+  .qc-smart-summary { flex: 0 0 auto; flex-direction: row; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 10px; }
+  .qc-smart-total-label, .qc-smart-count-label { flex: none; }
+  .qc-smart-total-value { font-size: calc(18px * var(--fleet-font-scale,1)); flex: none; }
+  .qc-smart-count-value { font-size: calc(14px * var(--fleet-font-scale,1)); flex: none; }
+  .qc-smart-done-btn { flex: 1 1 100%; margin-top: 0; height: 44px; }
+
+  /* شريط بيانات الحركة على التلفون: صفين 3 خانات */
+  .qc-smart-strip { padding: 6px 8px; }
+  .qc-strip-fields { grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .qc-strip-field-label { font-size: calc(12px * var(--fleet-font-scale,1)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .qc-strip-input { height: 44px; font-size: 16px !important; font-weight: 700; }
 }
+
+/* زر الإدخال الذكي في شريط التعبئة */
+.entries-smart-btn { background: #7c3fa0; color: #fff; gap: 5px; display: inline-flex; align-items: center; font-size: calc(13px * var(--fleet-font-scale,1)); font-weight: 700; border: none; padding: 0 12px; border-radius: 8px; white-space: nowrap; cursor: pointer; }
+.entries-smart-btn:hover { background: #6a338c; }
+.entries-smart-btn svg { flex: none; }

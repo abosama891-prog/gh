@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { onAuthStateChanged } from 'firebase/auth';
-import { Activity, ArrowRight, Bell, BusFront, CalendarDays, Calculator, Car, CarFront, CarTaxiFront, Check, CheckCheck, ChevronDown, ClipboardList, Disc, Download, Droplet, Droplets, Fuel, Gavel, Gauge, Home, KeyRound, LayoutDashboard, LogOut, MapPin, MapPinned, MoreHorizontal, MoreVertical, Palette, Pencil, Plus, PlusCircle, Receipt, RefreshCw, RotateCcw, Save, Settings, Siren, Trash2, TrendingDown, TrendingUp, Truck, Upload, Users, Utensils, Wrench } from 'lucide-react';
+import { Activity, ArrowRight, Bell, BusFront, CalendarDays, Calculator, Car, CarFront, CarTaxiFront, Check, CheckCheck, ChevronDown, ChevronUp, ClipboardList, Disc, Download, Droplet, Droplets, Fuel, Gavel, Gauge, Home, KeyRound, LayoutDashboard, LogOut, MapPin, MapPinned, MoreHorizontal, MoreVertical, Palette, Pencil, Plus, PlusCircle, Receipt, RefreshCw, RotateCcw, Save, Search, Settings, Siren, Sparkles, Trash2, TrendingDown, TrendingUp, Truck, Upload, Users, Utensils, Wrench } from 'lucide-react';
 import { addGuest, addManager, changeManagerPassword, deleteGuest as deleteGuestFromCloud, deleteManager as deleteManagerFromCloud, readAdmins, setGuestActive, setManagerActive, subscribeToFleetManagers, subscribeToFleetUsers, updateGuest, updateManager } from '../../services/fleetUserStore';
 import type { FleetGuest, FleetManager, FleetUser } from '../../services/fleetUserStore';
 import { firestore, isFirebaseConfigured } from '../../services/firebase';
@@ -1179,6 +1179,33 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
   const [quickVehicleSearch, setQuickVehicleSearch] = useState('');
   const [quickVehicleHighlight, setQuickVehicleHighlight] = useState(-1);
   
+  // --- وضع الإدخال الذكي للمصاريف ---
+  const [expenseInputMode, setExpenseInputMode] = useState<'manual'|'smart'>('manual');
+  const [smartTypeQuery, setSmartTypeQuery] = useState('');
+  const [smartTypeOpen, setSmartTypeOpen] = useState(false);
+  const [smartTypeHighlight, setSmartTypeHighlight] = useState(0);
+  const [smartSelectedType, setSmartSelectedType] = useState<keyof ExpenseBreakdown | null>(null);
+  const [smartOtherDraft, setSmartOtherDraft] = useState('');
+  const [smartAmountDraft, setSmartAmountDraft] = useState('');
+  const [smartAmountError, setSmartAmountError] = useState(false);
+  const [smartTypeError, setSmartTypeError] = useState(false);
+  const smartAmountRef = useRef<HTMLInputElement>(null);
+  const smartTypeInputRef = useRef<HTMLInputElement>(null);
+
+  // --- شريط بيانات الحركة في الإدخال الذكي ---
+  const [sbVehicleDraft, setSbVehicleDraft] = useState('');
+  const [sbVehicleOpen, setSbVehicleOpen] = useState(false);
+  const [sbVehicleHighlight, setSbVehicleHighlight] = useState(0);
+  const [sbDriverDraft, setSbDriverDraft] = useState('');
+  const [sbDriverHighlight, setSbDriverHighlight] = useState(0);
+  const [sbRouteHighlight, setSbRouteHighlight] = useState(0);
+  const smartDropRef = useRef<HTMLDivElement>(null);  const [sbDriverOpen, setSbDriverOpen] = useState(false);
+  const [sbRouteDraft, setSbRouteDraft] = useState('');
+  const [sbRouteOpen, setSbRouteOpen] = useState(false);
+  const [sbDateDraft, setSbDateDraft] = useState('');
+  const sbDocRef = useRef<HTMLInputElement>(null);
+  const sbOdoRef = useRef<HTMLInputElement>(null);
+
   // --- قائمة المصاريف ومبلغ الوقود ---
   const [quickExpensesMenuOpen, setQuickExpensesMenuOpen] = useState(false);
   const [quickExpenseType, setQuickExpenseType] = useState<keyof ExpenseBreakdown | null>(null);
@@ -1703,6 +1730,74 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
       setTimeout(() => quickVehicleInputRef.current?.focus(), 100);
     }
   }, [entryDialog, editingEntryId, entryMode]);
+
+  // --- منطق الإدخال الذكي للمصاريف ---
+  const [smartConfirmMsg, setSmartConfirmMsg] = useState('');
+
+  // اختيارات الذكي: مصروف الوقود أولاً ثم المصاريف
+  const SMART_FUEL_KEY = '__fuel__' as const;
+  type SmartTypeKey = keyof ExpenseBreakdown | typeof SMART_FUEL_KEY;
+
+  const normAr = (s: string) => s.trim().replace(/[أإآا]/g,'ا').replace(/[ةه]/g,'ه').replace(/[يى]/g,'ي').replace(/\s+/g,' ').toLowerCase();
+
+  const smartSuggestions = useMemo(() => {
+    const q = normAr(smartTypeQuery);
+    const fuelNorm = 'وقود مصروف الوقود';
+    const fuelMatch = !q || fuelNorm.includes(q);
+    const matches = expenseFields.filter(f =>
+      !q ||
+      normAr(f.shortLabel).includes(q) ||
+      normAr(f.label).includes(q)
+    );
+    // starts-with أولاً
+    const starts = matches.filter(f => normAr(f.shortLabel).startsWith(q) || normAr(f.label).startsWith(q));
+    const rest = matches.filter(f => !starts.includes(f));
+    const expenseMatches = [...starts, ...rest];
+    return { fuelMatch, expenseMatches };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [smartTypeQuery]);
+
+  const commitSmartExpense = useCallback(() => {
+    const amt = smartAmountDraft.trim();
+    const hasAmt = !!amt && (parseAmountExpression(amt) ?? 0) > 0;
+    const hasType = !!smartSelectedType;
+    if (!hasAmt) { setSmartAmountError(true); smartAmountRef.current?.focus(); return; }
+    if (!hasType) { setSmartTypeError(true); smartTypeInputRef.current?.focus(); return; }
+    setSmartAmountError(false); setSmartTypeError(false);
+    if ((smartSelectedType as string) === SMART_FUEL_KEY) {
+      if (!appendFuelAmountDirect(amt)) return;
+      setSmartConfirmMsg('تم تسجيل مبلغ الوقود ✓');
+    } else {
+      if (!appendExpenseAmountDirect(smartSelectedType as keyof ExpenseBreakdown, amt)) return;
+      setSmartConfirmMsg('');
+    }
+    setSmartAmountDraft('');
+    setSmartTypeQuery('');
+    setSmartSelectedType(null);
+    setSmartTypeOpen(false);
+    setSmartTypeHighlight(0);
+    window.setTimeout(() => { smartAmountRef.current?.focus(); smartAmountRef.current?.select(); }, 0);
+  }, [smartAmountDraft, smartSelectedType, appendExpenseAmountDirect, appendFuelAmountDirect]);
+
+  const selectSmartType = useCallback((key: SmartTypeKey) => {
+    setSmartSelectedType(key as keyof ExpenseBreakdown);
+    setSmartTypeQuery(key === SMART_FUEL_KEY ? 'مصروف الوقود' : (expenseFields.find(f => f.key === key)?.label ?? ''));
+    setSmartTypeOpen(false);
+    setSmartTypeHighlight(0);
+    setSmartTypeError(false);
+    // لو المبلغ موجود أضف مباشرة
+    window.setTimeout(() => {
+      const amt = smartAmountRef.current?.value?.trim();
+      const hasAmt = !!amt && (parseAmountExpression(amt) ?? 0) > 0;
+      if (hasAmt) {
+        // trigger commitSmartExpense via click equivalent
+        const btn = document.querySelector('.qc-smart-add-btn') as HTMLButtonElement | null;
+        btn?.click();
+      } else {
+        smartAmountRef.current?.focus();
+      }
+    }, 0);
+  }, []);
 
   // رفع قائمة المصاريف فوق الخلية لو قريبة من آخر الجدول
   useEffect(() => {
@@ -3287,6 +3382,15 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     setStartOdometerManuallySet(false);
     setStartOdometerEditError('');
     setEntryDialog(true);
+  };
+
+  const startSmartEntry = () => {
+    startEntry();
+    window.setTimeout(() => {
+      setExpenseInputMode('smart');
+      setQuickActiveCard('expenses');
+      window.setTimeout(() => smartAmountRef.current?.focus(), 80);
+    }, 50);
   };
 
   const clearEntryForm = () => {
@@ -5858,7 +5962,8 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
             </div>}
           </section>
           {canEditFleet && <div className="fleet-detail-column-tools">
-            <div className="entries-column-picker">
+            {canEditFleet && <button className="fleet-button entries-smart-btn fleet-icon-button" type="button" aria-label="إدخال ذكي" title="إدخال ذكي" onClick={() => startSmartEntry()}><Sparkles size={16} aria-hidden="true" />إدخال ذكي</button>}
+          <div className="entries-column-picker">
               <button type="button" className="fleet-button fleet-button-light entries-column-toggle" aria-expanded={isDetailColumnsPanelOpen} onClick={() => setIsDetailColumnsPanelOpen((open) => !open)}>
                 <span aria-hidden="true">✓</span> الأعمدة
               </button>
@@ -6041,6 +6146,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
             setIsDriverSettlementOpen(true);
           }}><ClipboardList size={18} aria-hidden="true" /></button>
           <button className="fleet-button fleet-button-light fleet-icon-button" type="button" aria-label="تصدير Excel" title="تصدير Excel" onClick={() => void exportExcel()}><svg className="excel-export-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2.75h9l5 5v13.5H5z" fill="#fff" stroke="#217346" strokeWidth="1.5" strokeLinejoin="round" /><path d="M14 2.75v5h5" fill="#d9f0e2" stroke="#217346" strokeWidth="1.5" strokeLinejoin="round" /><path d="M2 8h11v12H2z" rx="1.5" fill="#217346" /><path d="m5 11 5 6m0-6-5 6" fill="none" stroke="#fff" strokeWidth="1.7" strokeLinecap="round" /></svg></button>
+          {canEditFleet && <button className="fleet-button entries-smart-btn fleet-icon-button" type="button" aria-label="إدخال ذكي" title="إدخال ذكي" onClick={() => startSmartEntry()}><Sparkles size={16} aria-hidden="true" />إدخال ذكي</button>}
           <div className="entries-column-picker">
             <button
               className="fleet-button fleet-button-light entries-column-toggle"
@@ -6510,20 +6616,25 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                 <div className="qc-expense-panel" key="qc-expenses-editor" onKeyDown={e=>{
                   if(e.ctrlKey&&e.key==='Enter'){
                     e.preventDefault();
-                    let committed=false;
-                    if(quickExpenseAmountDraft.trim()){
-                      if(!commitQuickExpenseAmount())return;
-                      committed=true;
-                    }
+                    if(expenseInputMode==='smart'&&smartAmountDraft.trim()&&smartSelectedType){commitSmartExpense();}
+                    else if(expenseInputMode==='manual'&&quickExpenseAmountDraft.trim()){if(!commitQuickExpenseAmount())return;}
+                    const committed=false;
                     const fakeEvent={currentTarget:e.currentTarget}as unknown as React.KeyboardEvent<HTMLDivElement>;
                     saveFromQuickTable(fakeEvent,committed);
                   }
                 }}>
                   <div className="qc-expense-panel-head">
+                    <span className="qc-expense-panel-title-group">
+                      <span className="qc-expense-panel-title">المصاريف</span>
+                      <div className="qc-expense-mode-toggle">
+                        <button type="button" className={['qc-expense-mode-btn','qc-expense-mode-manual',expenseInputMode==='manual'?'is-active':''].filter(Boolean).join(' ')} onClick={()=>setExpenseInputMode('manual')}><Pencil size={13} aria-hidden="true"/>إدخال يدوي</button>
+                        <button type="button" className={['qc-expense-mode-btn','qc-expense-mode-smart',expenseInputMode==='smart'?'is-active':''].filter(Boolean).join(' ')} onClick={()=>{setExpenseInputMode('smart');window.setTimeout(()=>smartAmountRef.current?.focus(),50);}}><Sparkles size={13} aria-hidden="true"/>إدخال ذكي</button>
+                      </div>
+                    </span>
                     <button type="button" className="qc-expense-close" aria-label="إغلاق محرر المصاريف" onClick={()=>{quickExpenseSnapshotRef.current=null;setQuickActiveCard(null);setQuickCellError('');setQcCardsCollapsed(false);}}>×</button>
-                    <span className="qc-expense-panel-title">المصاريف</span>
                   </div>
                   {quickCellError&&<div className="qc-editor-error">{quickCellError}</div>}
+                  {expenseInputMode==='manual'&&(
                   <div className="qc-expense-body3">
                     {/* قسم 1: القائمة والإجمالي وتم (يسار) */}
                     <div className="qc-expense-list-section">
@@ -6589,6 +6700,267 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                       <QuickNumpad onKey={expNp.press} onBackspace={expNp.backspace} onClear={expNp.clear} onCommit={()=>{commitQuickExpenseAmount();window.setTimeout(()=>quickExpenseAmountInputRef.current?.focus(),0);}} dotLabel="." commitLabel="إضافة المبلغ" commitDisabled={!quickExpenseType||!quickExpenseAmountDraft.trim()}/>
                     </div>
                   </div>
+                  )}
+                  {expenseInputMode==='smart'&&(()=>{
+                    const isOther=smartSelectedType==='other';
+                    return(
+                    <div className="qc-smart-body">
+                      {/* شريط بيانات الحركة */}
+                      {(()=>{
+                        const vehicle=data.vehicles.find(v=>v.id===entryForm.vehicleId);
+                        const sbVehicleMatches=filterVehicles(sbVehicleDraft,data.vehicles);
+                        const sbDriverList=sbDriverDraft.length>=1?allDrivers.filter(s=>matchesArabic(s,sbDriverDraft)):allDrivers;
+                        const sbRouteList=sbRouteDraft.length>=1?allRoutes.filter(s=>matchesArabic(s,sbRouteDraft)):allRoutes;
+                        const commitSbDate=()=>{
+                          const iso=parseEntryDateInput(sbDateDraft.trim());
+                          if(iso)setEntryForm(c=>({...c,date:formatEntryDateInput(iso)}));
+                          else if(!sbDateDraft.trim())setEntryForm(c=>({...c,date:''}));
+                        };
+                        return(
+                        <div className="qc-smart-strip">
+                          <div className="qc-strip-label">بيانات الحركة <span className="qc-strip-opt">اختياري</span></div>
+                          <div className="qc-strip-fields">
+                            {/* السيارة */}
+                            <div className="qc-strip-field" style={{position:'relative'}}>
+                              <div className="qc-strip-field-label"><Car size={12}/> السيارة</div>
+                              <input type="search" className="qc-strip-input" value={sbVehicleDraft||(sbVehicleOpen?'':vehicle?.plate||'')} placeholder="اللوحة أو الاسم"
+                                onChange={e=>{setSbVehicleDraft(e.target.value);setSbVehicleOpen(true);setSbVehicleHighlight(0);}}
+                                onFocus={()=>{setSbVehicleDraft('');setSbVehicleOpen(true);setSbVehicleHighlight(0);}}
+                                onBlur={()=>window.setTimeout(()=>setSbVehicleOpen(false),150)}
+                                onKeyDown={e=>{
+                                  const list=sbVehicleMatches.slice(0,8);
+                                  if(e.key==='ArrowDown'){e.preventDefault();setSbVehicleHighlight(h=>h>=list.length-1?0:h+1);setSbVehicleOpen(true);}
+                                  else if(e.key==='ArrowUp'){e.preventDefault();setSbVehicleHighlight(h=>h<=0?list.length-1:h-1);}
+                                  else if(e.key==='Enter'){e.preventDefault();const v=list[sbVehicleHighlight];if(v){selectEntryVehicle(v.id);setSbVehicleDraft('');setSbVehicleOpen(false);}else if(list.length===1){selectEntryVehicle(list[0].id);setSbVehicleDraft('');setSbVehicleOpen(false);}}
+                                  else if(e.key==='Escape'){setSbVehicleOpen(false);setSbVehicleDraft('');}
+                                }}
+                              />
+                              {sbVehicleOpen&&sbVehicleMatches.length>0&&(
+                                <div className="qc-strip-drop">
+                                  {sbVehicleMatches.slice(0,8).map((v,i)=>(
+                                    <button type="button" key={v.id} className={['qc-strip-drop-item',i===sbVehicleHighlight?'is-highlighted':''].filter(Boolean).join(' ')} onMouseDown={e=>e.preventDefault()} onClick={()=>{selectEntryVehicle(v.id);setSbVehicleDraft('');setSbVehicleOpen(false);}}>
+                                      <span dir="ltr">{v.plate}</span> · {v.name}
+                                    </button>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                            {/* السائق */}
+                            <div className="qc-strip-field" style={{position:'relative'}}>
+                              <div className="qc-strip-field-label"><Truck size={12}/> السائق</div>
+                              <input type="text" className="qc-strip-input" value={sbDriverOpen?sbDriverDraft:entryForm.driver} placeholder="اسم السائق"
+                                onChange={e=>{setSbDriverDraft(e.target.value);setSbDriverOpen(true);setSbDriverHighlight(0);}}
+                                onFocus={()=>{setSbDriverDraft(entryForm.driver);setSbDriverOpen(true);setSbDriverHighlight(0);}}
+                                onBlur={()=>window.setTimeout(()=>{setSbDriverOpen(false);setSbDriverDraft('');},150)}
+                                onKeyDown={e=>{
+                                  const list=sbDriverList.slice(0,8);
+                                  if(e.key==='ArrowDown'){e.preventDefault();setSbDriverHighlight(h=>h>=list.length-1?0:h+1);setSbDriverOpen(true);}
+                                  else if(e.key==='ArrowUp'){e.preventDefault();setSbDriverHighlight(h=>h<=0?list.length-1:h-1);}
+                                  else if(e.key==='Enter'){e.preventDefault();const s=list[sbDriverHighlight];if(s){setEntryForm(c=>({...c,driver:s}));setSbDriverOpen(false);setSbDriverDraft('');}else{const val=sbDriverDraft.trim();if(val)setEntryForm(c=>({...c,driver:val}));setSbDriverOpen(false);setSbDriverDraft('');}}
+                                  else if(e.key==='Escape'){setSbDriverOpen(false);setSbDriverDraft('');}
+                                }}
+                              />
+                              {sbDriverOpen&&sbDriverList.length>0&&(
+                                <div className="qc-strip-drop">
+                                  {sbDriverList.slice(0,8).map((s,i)=>(
+                                    <button type="button" key={s} className={['qc-strip-drop-item',i===sbDriverHighlight?'is-highlighted':''].filter(Boolean).join(' ')} onMouseDown={e=>e.preventDefault()} onClick={()=>{setEntryForm(c=>({...c,driver:s}));setSbDriverOpen(false);setSbDriverDraft('');}}>
+                                      {s}
+                                    </button>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                            {/* خط السير */}
+                            <div className="qc-strip-field" style={{position:'relative'}}>
+                              <div className="qc-strip-field-label"><MapPinned size={12}/> خط السير</div>
+                              <input type="text" className="qc-strip-input" value={sbRouteOpen?sbRouteDraft:entryForm.route} placeholder="خط السير"
+                                onChange={e=>{setSbRouteDraft(e.target.value);setSbRouteOpen(true);setSbRouteHighlight(0);}}
+                                onFocus={()=>{setSbRouteDraft(entryForm.route);setSbRouteOpen(true);setSbRouteHighlight(0);}}
+                                onBlur={()=>window.setTimeout(()=>{setSbRouteOpen(false);setSbRouteDraft('');},150)}
+                                onKeyDown={e=>{
+                                  const list=sbRouteList.slice(0,8);
+                                  if(e.key==='ArrowDown'){e.preventDefault();setSbRouteHighlight(h=>h>=list.length-1?0:h+1);setSbRouteOpen(true);}
+                                  else if(e.key==='ArrowUp'){e.preventDefault();setSbRouteHighlight(h=>h<=0?list.length-1:h-1);}
+                                  else if(e.key==='Enter'){e.preventDefault();const s=list[sbRouteHighlight];if(s){setEntryForm(c=>({...c,route:s}));setSbRouteOpen(false);setSbRouteDraft('');}else{const val=sbRouteDraft.trim();if(val)setEntryForm(c=>({...c,route:val}));setSbRouteOpen(false);setSbRouteDraft('');}}
+                                  else if(e.key==='Escape'){setSbRouteOpen(false);setSbRouteDraft('');}
+                                }}
+                              />
+                              {sbRouteOpen&&sbRouteList.length>0&&(
+                                <div className="qc-strip-drop">
+                                  {sbRouteList.slice(0,8).map((s,i)=>(
+                                    <button type="button" key={s} className={['qc-strip-drop-item',i===sbRouteHighlight?'is-highlighted':''].filter(Boolean).join(' ')} onMouseDown={e=>e.preventDefault()} onClick={()=>{setEntryForm(c=>({...c,route:s}));setSbRouteOpen(false);setSbRouteDraft('');}}>
+                                      {s}
+                                    </button>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                            {/* التاريخ */}
+                            <div className="qc-strip-field">
+                              <div className="qc-strip-field-label"><CalendarDays size={12}/> التاريخ</div>
+                              <input type="text" className="qc-strip-input" value={sbDateDraft||entryForm.date} placeholder="يوم/شهر/سنة"
+                                onChange={e=>setSbDateDraft(e.target.value)}
+                                onFocus={e=>{setSbDateDraft(entryForm.date);e.currentTarget.select();}}
+                                onBlur={()=>{commitSbDate();setSbDateDraft('');}}
+                                onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();commitSbDate();setSbDateDraft('');sbDocRef.current?.focus();}else if(e.key==='Escape'){setSbDateDraft('');}}}
+                              />
+                            </div>
+                            {/* رقم المستند */}
+                            <div className="qc-strip-field">
+                              <div className="qc-strip-field-label"><ClipboardList size={12}/> رقم المستند</div>
+                              <input ref={sbDocRef} type="text" className="qc-strip-input" value={entryForm.documentNumber} placeholder="رقم المستند"
+                                onChange={e=>setEntryForm(c=>({...c,documentNumber:e.target.value}))}
+                                onFocus={e=>e.currentTarget.select()}
+                                onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();sbOdoRef.current?.focus();}}}
+                              />
+                            </div>
+                            {/* القراءة الحالية */}
+                            <div className="qc-strip-field">
+                              <div className="qc-strip-field-label"><Gauge size={12}/> القراءة الحالية</div>
+                              <input ref={sbOdoRef} type="text" inputMode="numeric" className="qc-strip-input" value={quickCurrentOdometerDraft||entryForm.currentOdometer||''} placeholder={entryForm.startOdometer||'القراءة'}
+                                onChange={e=>{setQuickCurrentOdometerDraft(e.target.value);}}
+                                onFocus={e=>{setQuickCurrentOdometerDraft(entryForm.currentOdometer?String(entryForm.currentOdometer):'');e.currentTarget.select();}}
+                                onBlur={()=>{commitQuickCurrentOdometer();}}
+                                onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();commitQuickCurrentOdometer();smartAmountRef.current?.focus();}else if(e.key==='Escape'){setQuickCurrentOdometerDraft('');}}}
+                              />
+                            </div>
+                          </div>
+                        </div>);
+                      })()}
+                      {/* صف الإدخال */}
+                      <div className="qc-smart-input-row">
+                        <div className="qc-smart-amount-wrap">
+                          <label className="qc-smart-label">المبلغ</label>
+                          <input ref={smartAmountRef} type="text" inputMode="decimal" enterKeyHint="done"
+                            className={['qc-smart-amount',smartAmountError?'has-error':''].filter(Boolean).join(' ')}
+                            value={smartAmountDraft} placeholder="أدخل المبلغ"
+                            onChange={e=>{setSmartAmountDraft(e.target.value);setSmartAmountError(false);}}
+                            onFocus={e=>e.currentTarget.select()}
+                            onKeyDown={e=>{
+                              if((e.key==='Enter'||e.key==='Tab')&&!e.ctrlKey){
+                                e.preventDefault();
+                                setSmartTypeOpen(true);
+                                setSmartTypeHighlight(0);
+                                window.setTimeout(()=>smartTypeInputRef.current?.focus(),0);
+                              }
+                            }}
+                          />
+                        </div>
+                        <div className="qc-smart-type-wrap">
+                          <label className="qc-smart-label">نوع المصروف</label>
+                          <div className={['qc-smart-type-box',smartTypeError?'has-error':'',smartTypeOpen?'is-open':''].filter(Boolean).join(' ')}>
+                            <Search size={15} className="qc-smart-search-icon" aria-hidden="true"/>
+                            <input ref={smartTypeInputRef} type="text" className="qc-smart-type-input"
+                              placeholder="ابحث أو اختر..."
+                              value={smartTypeQuery}
+                              onFocus={()=>{setSmartTypeOpen(true);setSmartTypeHighlight(0);}}
+                              onBlur={()=>window.setTimeout(()=>setSmartTypeOpen(false),200)}
+                              onChange={e=>{
+                                const v=e.target.value;
+                                setSmartTypeQuery(v);setSmartSelectedType(null);setSmartTypeOpen(true);setSmartTypeHighlight(0);setSmartTypeError(false);
+                              }}
+                              onKeyDown={e=>{
+                                const totalCount=(smartSuggestions.fuelMatch?1:0)+smartSuggestions.expenseMatches.length;
+                                if(e.key==='ArrowDown'){
+                                  e.preventDefault();
+                                  setSmartTypeHighlight(h=>{const n=h>=totalCount-1?0:h+1;window.setTimeout(()=>{const el=smartDropRef.current?.querySelector(`[data-idx="${n}"]`) as HTMLElement|null;el?.scrollIntoView({block:'nearest'});},0);return n;});
+                                  setSmartTypeOpen(true);
+                                }else if(e.key==='ArrowUp'){
+                                  e.preventDefault();
+                                  setSmartTypeHighlight(h=>{const n=h<=0?totalCount-1:h-1;window.setTimeout(()=>{const el=smartDropRef.current?.querySelector(`[data-idx="${n}"]`) as HTMLElement|null;el?.scrollIntoView({block:'nearest'});},0);return n;});
+                                }else if(e.key==='Enter'){
+                                  e.preventDefault();
+                                  if(smartTypeOpen&&totalCount>0){
+                                    if(smartSuggestions.fuelMatch){
+                                      if(smartTypeHighlight===0){selectSmartType(SMART_FUEL_KEY);}
+                                      else{const f=smartSuggestions.expenseMatches[smartTypeHighlight-1];if(f)selectSmartType(f.key);}
+                                    }else{const f=smartSuggestions.expenseMatches[smartTypeHighlight];if(f)selectSmartType(f.key);}
+                                  }else if(!smartTypeOpen){setSmartTypeOpen(true);}
+                                }else if(e.key==='Escape'){setSmartTypeOpen(false);}
+                              }}
+                            />
+                            <button type="button" className="qc-smart-type-arrow" tabIndex={-1}
+                              onClick={()=>{setSmartTypeOpen(o=>!o);setSmartTypeHighlight(0);window.setTimeout(()=>smartTypeInputRef.current?.focus(),0);}}>
+                              {smartTypeOpen?<ChevronUp size={14}/>:<ChevronDown size={14}/>}
+                            </button>
+                            {smartTypeOpen&&(smartSuggestions.fuelMatch||smartSuggestions.expenseMatches.length>0)&&(()=>{
+                              const fuelTotal=parseAmountExpression(entryForm.fuelActualValue);
+                              const fuelHasAmt=fuelTotal!==null&&fuelTotal>0;
+                              let idx=0;
+                              return(
+                              <div ref={smartDropRef} className="qc-smart-dropdown">
+                                {smartSuggestions.fuelMatch&&(()=>{const i=idx++;return(
+                                  <button type="button" key="__fuel__" data-idx={i}
+                                    className={['qc-smart-option','qc-smart-option--fuel',i===smartTypeHighlight?'is-highlighted':'',(smartSelectedType as string)===SMART_FUEL_KEY?'is-selected':''].filter(Boolean).join(' ')}
+                                    onMouseDown={e=>e.preventDefault()}
+                                    onClick={()=>selectSmartType(SMART_FUEL_KEY)}>
+                                    <span className="qc-smart-option-icon qc-smart-option-icon--fuel"><Fuel size={16} strokeWidth={2}/></span>
+                                    <span className="qc-smart-option-short">مصروف الوقود</span>
+                                    <span className="qc-smart-option-fuel-note">يُسجَّل في كارت الوقود</span>
+                                    {fuelHasAmt&&<span className="qc-smart-option-badge qc-smart-option-badge--fuel" dir="ltr">{numberFormat.format(fuelTotal!)}</span>}
+                                    {(smartSelectedType as string)===SMART_FUEL_KEY&&<Check size={13} className="qc-smart-option-check"/>}
+                                  </button>);
+                                })()}
+                                {smartSuggestions.fuelMatch&&smartSuggestions.expenseMatches.length>0&&<div className="qc-smart-divider"/>}
+                                {smartSuggestions.expenseMatches.map((f)=>{
+                                  const i=idx++;
+                                  const Icon=qcExpenseIcons[f.key];
+                                  const ft=parseAmountExpression(entryForm.expenses[f.key]);
+                                  const hasAmt=ft!==null&&ft>0;
+                                  return(
+                                  <button type="button" key={f.key} data-idx={i}
+                                    className={['qc-smart-option',i===smartTypeHighlight?'is-highlighted':'',smartSelectedType===f.key?'is-selected':''].filter(Boolean).join(' ')}
+                                    style={{'--exp-color':f.color} as React.CSSProperties}
+                                    onMouseDown={e=>e.preventDefault()}
+                                    onClick={()=>selectSmartType(f.key)}>
+                                    <span className="qc-smart-option-icon"><Icon size={16} strokeWidth={2}/></span>
+                                    <span className="qc-smart-option-short">{f.shortLabel}</span>
+                                    {f.label!==f.shortLabel&&<span className="qc-smart-option-full">{f.label}</span>}
+                                    {hasAmt&&<span className="qc-smart-option-badge" dir="ltr">{numberFormat.format(ft!)}</span>}
+                                    {smartSelectedType===f.key&&<Check size={13} className="qc-smart-option-check"/>}
+                                  </button>);
+                                })}
+                              </div>);
+                            })()}
+                          </div>
+                          {isOther&&smartSelectedType==='other'&&(
+                            <input type="text" className="qc-smart-other-input" placeholder="اسم المصروف" value={smartOtherDraft} onChange={e=>setSmartOtherDraft(e.target.value)} autoFocus/>
+                          )}
+                        </div>
+                        <button type="button" className="qc-smart-add-btn" onClick={commitSmartExpense} disabled={!smartAmountDraft.trim()||!smartSelectedType}>
+                          <Plus size={18} aria-hidden="true"/>إضافة
+                        </button>
+                      </div>
+                      {smartConfirmMsg&&<div className="qc-smart-confirm">{smartConfirmMsg}</div>}
+                      {/* قائمة البنود + إجمالي + تم */}
+                      <div className="qc-smart-list-area">
+                        <div className="qc-smart-list">
+                          <div className="qc-smart-list-title"><span>البنود المضافة</span></div>
+                          <div className="qc-smart-rows">
+                            {amountRows.length===0&&<div className="qc-expense-empty">لا توجد مصاريف</div>}
+                            {amountRows.map(({field,amt,idx})=>{
+                              const Icon=qcExpenseIcons[field.key];
+                              return(
+                              <div className="qc-smart-row" key={field.key+'-'+idx} style={{'--exp-color':field.color} as React.CSSProperties}>
+                                <span className="qc-smart-row-icon"><Icon size={15} strokeWidth={2}/></span>
+                                <span className="qc-smart-row-label">{field.shortLabel}</span>
+                                <span className="qc-smart-row-amt" dir="ltr">{amt}</span>
+                                <button type="button" className="qc-smart-row-del" aria-label={'حذف '+amt} onClick={()=>removeExpenseAmount(field.key,idx)}><Trash2 size={13}/></button>
+                              </div>);
+                            })}
+                          </div>
+                        </div>
+                        <div className="qc-smart-summary">
+                          <div className="qc-smart-total-label">إجمالي المصاريف</div>
+                          <div className="qc-smart-total-value" dir="ltr">{numberFormat.format(grandTotal)}</div>
+                          <div className="qc-smart-count-label">عدد البنود</div>
+                          <div className="qc-smart-count-value">{amountRows.length}</div>
+                          <button type="button" className="qc-smart-done-btn" onClick={()=>{quickExpenseSnapshotRef.current=null;setQuickActiveCard(null);setQcCardsCollapsed(false);advanceToNextCard('expenses');}}>تم</button>
+                        </div>
+                      </div>
+                    </div>
+                    );
+                  })()}
                 </div>
                 );
               })()}
