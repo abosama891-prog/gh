@@ -6304,7 +6304,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
               })()}
               {quickActiveCard&&quickActiveCard==='vehicle'&&(()=>{
                 return(
-                  <div className="qc-editor">
+                  <div className="qc-editor qc-vehicle-select">
                     <div className="qc-editor-header"><span className="qc-editor-title">السيارة</span><span className="qc-editor-hint">ابحث برقم اللوحة أو الاسم</span></div>
                     {quickCellError&&<div className="qc-editor-error">{quickCellError}</div>}
                     <div className="qc-editor-row">
@@ -6314,7 +6314,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                           else if(e.key==='Escape'){e.preventDefault();setQuickActiveCard(null);setQuickCellError('');}
                         }}/>
                     </div>
-                    <div className="qc-vehicle-results">
+                    <div className="qc-vehicle-results qc-vehicle-chips">
                       {qcVehicleMatches.length===0
                         ? <div className="qc-vehicle-empty">{quickVehicleSearch.trim()?'لا توجد سيارات مطابقة للبحث':'اكتب للبحث عن سيارة'}</div>
                         : qcVehicleMatches.map(vehicle=>(
@@ -6363,7 +6363,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                     <div className="qc-date-body">
                       <div className="qc-date-left">
                         <div className="qc-date-input-row">
-                          <input ref={quickEditorInputRef} type="text" inputMode="none" className="qc-editor-input" value={quickDateDraft} onChange={e=>{setQuickDateDraft(e.target.value);const p=parseEntryDateInput(e.target.value);if(p){const y=parseInt(p.slice(0,4)),m=parseInt(p.slice(5,7));setCalendarViewMonth({year:y,month:m});}}} onFocus={e=>e.currentTarget.select()} placeholder="يوم/شهر/سنة"
+                          <input ref={quickEditorInputRef} type="text" inputMode="decimal" enterKeyHint="next" className="qc-editor-input" value={quickDateDraft} onChange={e=>{setQuickDateDraft(e.target.value);const p=parseEntryDateInput(e.target.value);if(p){const y=parseInt(p.slice(0,4)),m=parseInt(p.slice(5,7));setCalendarViewMonth({year:y,month:m});}}} onFocus={e=>e.currentTarget.select()} placeholder="يوم/شهر/سنة"
                             onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();if(commitEditorDraft('date'))advanceToNextCard('date');}else if(e.key==='Escape'){e.preventDefault();setQuickActiveCard(null);setQuickCellError('');}}}/>
                           <button type="button" className="qc-editor-commit" onClick={()=>{if(commitEditorDraft('date'))advanceToNextCard('date');}}>◄ تثبيت وانتقال</button>
                           <button type="button" className="qc-editor-cancel" onClick={()=>{setQuickActiveCard(null);setQuickCellError('');}}>إلغاء</button>
@@ -6397,14 +6397,14 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                     <div className="qc-editor-header"><span className="qc-editor-title">{lbl[quickActiveCard]}</span>{hint[quickActiveCard]&&<span className={'qc-editor-hint'+(isO?' qc-editor-hint-strong':'')}>{hint[quickActiveCard]}</span>}</div>
                     {quickCellError&&<div className="qc-editor-error">{quickCellError}</div>}
                                         <div className="qc-editor-row">
-                      <input ref={quickEditorInputRef} type="text" inputMode={numericCard?'none':'text'} className={'qc-editor-input'+(isO?' qc-editor-input--odometer':'')} value={dv} onChange={e=>sd(e.target.value)} onFocus={e=>e.currentTarget.select()} placeholder={lbl[quickActiveCard]}
+                      <input ref={quickEditorInputRef} type="text" inputMode={numericCard?'numeric':'text'} enterKeyHint="next" className={'qc-editor-input'+(isO?' qc-editor-input--odometer':'')} value={dv} onChange={e=>sd(e.target.value)} onFocus={e=>e.currentTarget.select()} placeholder={lbl[quickActiveCard]}
                         onKeyDown={e=>{
                           if(e.key==='Enter'){e.preventDefault();if(commitEditorDraft(quickActiveCard))advanceToNextCard(quickActiveCard);}
                           else if(e.key==='Escape'){e.preventDefault();setQuickActiveCard(null);setQuickCellError('');}
                         }}/>
                       {!numericCard&&<button type="button" className="qc-editor-commit" onClick={()=>{if(commitEditorDraft(quickActiveCard))advanceToNextCard(quickActiveCard);}}>تثبيت</button>}
                       <button type="button" className="qc-editor-cancel" onClick={()=>{setQuickActiveCard(null);setQuickCellError('');}}>إلغاء</button>
-                      {numericCard&&(()=>{const np=makeQuickNumpad({getInput:()=>quickEditorInputRef.current,getValue:()=>dv,setValue:(v)=>sd(v)});return <QuickNumpad onKey={np.press} onBackspace={np.backspace} onClear={np.clear} onCommit={()=>{if(commitEditorDraft(quickActiveCard))advanceToNextCard(quickActiveCard);}} dotLabel="."/>;})()}
+                      {numericCard&&(()=>{const np=makeQuickNumpad({getInput:()=>quickEditorInputRef.current,getValue:()=>dv,setValue:(v)=>sd(v)});return <><QuickNumpad onKey={np.press} onBackspace={np.backspace} onClear={np.clear} onCommit={()=>{if(commitEditorDraft(quickActiveCard))advanceToNextCard(quickActiveCard);}} dotLabel="."/><button type="button" className="qc-editor-commit qc-editor-commit-mobile" onClick={()=>{if(commitEditorDraft(quickActiveCard))advanceToNextCard(quickActiveCard);}}>تثبيت وانتقل</button></>;})()}
                     </div>
                   </div>
                 );
@@ -6477,16 +6477,19 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                 const fuelHasDraft=quickFuelAmountDraft.trim()!==''&&(parseFloat(quickFuelAmountDraft)||0)>0;
                 const goToExpenses=()=>{if(quickFuelAmountDraft.trim())commitQuickFuelAmount();openCard('expenses');};
                 return(
-                <div className="qc-editor" key="qc-fuel-editor">
+                <div className="qc-editor qc-fuel-editor" key="qc-fuel-editor">
                   <div className="qc-editor-header"><span className="qc-editor-title">مصروف الوقود</span><span className="qc-editor-hint">اكتب المبلغ واضغط إضافة</span></div>
                   {quickCellError&&<div className="qc-editor-error">{quickCellError}</div>}
                   <div className="qc-editor-row">
-                    <input ref={quickFuelInputRef} type="text" inputMode="none" className="qc-editor-input" value={quickFuelAmountDraft} onChange={e=>{setQuickFuelAmountDraft(e.target.value);setQuickCellError('');}} placeholder="مبلغ بالجنيه"
+                    <input ref={quickFuelInputRef} type="text" inputMode="decimal" enterKeyHint="next" className="qc-editor-input" value={quickFuelAmountDraft} onChange={e=>{setQuickFuelAmountDraft(e.target.value);setQuickCellError('');}} placeholder="مبلغ بالجنيه"
                       onKeyDown={e=>{
                         if(e.key==='Enter'){e.preventDefault();commitQuickFuelAmount();window.setTimeout(()=>{const el=quickFuelInputRef.current;if(el){el.focus();el.select();}},0);}
                         else if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();if(quickFuelAmountDraft.trim()){commitQuickFuelAmount();}goToExpenses();}
                       }}/>
                     <button type="button" className="qc-editor-cancel" onClick={()=>{setQuickActiveCard(null);setQuickCellError('');}}>إلغاء</button>
+                    <div className="qc-fuel-add-mobile">
+                      <button type="button" disabled={!fuelHasDraft} onClick={()=>{commitQuickFuelAmount();window.setTimeout(()=>{const el=quickFuelInputRef.current;if(el){el.focus();el.select();}},0);}}>إضافة</button>
+                    </div>
                     <QuickNumpad onKey={fuelNp.press} onBackspace={fuelNp.backspace} onClear={fuelNp.clear} onCommit={()=>{commitQuickFuelAmount();window.setTimeout(()=>{const el=quickFuelInputRef.current;if(el){el.focus();el.select();}},0);}} dotLabel="." commitLabel="إضافة" commitDisabled={!fuelHasDraft}/>
                     <button type="button" className="qc-fuel-next-btn" onClick={goToExpenses}>المصاريف ←</button>
                   </div>
@@ -6574,10 +6577,15 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                     {/* قسم 3: الحاسبة (يمين) */}
                     <div className="qc-expense-calc">
                       <div className="qc-expense-calc-label" style={quickExpenseType?({'color': expenseFields.find(f=>f.key===quickExpenseType)?.color} as React.CSSProperties):undefined}>{quickExpenseType?(()=>{const LblIcon=qcExpenseIcons[quickExpenseType];return(<><span className="qc-expense-tile2-icon"><LblIcon size={16} strokeWidth={2}/></span>{expenseFields.find(f=>f.key===quickExpenseType)?.shortLabel}</>);})():'اختر نوعًا'}</div>
-                      <input ref={quickExpenseAmountInputRef} type="text" inputMode="none" className="qc-expense-amount-input" value={quickExpenseAmountDraft} disabled={!quickExpenseType} placeholder="مبلغ" onChange={e=>{setQuickExpenseAmountDraft(e.target.value);setQuickCellError('');}} onKeyDown={e=>{
-                        if(e.key==='Enter'&&!e.ctrlKey){e.preventDefault();commitQuickExpenseAmount();window.setTimeout(()=>quickExpenseAmountInputRef.current?.focus(),0);}
-                        else if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();handleExpenseArrowKey(e.key as 'ArrowUp'|'ArrowDown'|'ArrowLeft'|'ArrowRight');}
-                      }}/>
+                      <div className="qc-expense-input-row">
+                        <input ref={quickExpenseAmountInputRef} type="text" inputMode="decimal" enterKeyHint="done" className="qc-expense-amount-input" value={quickExpenseAmountDraft} disabled={!quickExpenseType} placeholder="مبلغ" onChange={e=>{setQuickExpenseAmountDraft(e.target.value);setQuickCellError('');}} onKeyDown={e=>{
+                          if(e.key==='Enter'&&!e.ctrlKey){e.preventDefault();commitQuickExpenseAmount();window.setTimeout(()=>quickExpenseAmountInputRef.current?.focus(),0);}
+                          else if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();handleExpenseArrowKey(e.key as 'ArrowUp'|'ArrowDown'|'ArrowLeft'|'ArrowRight');}
+                        }}/>
+                        <div className="qc-expense-add-mobile-wrapper">
+                          <button type="button" className="qc-expense-add-mobile" disabled={!quickExpenseType||!quickExpenseAmountDraft.trim()} onClick={()=>{commitQuickExpenseAmount();window.setTimeout(()=>quickExpenseAmountInputRef.current?.focus(),0);}}>إضافة</button>
+                        </div>
+                      </div>
                       <QuickNumpad onKey={expNp.press} onBackspace={expNp.backspace} onClear={expNp.clear} onCommit={()=>{commitQuickExpenseAmount();window.setTimeout(()=>quickExpenseAmountInputRef.current?.focus(),0);}} dotLabel="." commitLabel="إضافة المبلغ" commitDisabled={!quickExpenseType||!quickExpenseAmountDraft.trim()}/>
                     </div>
                   </div>

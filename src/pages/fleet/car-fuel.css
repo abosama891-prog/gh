@@ -1187,13 +1187,6 @@ html, body, #root {
 .qc-cal-day:hover { background: color-mix(in srgb, #c76a15 15%, transparent); }
 .qc-cal-day.is-selected { background: #9a4d0a; color: #fff; font-weight: 800; }
 .qc-cal-day.is-today { outline: 2px solid #c76a15; outline-offset: -2px; }
-@media (max-width: 600px) {
-  .qc-date-body { flex-direction: column; }
-  .qc-cal { width: 100%; box-sizing: border-box; }
-  .qc-cal-day { width: 100%; border-radius: 7px; height: 36px; }
-  .qc-date-input-row { flex-direction: column; align-items: stretch; }
-  .qc-date-input-row .qc-editor-commit, .qc-date-input-row .qc-editor-cancel { height: 42px; }
-}
 /* زر التالي في محرر الوقود */
 .qc-fuel-next-btn { flex: 0 0 auto; height: 36px; padding: 0 14px; border: 1.5px solid #c76a15; border-radius: 7px; background: #fdf8ee; color: #c76a15; font: inherit; font-size: calc(12px * var(--fleet-font-scale,1)); font-weight: 800; cursor: pointer; white-space: nowrap; }
 .qc-fuel-next-btn:hover { background: #c76a15; color: #fff; }
@@ -1241,31 +1234,153 @@ html, body, #root {
 .qc-expense-amount-input { flex: 1 1 auto; width: auto; max-width: 200px; min-width: 110px; margin: 0 auto; height: 42px; padding: 0 10px; border: 1.5px solid #eadfc8; border-radius: 9px; background: #fff; color: var(--ink); font: inherit; font-size: calc(18px * var(--fleet-font-scale,1)); font-weight: 800; text-align: center; box-sizing: border-box; }
 .qc-expense-amount-input:focus { border-color: #c76a15; outline: 2px solid #c76a1533; }
 .qc-expense-amount-input:disabled { background: #f6efdf; color: #b3a488; cursor: not-allowed; }
-@media (max-width: 600px) {
-  .qc-expense-tile2 { min-height: 60px; height: 60px; padding: 4px 10px; gap: 8px; font-size: calc(13px * var(--fleet-font-scale,1)); }
-  .qc-expense-tile2-label { font-size: calc(17px * var(--fleet-font-scale,1)); }
-  .qc-expense-tile2-icon { width: 32px; height: 32px; }
-  .qc-expense-tile2-icon svg { width: 20px; height: 20px; }
-  .qc-expense-amount-input { flex: 1 1 100%; width: auto; height: 44px; font-size: calc(17px * var(--fleet-font-scale,1)); }
-}
+/* زر إضافة المبلغ للموبايل - مخفي على الكمبيوتر */
+.qc-expense-add-mobile-wrapper { display: none; }
+.qc-expense-add-mobile { display: none; }
 /* القائمة والإجمالي وتم */
 .qc-expense-list { display: flex; flex-direction: column; gap: 2px; max-height: 180px; overflow-y: auto; overscroll-behavior: contain; }
 .qc-wrapper.qc-cards-collapsed .qc-expense-list { max-height: none; flex: 1 1 auto; min-height: 0; }
 .qc-expense-empty { padding: 16px; border-radius: 8px; background: #fdf8ee; color: #a08c66; font-size: calc(16px * var(--fleet-font-scale,1)); text-align: center; font-weight: 700; }
-/* موبايل */
+/* موبايل - قواعد لشاشات أصغر من 600px فقط */
 @media (max-width: 600px) {
-  .qc-grid { grid-template-columns: 1fr 1fr; }
   .qc-wrapper { padding: 8px; }
   .qc-card { min-height: 60px; padding: 4px 7px; gap: 6px; }
-  .qc-card-icon { width: 32px; height: 32px; }
-  .qc-card-icon svg { width: 16px; height: 16px; }
-  .qc-card-value { font-size: calc(16px * var(--fleet-font-scale,1)); }
   .qc-card-label { font-size: calc(10px * var(--fleet-font-scale,1)); }
   .qc-card-check { width: 14px; height: 14px; top: 4px; left: 4px; }
-  .qc-editor-input { width: 100%; flex: 1 1 auto; max-width: none; }
   .qc-editor-row { flex-wrap: wrap; }
-  .qc-numpad { flex-basis: 100%; max-width: none; }
   .qc-info-line { gap: 3px 10px; }
+}
+
+/* --- تلفون: إخفاء لوحة الأرقام وتحسينات العرض --- */
+@media (max-width: 768px) {
+  /* إخفاء لوحة الأرقام المخصصة على التلفون */
+  .qc-numpad { display: none !important; }
+
+  /* الشريط العلوي مضغوط: صف واحد بأحجام أصغر */
+  .entry-mode-toggle { padding: 6px 8px; gap: 4px; flex-wrap: wrap; }
+  .entry-mode-toggle button { min-width: auto; height: 32px; padding: 0 10px; font-size: calc(11px * var(--fleet-font-scale, 1)); }
+  .entry-mode-maintenance-btn { height: 32px; padding: 0 10px; font-size: calc(11px * var(--fleet-font-scale, 1)); }
+  .entry-mode-docnum-badge { height: 32px; padding: 0 10px; flex: 0 0 auto; }
+  .entry-mode-docnum-label { font-size: calc(9px * var(--fleet-font-scale,1)); }
+  .entry-mode-docnum-value { font-size: calc(14px * var(--fleet-font-scale,1)); }
+
+  /* لوحة المصاريف كاملة باينة - ترتيب عمودي مضغوط */
+  .qc-expense-body3 { flex-direction: column; gap: 4px; }
+  .qc-expense-list-section { flex: none; width: 100%; order: 3; }
+  .qc-expense-list { max-height: 150px; overflow-y: auto; }
+  .qc-expense-list-footer { flex: 0 0 auto; padding-top: 3px; border-top: 1px solid #eadfc8; }
+  .qc-expense-types { grid-template-columns: repeat(2, minmax(0,1fr)); flex: none; width: 100%; order: 1; gap: 2px; }
+  .qc-expense-tile2 { min-height: 32px; padding: 2px 5px; gap: 3px; font-size: calc(9px * var(--fleet-font-scale,1)); }
+  .qc-expense-tile2-label { font-size: calc(12px * var(--fleet-font-scale,1)); }
+  .qc-expense-tile2-icon { width: 14px; height: 14px; }
+  .qc-expense-tile2-icon svg { width: 9px; height: 9px; }
+  .qc-expense-tile2-badge { font-size: calc(9px * var(--fleet-font-scale,1)); padding: 1px 4px; }
+  .qc-expense-calc { flex: none; width: 100%; order: 2; padding: 3px; border-width: 2px; display: flex; flex-direction: column; gap: 3px; }
+  .qc-expense-calc-label { font-size: calc(9px * var(--fleet-font-scale,1)); }
+  .qc-expense-input-row { display: flex; gap: 4px; align-items: stretch; }
+  .qc-expense-input-row .qc-expense-amount-input { flex: 1; height: 36px; font-size: calc(16px * var(--fleet-font-scale,1)); }
+  .qc-expense-input-row .qc-expense-add-mobile-wrapper { flex: 0 0 auto; margin-top: 0; }
+  .qc-expense-input-row .qc-expense-add-mobile { height: 36px; width: 70px; font-size: calc(13px * var(--fleet-font-scale,1)); }
+  .qc-expense-input-row .qc-expense-add-mobile-wrapper { display: flex; }
+  .qc-expense-panel { padding: 3px 5px 5px; max-height: calc(100vh - 80px); }
+  .qc-wrapper.qc-cards-collapsed .qc-expense-panel { max-height: calc(100vh - 80px); }
+
+  /* اقتراحات السائق وخط السير: شرائح صغيرة */
+  .qc-suggest-chip { height: 24px; padding: 0 6px; font-size: calc(11px * var(--fleet-font-scale,1)); border-radius: 6px; }
+  .qc-suggest-editor { flex-direction: column; min-height: 0; gap: 4px; }
+  .qc-suggest-right { flex: none; width: 100%; max-width: 100%; order: 0; }
+  .qc-suggest-left { max-height: 120px; order: 1; overflow-y: auto; }
+  .qc-suggest-right .qc-editor-row { flex-direction: column; gap: 4px; }
+  .qc-suggest-right .qc-editor-input { width: 100%; }
+  .qc-suggest-right .qc-editor-commit { width: 100%; height: 38px; font-size: calc(13px * var(--fleet-font-scale,1)); }
+  .qc-suggest-right .qc-editor-cancel { width: 100%; height: 34px; font-size: calc(11px * var(--fleet-font-scale,1)); }
+  .qc-suggest-right .qc-editor-header { flex-wrap: wrap; gap: 4px; }
+  .qc-suggest-right .qc-smgr-btn { height: 28px; padding: 0 8px; font-size: calc(10px * var(--fleet-font-scale,1)); }
+  .qc-suggest-add-row { flex-wrap: wrap; }
+  .qc-suggest-add-input { flex: 1; min-width: 0; }
+
+  /* اختيار السيارة على التلفون */
+  .qc-vehicle-select { flex-direction: column; gap: 4px; }
+  .qc-vehicle-select .qc-editor-row { flex-direction: column; gap: 4px; }
+  .qc-vehicle-select .qc-editor-input { width: 100%; }
+  .qc-vehicle-select .qc-vehicle-chips { max-height: 120px; overflow-y: auto; display: flex; flex-wrap: wrap; gap: 4px; }
+  .qc-vehicle-chip { height: 28px; padding: 0 8px; font-size: calc(11px * var(--fleet-font-scale,1)); border-radius: 6px; }
+  .qc-vehicle-results { display: flex; flex-direction: column; gap: 4px; }
+  .qc-vehicle-empty { font-size: calc(11px * var(--fleet-font-scale,1)); color: var(--ink-muted); text-align: center; padding: 8px; }
+
+  /* شريط الحفظ السفلي: باين كامل */
+  .qc-footer { flex-wrap: wrap; padding: 8px 10px; gap: 6px; }
+  .qc-total-badge { height: 36px; padding: 0 12px; margin-inline-end: 0; width: 100%; justify-content: center; }
+  .qc-total-badge-label { font-size: calc(10px * var(--fleet-font-scale,1)); }
+  .qc-total-badge-value { font-size: calc(16px * var(--fleet-font-scale,1)); }
+  .qc-save-btn { flex: 1 1 auto; height: 40px; font-size: calc(15px * var(--fleet-font-scale,1)); }
+  .qc-footer .entry-cancel-button { flex: 0 0 auto; height: 36px; font-size: calc(11px * var(--fleet-font-scale,1)); }
+  .qc-footer .entry-clear-button { flex: 0 0 auto; height: 36px; font-size: calc(11px * var(--fleet-font-scale,1)); }
+
+  /* الكروت: عمودين مع نص مقطوع */
+  .qc-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .qc-card { min-height: 60px; padding: 8px 10px; }
+  .qc-card-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .qc-card-icon { width: 36px; height: 36px; }
+  .qc-card-icon svg { width: 18px; height: 18px; }
+
+  /* خانات الأرقام: خط 16px على الأقل لمنع الزوم */
+  .qc-editor-input, .qc-expense-amount-input { font-size: 16px !important; height: 52px !important; }
+  .qc-editor-input--odometer { height: 60px !important; font-size: calc(28px * var(--fleet-font-scale,1)) !important; }
+
+  /* زر إضافة للوقود على التلفون - واضح مع Enter */
+  .qc-fuel-add-mobile { display: flex; flex: 1; height: 38px; border: none; border-radius: 8px; background: #E86A17; color: #fff; font: inherit; font-size: calc(13px * var(--fleet-font-scale,1)); font-weight: 800; cursor: pointer; }
+  .qc-fuel-add-mobile:disabled { opacity: .4; cursor: not-allowed; }
+  .qc-fuel-next-btn { display: none; }
+
+  /* محرر الوقود على التلفون - عمودي مع زر إضافة */
+  .qc-editor:has(.qc-fuel-add-mobile) .qc-editor-row { flex-direction: column; gap: 4px; }
+  .qc-editor:has(.qc-fuel-add-mobile) .qc-editor-row .qc-editor-input { width: 100%; }
+  .qc-editor:has(.qc-fuel-add-mobile) .qc-editor-row .qc-editor-cancel { width: 100%; height: 34px; font-size: calc(11px * var(--fleet-font-scale,1)); }
+
+  /* زر إضافة للمصاريف على التلفون - واضح مع Enter */
+  .qc-expense-add-mobile-wrapper { display: flex; margin-top: 0; flex: 0 0 auto; }
+  .qc-expense-add-mobile { display: flex; flex: 0 0 auto; width: 70px; height: 36px; border: none; border-radius: 8px; background: #E86A17; color: #fff; font: inherit; font-size: calc(13px * var(--fleet-font-scale,1)); font-weight: 800; cursor: pointer; }
+  .qc-expense-add-mobile:disabled { opacity: .4; cursor: not-allowed; }
+
+  /* محرر التاريخ مضغوط على التلفون - بدون تقويم */
+  .qc-date-editor { padding: 4px 6px; }
+  .qc-date-body { flex-direction: column; gap: 4px; }
+  .qc-date-left { width: 100%; }
+  .qc-date-input-row { flex-direction: column; gap: 4px; }
+  .qc-date-input-row .qc-editor-input { width: 100%; height: 44px; font-size: calc(18px * var(--fleet-font-scale,1)); text-align: center; }
+  .qc-date-input-row .qc-editor-commit { width: 100%; height: 38px; font-size: calc(13px * var(--fleet-font-scale,1)); }
+  .qc-date-input-row .qc-editor-cancel { width: 100%; height: 34px; font-size: calc(11px * var(--fleet-font-scale,1)); }
+  .qc-cal { display: none !important; }
+  .qc-date-dayname { font-size: calc(10px * var(--fleet-font-scale,1)); padding: 3px 6px; }
+
+  /* المحررات الرقمية على التلفون - زر تثبيت وانتقال باين */
+  .qc-editor-row { flex-direction: column; gap: 4px; }
+  .qc-editor-row .qc-editor-input { width: 100%; }
+  .qc-editor-row .qc-editor-commit { width: 100%; height: 38px; font-size: calc(13px * var(--fleet-font-scale,1)); }
+  .qc-editor-row .qc-editor-cancel { width: 100%; height: 34px; font-size: calc(11px * var(--fleet-font-scale,1)); }
+
+  /* إصلاح أزرار المحررات الرقمية: زر commit كان غير موجود أصلًا في مسار القراءة/المستند */
+  .qc-numpad-key--commit { display: flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 6px; font-size: calc(11px * var(--fleet-font-scale,1)); white-space: nowrap; }
+  .qc-editor-row .qc-editor-commit-mobile { display: flex; align-items: center; justify-content: center; width: 100%; height: 40px; flex: 0 0 40px; padding: 0 8px; font-size: calc(13px * var(--fleet-font-scale,1)); white-space: nowrap; }
+
+  /* زر الوقود الداخلي داخل wrapper يحتاج زرًا فعليًا ممتدًا ومتمركزًا */
+  .qc-fuel-add-mobile { align-items: stretch; justify-content: stretch; min-width: 0; height: 40px; flex: 1 1 0; }
+  .qc-fuel-add-mobile > button { display: flex; align-items: center; justify-content: center; width: 100%; min-width: 0; height: 40px !important; padding: 0 8px; border: 0; border-radius: 8px; background: #E86A17; color: #fff; font: inherit; font-size: calc(13px * var(--fleet-font-scale,1)); font-weight: 800; line-height: 1; white-space: nowrap; }
+
+  /* الأنواع مستقلة بسكرولها، الصف ثابت ولا يتمدد محتواه رأسيًا */
+  .qc-expense-types { flex: 0 0 auto; grid-auto-rows: 44px; overflow-y: auto; }
+  .qc-expense-tile2 { box-sizing: border-box; height: 44px; min-height: 44px; max-height: 44px; overflow: hidden; }
+  .qc-expense-tile2-label { min-width: 0; }
+
+  /* الترتيب: الأنواع، الحاسبة، القائمة، والإجمالي/تم ثابتان أسفل القائمة */
+  .qc-expense-calc { order: 2; }
+  .qc-expense-types { order: 1; }
+  .qc-expense-list-section { order: 3; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+  .qc-expense-list { flex: 1 1 auto; min-height: 0; max-height: none; overflow-y: auto; }
+  .qc-expense-list-footer { flex: 0 0 auto; margin-top: 0; gap: 4px; }
+  .qc-expense-total-line { flex: 0 0 auto; }
+  .qc-expense-done-btn { flex: 0 0 40px; height: 40px; }
 }
 /* --- جدول الإدخال السريع --- */
 /* --- جدول الإدخال السريع --- */
@@ -3003,3 +3118,203 @@ html, body, #root {
 }
 .fleet-sync-retry:hover { filter: brightness(.94); }
 .fleet-changepw-success { padding: 12px; border: 1.5px solid #27ae60; border-radius: 8px; background: #d5f4e6; color: #196f3d; font-size: calc(14px * var(--fleet-font-scale, 1)); font-weight: 650; line-height: 1.5; }
+/* ============================================================
+   إصلاح تلفون الإدخال السريع: تمدد خانات المحررات + الأزرار المخفية
+   الكمبيوتر زي ما هو — كل القواعد هنا جوه max-width: 768px بس
+   ============================================================ */
+@media (max-width: 768px) {
+  /* 1) المحرر ما يتمددش لملء ارتفاع الحاوية: flex ثابت على قد محتواه
+        (السبب كان إن .qc-editor بياخد ارتفاع .qc-wrapper المرنة، والخانة بتمتد معاه) */
+  .qc-wrapper .qc-editor,
+  .qc-wrapper .qc-expense-panel { flex: 0 0 auto; }
+  .qc-editor-row,
+  .qc-date-input-row { flex: 0 0 auto; }
+
+  /* 2) خانة الإدخال ارتفاع ثابت ~52px على كل المحررات: التاريخ والوقود والقراءة ورقم المستند والبحث */
+  .qc-editor-input,
+  .qc-date-input-row .qc-editor-input,
+  .qc-suggest-right .qc-editor-input,
+  .qc-vehicle-select .qc-editor-input { height: 52px !important; min-height: 52px; flex: 0 0 auto !important; }
+  .qc-editor-input--odometer { height: 52px !important; min-height: 52px; }
+
+  /* 3) أزرار كل محرر باينة تحت الخانة — عمودي لكل المحررات بما فيهم الوقود */
+  .qc-editor-row .qc-editor-commit,
+  .qc-editor-row .qc-editor-cancel,
+  .qc-date-input-row .qc-editor-commit,
+  .qc-date-input-row .qc-editor-cancel { width: 100%; flex: 1 1 0; min-width: 0; height: 44px; padding: 0 8px; font-size: calc(14px * var(--fleet-font-scale,1)); }
+  /* محرر الوقود: عمودي — خانة كاملة ثم إضافة ثم إلغاء */
+  .qc-editor:has(.qc-fuel-add-mobile) .qc-editor-row { flex-direction: column; gap: 6px; }
+  .qc-editor:has(.qc-fuel-add-mobile) .qc-editor-row .qc-editor-input { flex: 0 0 auto; width: 100%; }
+  .qc-editor:has(.qc-fuel-add-mobile) .qc-editor-row .qc-fuel-add-mobile { flex: 0 0 auto; width: 100%; height: 48px; }
+  .qc-editor:has(.qc-fuel-add-mobile) .qc-editor-row .qc-fuel-add-mobile > button { width: 100%; height: 48px; font-size: calc(16px * var(--fleet-font-scale,1)); border-radius: 12px; }
+  .qc-editor:has(.qc-fuel-add-mobile) .qc-editor-row .qc-editor-cancel { flex: 0 0 auto; width: 100%; height: 40px; }
+
+  /* 4) محرر التاريخ: من غير تقويم (مخفي بالفعل) والخانة مضغوطة */
+  .qc-date-editor .qc-date-input-row { flex-direction: column; }
+  .qc-date-editor .qc-date-input-row .qc-editor-commit,
+  .qc-date-editor .qc-date-input-row .qc-editor-cancel { flex: 1 1 0; }
+
+  /* 5) لوحة المصاريف: كل الأقسام باينة في نفس الشاشة
+        الحاسبة (المبلغ + إضافة) فوق، الأنواع تحتها بتسكرول لوحدها،
+        والقائمة + الإجمالي + تم ثابتين باينين تحت */
+  .qc-expense-panel { max-height: calc(100dvh - 70px); padding: 4px 6px 6px; }
+  .qc-wrapper.qc-cards-collapsed .qc-expense-panel { max-height: calc(100dvh - 70px); }
+  .qc-expense-body3 { flex: 1 1 auto; min-height: 0; overflow: hidden; flex-direction: column; }
+  .qc-expense-calc { flex: 0 0 auto; padding: 5px; gap: 3px; }
+  .qc-expense-calc .qc-expense-amount-input { height: 44px; flex: 0 0 auto; font-size: 16px !important; }
+  .qc-expense-calc .qc-numpad { display: none !important; }
+  .qc-expense-input-row .qc-expense-amount-input { height: 44px !important; min-height: 44px; }
+  .qc-expense-input-row .qc-expense-add-mobile { height: 44px !important; min-height: 44px; }
+  .qc-expense-types { flex: 1 1 auto; min-height: 0; max-height: none; overflow-y: auto; overscroll-behavior: contain; align-content: start; }
+  .qc-expense-tile2 { min-height: 40px; padding: 3px 8px; gap: 5px; }
+  .qc-expense-tile2-label { font-size: calc(13px * var(--fleet-font-scale,1)); overflow: hidden; text-overflow: ellipsis; flex: 1 1 auto; }
+  /* 6) شارة المبلغ ما تغطيش اسم النوع: شارة صغيرة داخلية في نهاية الكارت مش فوقه */
+  .qc-expense-tile2-badge { position: static; flex: 0 0 auto; margin-inline-start: auto; padding: 1px 6px; font-size: calc(10px * var(--fleet-font-scale,1)); }
+  .qc-expense-list-section { flex: 0 0 auto; width: 100%; max-width: none; min-width: 0; order: 3; overflow: visible; }
+  .qc-expense-list { flex: 0 1 auto; min-height: 0; max-height: 22vh; overflow-y: auto; }
+  .qc-expense-list-footer { flex: 0 0 auto; }
+  .qc-expense-done-btn { height: 40px; font-size: calc(15px * var(--fleet-font-scale,1)); }
+  .qc-expense-total-line { padding: 6px 10px; }
+  .qc-expense-total-line strong { font-size: calc(16px * var(--fleet-font-scale,1)); }
+
+  /* 7) منع أي عنصر من تمدد الصف: الخانات جوه صفوف المحررات ما تاخدش ارتفاع الحاوية */
+  .qc-suggest-editor { min-height: 0; flex: 0 0 auto; }
+  .qc-suggest-left { max-height: 110px; }
+
+  /* =====================================================================
+     بند 1: زر "تثبيت وانتقل" باين في محرر القراءة الحالية ورقم المستند
+     (الكلاس qc-editor-commit-mobile كان موجود بس ما اتعمله display على موبايل)
+     ===================================================================== */
+  .qc-editor-row .qc-editor-commit-mobile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 44px;
+    flex: 0 0 44px;
+    padding: 0 8px;
+    border: none;
+    border-radius: 10px;
+    background: #E86A17;
+    color: #fff;
+    font: inherit;
+    font-size: calc(14px * var(--fleet-font-scale,1));
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  /* =====================================================================
+     بند 2: لوحة المصاريف على الموبايل — صفوف البلاطات بارتفاع 44px ثابت،
+     والقائمة والإجمالي وزر تم باينين في نفس الشاشة
+     ===================================================================== */
+  /* الحاوية الكلية: flex عمودي، ارتفاع كامل الشاشة تقريبًا */
+  .qc-expense-panel {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - 60px);
+    overflow: hidden;
+  }
+  /* body3: flex عمودي مع min-height: 0 عشان الأبناء يتقلصوا */
+  .qc-expense-body3 {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    overflow: hidden;
+  }
+  /* الأنواع: تسكرول لوحدها، ارتفاع كل بلاطة 40px ثابت */
+  .qc-expense-types {
+    flex: 1 1 auto;
+    min-height: 80px;
+    max-height: 45vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    grid-auto-rows: 40px;
+  }
+  /* كل بلاطة: ارتفاع ثابت 40px لا يتمدد */
+  .qc-expense-tile2 {
+    box-sizing: border-box;
+    height: 40px;
+    min-height: 40px;
+    max-height: 40px;
+    overflow: hidden;
+    padding: 2px 8px;
+    gap: 5px;
+  }
+  .qc-expense-tile2-label {
+    font-size: calc(12px * var(--fleet-font-scale,1));
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex: 1 1 auto;
+  }
+  /* قسم القائمة + الإجمالي + تم: ثابت أسفل — flex: 0 0 auto */
+  .qc-expense-list-section {
+    flex: 0 0 auto;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    overflow: visible;
+    order: 3;
+  }
+  /* القائمة: ارتفاع مقيّد مع سكرول */
+  .qc-expense-list {
+    flex: 0 1 auto;
+    min-height: 0;
+    max-height: 18vh;
+    overflow-y: auto;
+  }
+  /* التذييل (الإجمالي + تم): ثابت لا يختفي */
+  .qc-expense-list-footer {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding-top: 3px;
+    border-top: 1px solid #eadfc8;
+  }
+  .qc-expense-done-btn {
+    flex: 0 0 44px;
+    height: 44px;
+    font-size: calc(15px * var(--fleet-font-scale,1));
+  }
+  .qc-expense-total-line {
+    flex: 0 0 auto;
+    padding: 5px 8px;
+  }
+
+  /* =====================================================================
+     بند 3: زر إضافة في محرر الوقود — كلمته كاملة وارتفاع واضح
+     (الصف عمودي: خانة ثم زر إضافة ثم زر إلغاء — محدد في بند 3 أعلاه)
+     ===================================================================== */
+  .qc-fuel-add-mobile {
+    display: flex;
+    flex: 0 0 auto;
+    width: 100%;
+    height: 48px;
+    align-items: stretch;
+  }
+  .qc-fuel-add-mobile > button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 48px;
+    padding: 0 16px;
+    border: none;
+    border-radius: 12px;
+    background: #E86A17;
+    color: #fff;
+    font: inherit;
+    font-size: calc(16px * var(--fleet-font-scale,1));
+    font-weight: 800;
+    white-space: nowrap;
+    overflow: visible;
+  }
+  .qc-fuel-add-mobile > button:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+  }
+}
