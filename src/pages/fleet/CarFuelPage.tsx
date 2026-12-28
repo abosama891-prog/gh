@@ -988,6 +988,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
   const quickNavRef = useRef<HTMLDivElement>(null);
   const [expandedVehicleCardId, setExpandedVehicleCardId] = useState<string | null>(null);
   const [expandedMovementCards, setExpandedMovementCards] = useState<Set<string>>(() => new Set());
+  const [vehicleCardSearch, setVehicleCardSearch] = useState('');
   const [search, setSearch] = useState('');
   const [ledgerSummaryVehicleId, setLedgerSummaryVehicleId] = useState(() => data.vehicles[0]?.id ?? '');
   const [entryColumnVisibility, setEntryColumnVisibility] = useState<Record<EntryColumnKey, boolean>>(() => {
@@ -1211,8 +1212,10 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
   const smartDropRef = useRef<HTMLDivElement>(null);  const [sbDriverOpen, setSbDriverOpen] = useState(false);
   const [sbRouteDraft, setSbRouteDraft] = useState('');
   const [sbRouteOpen, setSbRouteOpen] = useState(false);
-  const [sbDateDraft, setSbDateDraft] = useState('');
+  const [sbDateDraft, setSbDateDraft] = useState<string|null>(null);
+  const [sbDateError, setSbDateError] = useState(false);
   const sbDocRef = useRef<HTMLInputElement>(null);
+  const sbDateRef = useRef<HTMLInputElement>(null);
   const sbOdoRef = useRef<HTMLInputElement>(null);
   const sbVehicleRef = useRef<HTMLInputElement>(null);
   const sbDriverRef = useRef<HTMLInputElement>(null);
@@ -1730,6 +1733,21 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     if (quickActiveCard && CARD_EDIT_ORDER.includes(quickActiveCard)) {
       if (!commitEditorDraft(quickActiveCard)) return;
     }
+    // في وضع الذكي: فحص صحة مسودة التاريخ قبل الحفظ
+    if (expenseInputMode === 'smart' && sbDateDraft !== null && sbDateDraft.trim()) {
+      const isoSb = parseEntryDateInput(sbDateDraft.trim());
+      if (!isoSb) {
+        setSbDateError(true);
+        sbDateRef.current?.focus();
+        sbDateRef.current?.select();
+        return;
+      }
+    }
+    if (expenseInputMode === 'smart' && sbDateError) {
+      sbDateRef.current?.focus();
+      sbDateRef.current?.select();
+      return;
+    }
     if (!commitQuickDate()) {
       quickDateInputRef.current?.focus();
       return;
@@ -1756,7 +1774,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     }
 
     // بعد الحفظ الناجح، التركيز يرجع لخلية السيارة (useEffect منفصل يتابع editingEntryId)
-  }, [quickActiveCard, commitEditorDraft, commitQuickDate, commitQuickCurrentOdometer, commitQuickFuelAmount, commitQuickExpenseAmount]);
+  }, [quickActiveCard, commitEditorDraft, commitQuickDate, commitQuickCurrentOdometer, commitQuickFuelAmount, commitQuickExpenseAmount, expenseInputMode, sbDateDraft, sbDateError]);
 
   // إرجاع التركيز لخلية السيارة بعد حفظ تعبئة جديدة
   useEffect(() => {
@@ -2889,6 +2907,18 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     const lastOdometer = entries.reduce((latest, entry) => Math.max(latest, entry.currentOdometer), vehicle.openingOdometer);
     return { vehicle, entries, distance, liters, expected, deviation, cost, kmPerLiter, lastOdometer };
   }), [data]);
+
+  const filteredSummaries = useMemo(() => {
+    const q = vehicleCardSearch.replace(/\s/g, '');
+    if (!q) return summaries;
+    const norm = (s: string) => s.replace(/\s/g, '').replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660));
+    const nq = norm(q);
+    return summaries.filter(({ vehicle }) =>
+      norm(vehicle.plate).includes(nq) ||
+      norm(vehicle.name).includes(nq) ||
+      norm(vehicleTypeLabel(vehicle)).includes(nq)
+    );
+  }, [summaries, vehicleCardSearch]);
 
   // حساب القراءة السابقة المقترحة بالتاريخ:
   // آخر currentOdometer لحركة لنفس السيارة بتاريخ <= targetDate (باستثناء excludeId)
@@ -6239,6 +6269,20 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
         </> : <>
           <div className="fleet-section-heading fleet-vehicles-heading">
             <div><h2>سيارات الشراكة</h2></div>
+            <div className="fleet-vehicle-search-wrap">
+              <Search size={15} className="fleet-vehicle-search-icon" aria-hidden="true" />
+              <input
+                type="text"
+                className="fleet-vehicle-search-input"
+                value={vehicleCardSearch}
+                onChange={(e) => setVehicleCardSearch(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Escape') setVehicleCardSearch(''); if (e.key === 'Enter') e.preventDefault(); }}
+                placeholder="ابحث برقم السيارة"
+                aria-label="ابحث برقم السيارة"
+                autoComplete="off"
+              />
+              {vehicleCardSearch && <button type="button" className="fleet-vehicle-search-clear" aria-label="مسح البحث" onClick={() => setVehicleCardSearch('')}>×</button>}
+            </div>
             {canEditFleet && <div className="fleet-vehicle-actions">
               <button className="fleet-button fleet-button-light fleet-vehicle-action-icon fleet-download-vehicle-action" type="button" title="تنزيل قالب جميع السيارات" aria-label="تنزيل قالب جميع السيارات" onClick={openAllTemplateDownloadDialog}><Download size={15} strokeWidth={2} aria-hidden="true" /></button>
                 <button className="fleet-button fleet-button-light fleet-vehicle-action-icon fleet-import-vehicle-action" type="button" title={isImportingAllVehicleData ? 'جاري استيراد السيارات' : 'استيراد جميع السيارات'} aria-label={isImportingAllVehicleData ? 'جاري استيراد السيارات' : 'استيراد جميع السيارات'} disabled={isImportingAllVehicleData} onClick={() => allVehiclesImportRef.current?.click()}>{isImportingAllVehicleData ? <RefreshCw size={15} strokeWidth={2} aria-hidden="true" /> : <Upload size={15} strokeWidth={2} aria-hidden="true" />}</button>
@@ -6267,7 +6311,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
             </div>
             <small>تظهر الألوان المحددة على السيارات لجميع المستخدمين، وتُحفظ تلقائيًا.</small>
           </div>}
-          <div className="fleet-vehicle-grid">{summaries.map((summary) => {
+          <div className="fleet-vehicle-grid">{filteredSummaries.length === 0 && vehicleCardSearch.replace(/\s/g, '') ? <p className="fleet-vehicle-no-results">لا توجد سيارة مطابقة للبحث</p> : filteredSummaries.map((summary) => {
             const { vehicle, lastOdometer, entries, distance, liters, expected, deviation, cost, kmPerLiter } = summary;
             const vehicleIndex = data.vehicles.findIndex((item) => item.id === vehicle.id);
             const VehicleIcon = [CarFront, Truck, BusFront, CarTaxiFront, Car][Math.max(0, vehicleIndex) % 5];
@@ -6961,9 +7005,13 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                         const sbDriverList=sbDriverDraft.length>=1?sbSorted(allDrivers,sbDriverDraft):allDrivers;
                         const sbRouteList=sbRouteDraft.length>=1?sbSorted(allRoutes,sbRouteDraft):allRoutes;
                         const commitSbDate=()=>{
-                          const iso=parseEntryDateInput(sbDateDraft.trim());
-                          if(iso)setEntryForm(c=>({...c,date:formatEntryDateInput(iso)}));
-                          else if(!sbDateDraft.trim())setEntryForm(c=>({...c,date:''}));
+                          if(sbDateDraft===null){setSbDateError(false);return true;}
+                          const raw=sbDateDraft.trim();
+                          if(!raw){setEntryForm(c=>({...c,date:''}));setSbDateError(false);setSbDateDraft(null);return true;}
+                          const iso=parseEntryDateInput(raw);
+                          if(iso){setEntryForm(c=>({...c,date:formatEntryDateInput(iso)}));setSbDateDraft(null);setSbDateError(false);return true;}
+                          setSbDateError(true);
+                          return false;
                         };
                         const vehicleFieldJSX=(
                             <div className="qc-strip-field qc-strip-vehicle-field" style={{position:'relative'}}>
@@ -7066,14 +7114,16 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                               )}
                             </div>
                             {/* التاريخ */}
-                            <div className="qc-strip-field">
+                            <div className="qc-strip-field qc-strip-date-field">
                               <div className="qc-strip-field-label"><CalendarDays size={12}/> التاريخ</div>
-                              <input type="text" className="qc-strip-input" value={sbDateDraft||entryForm.date} placeholder="يوم/شهر/سنة"
-                                onChange={e=>setSbDateDraft(e.target.value)}
-                                onFocus={e=>{setSbDateDraft(entryForm.date);e.currentTarget.select();}}
-                                onBlur={()=>{commitSbDate();setSbDateDraft('');}}
-                                onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();commitSbDate();setSbDateDraft('');sbDocRef.current?.focus();}else if(e.key==='Escape'){setSbDateDraft('');}}}
+                              <input ref={sbDateRef} type="text" className={['qc-strip-input',sbDateError?'qc-strip-input--error':''].filter(Boolean).join(' ')} value={sbDateDraft!==null?sbDateDraft:entryForm.date} placeholder="يوم/شهر/سنة"
+                                aria-invalid={sbDateError||undefined}
+                                onChange={e=>{setSbDateDraft(e.target.value);if(sbDateError)setSbDateError(false);}}
+                                onFocus={e=>{setSbDateDraft(sbDateError?(sbDateDraft??''):entryForm.date);e.currentTarget.select();}}
+                                onBlur={()=>{const ok=commitSbDate();if(ok)setSbDateDraft(null);}}
+                                onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();const ok=commitSbDate();if(ok){setSbDateDraft(null);sbDocRef.current?.focus();}}else if(e.key==='Escape'){setSbDateDraft(null);setSbDateError(false);}else if(e.key==='Tab'){const ok=commitSbDate();if(!ok)e.preventDefault();}}}
                               />
+                              {sbDateError&&<div className="qc-strip-date-error">التاريخ مكتوب بطريقة غلط، اكتبه زي 28/12/2026 أو 28/12</div>}
                             </div>
                             {/* رقم المستند */}
                             <div className="qc-strip-field">

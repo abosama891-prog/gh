@@ -527,6 +527,14 @@
 .fleet-formula > small { display: block; margin-top: 8px; color: #bcd4c8; font-size: calc(10px * var(--fleet-font-scale, 1)); line-height: 1.8; }
 .fleet-vehicle-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .fleet-vehicles-heading { align-items: center; }
+.fleet-vehicle-search-wrap { position: relative; display: flex; align-items: center; flex: 0 0 320px; width: 320px; }
+.fleet-vehicle-search-icon { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: #7a9bae; pointer-events: none; flex-shrink: 0; }
+.fleet-vehicle-search-input { width: 100%; height: 38px; padding: 0 34px 0 32px; border: 1px solid #c8d4dc; border-radius: 20px; background: #fff; color: #123B4F; font: inherit; font-size: 13px; outline: none; transition: border-color .15s ease, box-shadow .15s ease; }
+.fleet-vehicle-search-input:focus-visible { border-color: #E86A17; box-shadow: 0 0 0 2px color-mix(in srgb, #E86A17 22%, transparent); }
+.fleet-vehicle-search-input::placeholder { color: #aabcc7; }
+.fleet-vehicle-search-clear { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; border: none; background: #c8d4dc; border-radius: 50%; color: #fff; font-size: 14px; line-height: 1; cursor: pointer; padding: 0; }
+.fleet-vehicle-search-clear:hover { background: #9fb5c2; }
+.fleet-vehicle-no-results { grid-column: 1 / -1; text-align: center; color: #7a9bae; font-size: 14px; padding: 32px 0; margin: 0; }
 .fleet-vehicle-actions { display: flex; flex: 0 0 auto; align-items: center; flex-wrap: nowrap; gap: 7px; }
 .fleet-vehicle-actions .fleet-vehicle-action-icon { position: relative; width: 40px; min-width: 40px; height: 40px; min-height: 40px; display: inline-grid; flex: 0 0 40px; place-items: center; padding: 0; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); box-shadow: 0 2px 5px rgba(20, 50, 44, .06); transition: transform .16s ease, box-shadow .16s ease, background .16s ease; }
 .fleet-vehicle-action-icon svg { flex: 0 0 auto; }
@@ -1168,6 +1176,10 @@
 .qc-strip-field-label svg { flex: none; width: 15px; height: 15px; color: #c76a15; }
 .qc-strip-input { width: 100%; height: 40px; padding: 0 8px; border: 1.5px solid #e0d0b8; border-radius: 8px; background: #fff; font: inherit; font-size: calc(15px * var(--fleet-font-scale,1)); font-weight: 700; color: #123B4F; box-sizing: border-box; text-align: center; }
 .qc-strip-input:focus { border-color: #E86A17; outline: 2px solid rgba(232,106,23,.18); }
+.qc-strip-input--error { border-color: #d32f2f; background: #fff8f8; }
+.qc-strip-input--error:focus { border-color: #d32f2f; outline: 2px solid rgba(211,47,47,.18); }
+.qc-strip-date-field { position: relative; }
+.qc-strip-date-error { position: absolute; top: calc(100% + 3px); right: 0; left: 0; z-index: 10; background: #fff3f3; border: 1px solid #f5c0c0; border-radius: 7px; color: #b71c1c; font-size: calc(11.5px * var(--fleet-font-scale,1)); font-weight: 700; padding: 5px 8px; white-space: normal; line-height: 1.4; box-shadow: 0 3px 8px rgba(211,47,47,.1); pointer-events: none; }
 .qc-strip-drop { position: absolute; top: calc(100% + 3px); right: 0; left: 0; z-index: 300; border: 1.5px solid #e0d0b8; border-radius: 10px; background: #fff; box-shadow: 0 6px 20px rgba(0,0,0,.1); overflow: hidden; max-height: 200px; overflow-y: auto; }
 .qc-strip-drop-item { display: block; width: 100%; padding: 7px 10px; border: none; background: transparent; font: inherit; font-size: calc(12px * var(--fleet-font-scale,1)); font-weight: 600; color: #123B4F; text-align: right; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .qc-strip-drop-item:hover { background: rgba(232,106,23,.08); }
@@ -2081,6 +2093,8 @@
   .fleet-bottom-grid { grid-template-columns: 1fr; gap: 13px; }
   .fleet-vehicle-grid { grid-template-columns: 1fr; }
   .fleet-vehicles-heading { align-items: flex-start; flex-direction: column; }
+  .fleet-vehicle-search-wrap { flex: 1 1 auto; width: 100%; }
+  .fleet-vehicle-search-input { font-size: 16px; }
   .fleet-vehicle-actions { width: auto; flex: 0 0 auto; flex-wrap: nowrap; gap: 6px; }
   .fleet-vehicle-actions .fleet-vehicle-action-icon { width: 40px; min-width: 40px; height: 40px; min-height: 40px; flex: 0 0 40px; }
   .fleet-rate-summary-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
