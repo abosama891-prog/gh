@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+﻿import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { onAuthStateChanged } from 'firebase/auth';
 import { Activity, ArrowRight, Bell, BusFront, CalendarDays, Calculator, Car, CarFront, CarTaxiFront, Check, CheckCheck, ChevronDown, ChevronUp, ClipboardList, Disc, Download, Droplet, Droplets, Fuel, Gavel, Gauge, Home, KeyRound, LayoutDashboard, LogOut, MapPin, MapPinned, MoreHorizontal, MoreVertical, Palette, Pencil, Plus, PlusCircle, Receipt, RefreshCw, RotateCcw, Save, Search, Settings, Siren, Sparkles, Trash2, TrendingDown, TrendingUp, Truck, Upload, Users, Utensils, Wrench, X } from 'lucide-react';
@@ -1060,6 +1060,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
   const [maintenanceVehicleHighlight, setMaintenanceVehicleHighlight] = useState(0);
   const [maintenanceVehicleSelected, setMaintenanceVehicleSelected] = useState(false);
   const [maintenanceDropRect, setMaintenanceDropRect] = useState<{top:number;left:number;width:number}|null>(null);
+  const [maintenanceVehicleError, setMaintenanceVehicleError] = useState('');
   const currentEntryDialogRef = useRef(entryDialog);
   currentEntryDialogRef.current = entryDialog;
   const [isFuelSectionExpanded, setIsFuelSectionExpanded] = useState(false);
@@ -3533,6 +3534,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     setMaintenanceVehicleOpen(true);
     setMaintenanceVehicleHighlight(0);
     setMaintenanceVehicleSelected(false);
+    setMaintenanceVehicleError('');
     setMaintenanceForm((current) => {
       if (!normalizeVehicleSearchKey(query)) {
         return current.vehicleId ? { ...current, vehicleId: '' } : current;
@@ -3549,6 +3551,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     setMaintenanceVehicleOpen(false);
     setMaintenanceVehicleHighlight(0);
     setMaintenanceVehicleSelected(true);
+    setMaintenanceVehicleError('');
     setTimeout(() => maintenanceAmountInputRef.current?.focus(), 0);
   };
 
@@ -3558,6 +3561,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     setMaintenanceVehicleOpen(false);
     setMaintenanceVehicleHighlight(0);
     setMaintenanceVehicleSelected(false);
+    setMaintenanceVehicleError('');
     setTimeout(() => maintenanceSectionVehicleSearchRef.current?.focus(), 0);
   };
 
@@ -3593,6 +3597,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     setMaintenanceVehicleOpen(false);
     setMaintenanceVehicleHighlight(0);
     setMaintenanceVehicleSelected(false);
+    setMaintenanceVehicleError('');
     setMaintenanceForm({ vehicleId: '', amount: '', amountDraft: '' });
     setNotice('');
     setNoticeIsError(false);
@@ -3673,6 +3678,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     setMaintenanceVehicleOpen(false);
     setMaintenanceVehicleHighlight(0);
     setMaintenanceVehicleSelected(false);
+    setMaintenanceVehicleError('');
     setMaintenanceForm({ vehicleId: '', amount: '', amountDraft: '' });
     setMaintenanceDialog(false);
     setMaintenanceSectionOpen(false);
@@ -3685,18 +3691,17 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     if (!canEditFleet) return;
     const vehicle = data.vehicles.find((item) => item.id === maintenanceForm.vehicleId);
     if (!vehicle) {
-      setNotice('مفيش سيارة مختارة');
-      setNoticeIsError(true);
+      setMaintenanceVehicleError('رقم السيارة غلط، اختر سيارة من القائمة');
+      maintenanceSectionVehicleSearchRef.current?.focus();
       return;
     }
-    const amount = parseAmountExpression(maintenanceForm.amount);
-    if (maintenanceForm.amountDraft.trim()) {
-      setNotice('اضغط إضافة أولا');
-      setNoticeIsError(true);
-      return;
-    }
-    if (amount === null || amount <= 0) {
-      setNotice('أدخل مبلغ للصيانة');
+    setMaintenanceVehicleError('');
+    const draftVal = maintenanceForm.amountDraft.trim() ? (parseSingleAmount(maintenanceForm.amountDraft.trim()) ?? 0) : 0;
+    const accumulatedAmount = parseAmountExpression(maintenanceForm.amount) ?? 0;
+    const amount = accumulatedAmount + draftVal;
+    const effectiveExpression = [maintenanceForm.amount, (maintenanceForm.amountDraft.trim() && draftVal > 0) ? maintenanceForm.amountDraft.trim() : ''].filter(Boolean).join('+') || '';
+    if (amount <= 0) {
+      setNotice('أدخل مبلغ صيانة صحيحًا أكبر من صفر');
       setNoticeIsError(true);
       return;
     }
@@ -3712,7 +3717,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     const currentMaintenance = latestEntry.expenses?.maintenance ?? 0;
     const currentExpression = latestEntry.expenseExpressions?.maintenance
       ?? (currentMaintenance ? String(currentMaintenance) : '');
-    const savedAmount = maintenanceForm.amount;
+    const savedAmount = effectiveExpression;
     setData((current) => ({
       ...current,
       entries: current.entries.map((entry) => entry.id === latestEntry.id
@@ -3721,7 +3726,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
           expenses: { ...entry.expenses, maintenance: currentMaintenance + amount },
           expenseExpressions: {
             ...entry.expenseExpressions,
-            maintenance: [currentExpression, maintenanceForm.amount].filter(Boolean).join('+'),
+            maintenance: [currentExpression, effectiveExpression].filter(Boolean).join('+'),
           },
         }
         : entry),
@@ -3733,6 +3738,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     setMaintenanceVehicleOpen(false);
     setMaintenanceVehicleHighlight(0);
     setMaintenanceVehicleSelected(false);
+    setMaintenanceVehicleError('');
     setMaintenanceForm({ vehicleId: '', amount: '', amountDraft: '' });
     window.setTimeout(() => {
       setIsSavingMaintenanceInline(false);
@@ -6514,7 +6520,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
           {entryMode === 'quick' && (
             <>
               {canEditFleet && (
-                <section className={['maintenance-inline', maintenanceSectionOpen ? 'is-open' : ''].filter(Boolean).join(' ')} aria-label="إضافة صيانة - مصروف مستقل">
+                <section className={['maintenance-inline', maintenanceSectionOpen ? 'is-open' : ''].filter(Boolean).join(' ')} aria-label="إضافة صيانة - مصروف مستقل" onKeyDown={(e) => { if (e.ctrlKey && e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); saveMaintenanceInline(); } }}>
                   <div className="maintenance-inline-bar" aria-expanded={maintenanceSectionOpen}>
                     <span className="maintenance-inline-bar-text">إضافة صيانة <small>مصروف مستقل</small></span>
                     <span className="maintenance-inline-bar-actions">
@@ -6543,7 +6549,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                               const list = filterVehicles(maintenanceVehicleSearch, data.vehicles);
                               if (e.key === 'ArrowDown') { e.preventDefault(); calcMaintenanceDropRect(); setMaintenanceVehicleOpen(true); setMaintenanceVehicleHighlight((h) => Math.min(h + 1, list.length - 1)); }
                               else if (e.key === 'ArrowUp') { e.preventDefault(); setMaintenanceVehicleHighlight((h) => Math.max(h - 1, 0)); }
-                              else if (e.key === 'Enter' && maintenanceVehicleOpen && list[maintenanceVehicleHighlight]) { e.preventDefault(); const v = list[maintenanceVehicleHighlight]; selectMaintenanceVehicle(v.id, v.plate, v.name); }
+                              else if (e.key === 'Enter') { e.preventDefault(); if (maintenanceVehicleOpen && list[maintenanceVehicleHighlight]) { const v = list[maintenanceVehicleHighlight]; selectMaintenanceVehicle(v.id, v.plate, v.name); } else if (!maintenanceForm.vehicleId) { setMaintenanceVehicleError('رقم السيارة غلط، اختر سيارة من القائمة'); } }
                               else if (e.key === 'Tab' && maintenanceVehicleOpen && list[maintenanceVehicleHighlight]) { const v = list[maintenanceVehicleHighlight]; selectMaintenanceVehicle(v.id, v.plate, v.name); }
                               else if (e.key === 'Escape') { setMaintenanceVehicleOpen(false); }
                             }}
@@ -6571,6 +6577,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                             </div>
                           )}
                         </div>
+                        {maintenanceVehicleError && <p className="maintenance-vehicle-error" role="alert">{maintenanceVehicleError}</p>}
                       </div>
                       <div className="maintenance-inline-field maintenance-inline-field--amount">
                         <span className="maintenance-inline-label">مبلغ الصيانة بالجنيه</span>

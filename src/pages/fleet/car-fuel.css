@@ -1,4 +1,4 @@
-html, body, #root {
+﻿html, body, #root {
   max-width: 100vw;
   overflow-x: hidden;
   margin: 0;
@@ -73,6 +73,7 @@ html, body, #root {
 .fleet-entry-page .maintenance-inline-combo-item.is-highlighted { background: rgba(232,106,23,.14); }
 .fleet-entry-page .maintenance-inline-combo-item.is-selected { font-weight: 800; color: #c76a15; }
 .fleet-entry-page .maintenance-inline-combo-empty { padding: 10px 12px; font-size: calc(12px * var(--fleet-font-scale,1)); color: #6b8899; text-align: center; }
+.fleet-entry-page .maintenance-vehicle-error { margin: 4px 2px 0; font-size: calc(12px * var(--fleet-font-scale,1)); color: #c0392b; }
 .fleet-entry-page .maintenance-inline-amount-row { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
 .fleet-entry-page .maintenance-inline-amount-row .entry-amount-total { flex: 0 0 120px; width: 120px; min-width: 120px; min-height: 44px; align-self: stretch; display: flex; align-items: center; gap: 6px; padding: 0 8px; margin: 0; border: 1px solid #f0d9c4; border-radius: 7px; background: #fdeee0; box-sizing: border-box; }
 .fleet-entry-page .maintenance-inline-amount-row .entry-amount-total > span { font-size: calc(10px * var(--fleet-font-scale, 1)); color: #123B4F; font-weight: 500; }
