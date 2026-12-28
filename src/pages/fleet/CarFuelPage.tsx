@@ -1214,6 +1214,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
   const [sbRouteOpen, setSbRouteOpen] = useState(false);
   const [sbDateDraft, setSbDateDraft] = useState<string|null>(null);
   const [sbDateError, setSbDateError] = useState(false);
+  const [sbVehicleError, setSbVehicleError] = useState(false);
   const sbDocRef = useRef<HTMLInputElement>(null);
   const sbDateRef = useRef<HTMLInputElement>(null);
   const sbOdoRef = useRef<HTMLInputElement>(null);
@@ -3462,16 +3463,14 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     }, 50);
   };
 
-  const clearEntryForm = () => {
+  const clearEntryForm = (fromSmart = false) => {
     if (editingEntryId) return;
-    const vehicle = data.vehicles.find((item) => item.id === entryForm.vehicleId);
-    const summary = summaries.find((item) => item.vehicle.id === entryForm.vehicleId);
     entryDraftSuppressedRef.current = false;
     setEntryForm({
       ...createEmptyEntryForm(),
-      vehicleId: vehicle?.id ?? '',
-      driver: vehicle?.driver ?? '',
-      startOdometer: String(vehicle ? getPriorOdometer(vehicle.id, null) : 0),
+      vehicleId: '',
+      driver: '',
+      startOdometer: '0',
       liters: '0.0',
       pricePerLiter: '0',
       date: '',
@@ -3488,6 +3487,25 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     setStartOdometerEditError('');
     setQuickRouteManuallyEdited(false);
     setQuickDocumentUserEdited(false);
+    if (fromSmart) {
+      setSbVehicleDraft('');
+      setSbVehicleOpen(false);
+      setSbVehicleError(false);
+      setSbDriverDraft('');
+      setSbDriverOpen(false);
+      setSbRouteDraft('');
+      setSbRouteOpen(false);
+      setSbDateDraft(null);
+      setSbDateError(false);
+      setQuickCurrentOdometerDraft('');
+      setSmartAmountDraft('');
+      setSmartTypeQuery('');
+      setSmartSelectedType(null);
+      setSmartAmountError(false);
+      setSmartTypeError(false);
+      setSmartTypeOpen(false);
+      window.setTimeout(() => sbVehicleRef.current?.focus(), 0);
+    }
     setNotice('تم مسح البيانات المدخلة');
     setNoticeIsError(false);
   };
@@ -6993,7 +7011,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                       .sort((a,b)=>Math.abs(a.lastOdo-Number(normQ))-Math.abs(b.lastOdo-Number(normQ))).slice(0,5):[];
                     const flatList=[...plateMatches.map(v=>['plate',v.id]),...(showOdo?odoMatchList:nearestList).map(r=>['odo',r.vehicle.id])];
                     const flatLen=flatList.length;
-                    const selectItem=(t,vid)=>{selectEntryVehicle(vid,true);setSbVehicleDraft('');setSbVehicleOpen(false);window.setTimeout(()=>sbDriverRef.current?.focus(),0);};
+                    const selectItem=(t,vid)=>{selectEntryVehicle(vid,true);setSbVehicleDraft('');setSbVehicleOpen(false);setSbVehicleError(false);window.setTimeout(()=>{sbDriverRef.current?.focus();sbDriverRef.current?.select();},0);};
                     return(
                     <div className="qc-smart-body">
                       {/* شريط بيانات الحركة */}
@@ -7017,15 +7035,15 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                             <div className="qc-strip-field qc-strip-vehicle-field" style={{position:'relative'}}>
                               <div className="qc-strip-field-label"><Car size={12}/> السيارة</div>
                               <input ref={sbVehicleRef} type="search" className="qc-strip-input" value={sbVehicleDraft||(sbVehicleOpen?'':vehicle?.plate||'')} placeholder="رقم السيارة أو العداد السابق"
-                                onChange={e=>{setSbVehicleDraft(e.target.value);setSbVehicleOpen(true);setSbVehicleHighlight(0);if(entryForm.vehicleId){setEntryForm(c=>({...c,vehicleId:'',driver:'',route:'',startOdometer:'',currentOdometer:'',liters:'0.0'}));setQuickRouteManuallyEdited(false);}}}
+                                onChange={e=>{setSbVehicleDraft(e.target.value);setSbVehicleOpen(true);setSbVehicleHighlight(0);setSbVehicleError(false);if(entryForm.vehicleId){setEntryForm(c=>({...c,vehicleId:'',driver:'',route:'',startOdometer:'',currentOdometer:'',liters:'0.0'}));setQuickRouteManuallyEdited(false);}}}
                                 onFocus={()=>{setSbVehicleDraft('');setSbVehicleOpen(true);setSbVehicleHighlight(0);}}
                                 onBlur={()=>window.setTimeout(()=>setSbVehicleOpen(false),200)}
                                 onKeyDown={e=>{
                                   const dn='ArrowDown';const up='ArrowUp';const en='Enter';const tb='Tab';const es='Escape';
                                   if(e.key===dn){e.preventDefault();setSbVehicleOpen(true);setSbVehicleHighlight(h=>{const n=h+1>=flatLen?0:h+1;window.setTimeout(()=>{if(sbVehicleDropRef.current){const els=sbVehicleDropRef.current.querySelectorAll('[data-idx]');const el=els[n] as HTMLElement|undefined;if(el)el.scrollIntoView({block:'nearest'});}},0);return n;});}
                                   else if(e.key===up){e.preventDefault();setSbVehicleHighlight(h=>{const n=h-1<0?flatLen-1:h-1;window.setTimeout(()=>{if(sbVehicleDropRef.current){const els=sbVehicleDropRef.current.querySelectorAll('[data-idx]');const el=els[n] as HTMLElement|undefined;if(el)el.scrollIntoView({block:'nearest'});}},0);return n;});}
-                                  else if(e.key===en||e.key===tb){e.preventDefault();const item=flatList[sbVehicleHighlight];const first=flatLen===1?flatList[0]:null;if(item){const[it,iv]=item;selectItem(it,iv);}else if(first){const[ft,fv]=first;selectItem(ft,fv);}else{setSbVehicleOpen(false);window.setTimeout(()=>sbDriverRef.current?.focus(),0);}}
-                                  else if(e.key===es){setSbVehicleOpen(false);setSbVehicleDraft('');}
+                                  else if((e.key===en||e.key===tb)&&!e.shiftKey){e.preventDefault();const item=flatList[sbVehicleHighlight];const first=flatLen===1?flatList[0]:null;if(item){const[it,iv]=item;selectItem(it,iv);}else if(first){const[ft,fv]=first;selectItem(ft,fv);}else if(entryForm.vehicleId&&!sbVehicleDraft){setSbVehicleOpen(false);setSbVehicleError(false);window.setTimeout(()=>{sbDriverRef.current?.focus();sbDriverRef.current?.select();},0);}else{setSbVehicleError(true);setSbVehicleOpen(false);}}
+                                  else if(e.key===es){setSbVehicleOpen(false);setSbVehicleDraft('');setSbVehicleError(false);}
                                 }}
                               />
                               {sbVehicleOpen&&(plateMatches.length>0||odoMatchList.length>0||nearestList.length>0)&&(
@@ -7055,6 +7073,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                                   })}
                                 </div>
                               )}
+                              {sbVehicleError&&<div className="qc-strip-date-error">رقم السيارة غلط، اختر سيارة من القائمة</div>}
                             </div>
                         );
                         return(
@@ -7068,13 +7087,13 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                               <div className="qc-strip-field-label"><Truck size={12}/> السائق</div>
                               <input ref={sbDriverRef} type="text" className="qc-strip-input" value={sbDriverOpen?sbDriverDraft:entryForm.driver} placeholder="اسم السائق"
                                 onChange={e=>{setSbDriverDraft(e.target.value);setSbDriverOpen(true);setSbDriverHighlight(0);}}
-                                onFocus={()=>{setSbDriverDraft(entryForm.driver);setSbDriverOpen(true);setSbDriverHighlight(0);}}
+                                onFocus={e=>{setSbDriverDraft(entryForm.driver);setSbDriverOpen(true);setSbDriverHighlight(0);e.currentTarget.select();}}
                                 onBlur={()=>window.setTimeout(()=>{setSbDriverOpen(false);setSbDriverDraft('');},200)}
                                 onKeyDown={e=>{
                                   const list=sbDriverList.slice(0,8);
                                   if(e.key==='ArrowDown'){e.preventDefault();setSbDriverHighlight(h=>h>=list.length-1?0:h+1);setSbDriverOpen(true);}
                                   else if(e.key==='ArrowUp'){e.preventDefault();setSbDriverHighlight(h=>h<=0?list.length-1:h-1);}
-                                  else if(e.key==='Enter'){e.preventDefault();const s=list[sbDriverHighlight];if(s){setEntryForm(c=>({...c,driver:s}));setSbDriverOpen(false);setSbDriverDraft('');}else{const val=sbDriverDraft.trim();if(val)setEntryForm(c=>({...c,driver:val}));setSbDriverOpen(false);setSbDriverDraft('');}}
+                                  else if((e.key==='Enter'||e.key==='Tab')&&!e.shiftKey){e.preventDefault();const s=list[sbDriverHighlight];const val=s||(sbDriverDraft.trim()||entryForm.driver);if(val)setEntryForm(c=>({...c,driver:val}));setSbDriverOpen(false);setSbDriverDraft('');window.setTimeout(()=>{sbRouteRef.current?.focus();sbRouteRef.current?.select();},0);}
                                   else if(e.key==='Escape'){setSbDriverOpen(false);setSbDriverDraft('');}
                                 }}
                               />
@@ -7093,13 +7112,13 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                               <div className="qc-strip-field-label"><MapPinned size={12}/> خط السير</div>
                               <input ref={sbRouteRef} type="text" className="qc-strip-input" value={sbRouteOpen?sbRouteDraft:entryForm.route} placeholder="خط السير"
                                 onChange={e=>{setSbRouteDraft(e.target.value);setSbRouteOpen(true);setSbRouteHighlight(0);}}
-                                onFocus={()=>{setSbRouteDraft(entryForm.route);setSbRouteOpen(true);setSbRouteHighlight(0);}}
+                                onFocus={e=>{setSbRouteDraft(entryForm.route);setSbRouteOpen(true);setSbRouteHighlight(0);e.currentTarget.select();}}
                                 onBlur={()=>window.setTimeout(()=>{setSbRouteOpen(false);setSbRouteDraft('');},200)}
                                 onKeyDown={e=>{
                                   const list=sbRouteList.slice(0,8);
                                   if(e.key==='ArrowDown'){e.preventDefault();setSbRouteHighlight(h=>h>=list.length-1?0:h+1);setSbRouteOpen(true);}
                                   else if(e.key==='ArrowUp'){e.preventDefault();setSbRouteHighlight(h=>h<=0?list.length-1:h-1);}
-                                  else if(e.key==='Enter'){e.preventDefault();const s=list[sbRouteHighlight];if(s){setEntryForm(c=>({...c,route:s}));setSbRouteOpen(false);setSbRouteDraft('');}else{const val=sbRouteDraft.trim();if(val)setEntryForm(c=>({...c,route:val}));setSbRouteOpen(false);setSbRouteDraft('');}}
+                                  else if((e.key==='Enter'||e.key==='Tab')&&!e.shiftKey){e.preventDefault();const s=list[sbRouteHighlight];const val=s||(sbRouteDraft.trim()||entryForm.route);if(val)setEntryForm(c=>({...c,route:val}));setSbRouteOpen(false);setSbRouteDraft('');window.setTimeout(()=>{sbDateRef.current?.focus();sbDateRef.current?.select();},0);}
                                   else if(e.key==='Escape'){setSbRouteOpen(false);setSbRouteDraft('');}
                                 }}
                               />
@@ -7331,7 +7350,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                   <strong className="qc-total-badge-value">{(()=>{const ft=parseAmountExpression(entryForm.fuelActualValue)??0;const et=Object.values(entryForm.expenses).reduce((s,v)=>s+(parseAmountExpression(v)??0),0);const g=Math.round(ft+et);return g>0?numberFormat.format(g):'—';})()}</strong>
                 </div>
                 <button type="button" className="entry-cancel-button" onClick={closeEntryPage}>العودة ←</button>
-                {!editingEntryId && hasEnteredEntryData && <button type="button" className="entry-clear-button" onClick={clearEntryForm}><RotateCcw size={15} aria-hidden="true" />مسح البيانات</button>}
+                {!editingEntryId && hasEnteredEntryData && <button type="button" className="entry-clear-button" onClick={()=>clearEntryForm(true)}><RotateCcw size={15} aria-hidden="true" />مسح البيانات</button>}
                 <button type="button" className="qc-save-btn" onClick={e=>saveFromQuickTable(e as unknown as React.KeyboardEvent<HTMLDivElement>)}><Save size={22} aria-hidden="true" />حفظ</button>
               </div>
             </div>
@@ -8000,7 +8019,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
             </section>
           </div>
           {entryFormError && <p className="entry-form-error" role="alert" aria-live="assertive">{entryFormError}</p>}
-          <footer className="entry-form-actions" style={entryMode==='quick'?{display:'none'}:undefined}><div><span>إجمالي الحركة</span><strong>{hasInvalidAmount ? 'راجع المبالغ' : hasUnaddedAmounts ? 'اضغط إضافة أولًا' : currencyFormat.format(entryCostPreview)}</strong></div><button type="button" className="entry-cancel-button" onClick={closeEntryPage}>العودة</button>{!editingEntryId && hasEnteredEntryData && <button type="button" className="entry-clear-button" onClick={clearEntryForm}><RotateCcw size={15} aria-hidden="true" />مسح البيانات</button>}<button className="fleet-button fleet-button-primary entry-save-button" type="submit">{editingEntryId ? 'حفظ التعديل' : 'حفظ الحركة'}</button></footer>
+          <footer className="entry-form-actions" style={entryMode==='quick'?{display:'none'}:undefined}><div><span>إجمالي الحركة</span><strong>{hasInvalidAmount ? 'راجع المبالغ' : hasUnaddedAmounts ? 'اضغط إضافة أولًا' : currencyFormat.format(entryCostPreview)}</strong></div><button type="button" className="entry-cancel-button" onClick={closeEntryPage}>العودة</button>{!editingEntryId && hasEnteredEntryData && <button type="button" className="entry-clear-button" onClick={()=>clearEntryForm()}><RotateCcw size={15} aria-hidden="true" />مسح البيانات</button>}<button className="fleet-button fleet-button-primary entry-save-button" type="submit">{editingEntryId ? 'حفظ التعديل' : 'حفظ الحركة'}</button></footer>
         </form>
       </section>}
       {pendingDeleteEntry && <div className="fleet-confirm-backdrop" role="presentation"><div className="fleet-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="delete-entry-title"><span className="fleet-confirm-icon">!</span><h2 id="delete-entry-title">تأكيد حذف السجل</h2><p>لحذف حركة التعبئة بتاريخ <strong>{formatDateArabic(pendingDeleteEntry.date)}</strong> اكتب كلمة <strong>موافق</strong> ثم اضغط تأكيد.</p><input className="fleet-confirm-input" aria-label="اكتب موافق للتأكيد" value={deleteConfirmationText} onChange={(event) => setDeleteConfirmationText(event.target.value)} autoFocus placeholder="اكتب: موافق" /><div><button type="button" className="fleet-confirm-cancel" onClick={cancelDeleteConfirmation}>إلغاء</button><button type="button" className="fleet-confirm-ok" disabled={deleteConfirmationText.trim() !== 'موافق'} onClick={confirmDeleteEntry}>تأكيد الحذف</button></div></div></div>}
