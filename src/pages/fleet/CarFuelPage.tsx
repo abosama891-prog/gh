@@ -1399,11 +1399,19 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     return true;
   }, [entryForm.fuelActualValue]);
 
-  // استبدال مبلغ الوقود (تعديل)
-  const setFuelAmountDirect = useCallback((amountValue: string): boolean => {
+  // استبدال مبلغ الوقود (تعديل) — لو اتحدد مؤشر يعدّل المبلغ ده مكانه فقط، وإلا يستبدل الإجمالي
+  const setFuelAmountDirect = useCallback((amountValue: string, index?: number | null): boolean => {
     const amount = parseSingleAmount(amountValue.trim());
     if (amount === null || !amountValue.trim()) return false;
-    setEntryForm((current) => ({ ...current, fuelActualValue: String(amount) }));
+    setEntryForm((current) => {
+      const slices = splitAmountExpression(current.fuelActualValue);
+      if (typeof index === 'number' && index >= 0 && index < slices.length) {
+        const next = [...slices];
+        next[index] = String(amount);
+        return { ...current, fuelActualValue: next.join('+') };
+      }
+      return { ...current, fuelActualValue: String(amount) };
+    });
     return true;
   }, []);
 
@@ -1693,6 +1701,29 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     }
   }, [quickEditorDraft, entryForm.vehicleId, commitQuickDate, commitQuickCurrentOdometer, commitQuickFuelAmount, commitQuickExpenseAmount]);
 
+  // إغلاق أي محرر كارت مفتوح في اليدوي مع تثبيت مسوداته (من غير فقد أي بيانات)
+  const closeQuickEditors = useCallback(() => {
+    if (quickActiveCard) {
+      if (quickActiveCard === 'fuel') {
+        if (quickFuelAmountDraft.trim()) commitQuickFuelAmount();
+      } else if (quickActiveCard === 'expenses') {
+        if (quickExpenseAmountDraft.trim()) commitQuickExpenseAmount();
+      } else if (CARD_EDIT_ORDER.includes(quickActiveCard)) {
+        const draftIsLive =
+          quickActiveCard === 'date' ? quickDateDraft !== entryForm.date :
+          quickActiveCard === 'currentOdometer' ? quickCurrentOdometerDraft !== String(entryForm.currentOdometer ?? '') :
+          quickActiveCard === 'vehicle' ? quickVehicleSearch.trim() !== '' :
+          quickEditorDraft !== '';
+        if (draftIsLive) commitEditorDraft(quickActiveCard);
+      }
+    }
+    quickExpenseSnapshotRef.current = null;
+    setQuickActiveCard(null);
+    setQuickExpensesMenuOpen(false);
+    setQuickExpenseType(null);
+    setQuickCellError('');
+  }, [quickActiveCard, quickFuelAmountDraft, quickExpenseAmountDraft, quickDateDraft, quickCurrentOdometerDraft, quickVehicleSearch, quickEditorDraft, entryForm, commitQuickFuelAmount, commitQuickExpenseAmount, commitEditorDraft]);
+
   // افتح كارت -- ثبّت المسودة الحالية الأول لو فيه
   const openCard = useCallback((id: string, skipCommit?: boolean) => {
     if (quickActiveCard && quickActiveCard !== id) {
@@ -1836,6 +1867,8 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
   // --- منطق الإدخال الذكي للمصاريف ---
   const [smartConfirmMsg, setSmartConfirmMsg] = useState('');
   const [smartFuelEditMode, setSmartFuelEditMode] = useState(false);
+  // مؤشر مبلغ الوقود الجاري تعديله في الذكي (null = إضافة مبلغ جديد)
+  const [smartFuelEditIndex, setSmartFuelEditIndex] = useState<number | null>(null);
 
   // اختيارات الذكي: مصروف الوقود أولاً ثم المصاريف
   const SMART_FUEL_KEY = '__fuel__' as const;
@@ -1868,9 +1901,10 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     if (!hasType) { setSmartTypeError(true); smartTypeInputRef.current?.focus(); return; }
     setSmartAmountError(false); setSmartTypeError(false);
     if ((smartSelectedType as string) === SMART_FUEL_KEY) {
-      const ok = smartFuelEditMode ? setFuelAmountDirect(amt) : appendFuelAmountDirect(amt);
+      const ok = smartFuelEditMode ? setFuelAmountDirect(amt, smartFuelEditIndex) : appendFuelAmountDirect(amt);
       if (!ok) return;
       setSmartFuelEditMode(false);
+      setSmartFuelEditIndex(null);
       setSmartConfirmMsg('');
     } else {
       if (!appendExpenseAmountDirect(smartSelectedType as keyof ExpenseBreakdown, amt)) return;
@@ -1882,7 +1916,30 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     setSmartTypeOpen(false);
     setSmartTypeHighlight(0);
     window.setTimeout(() => { smartAmountRef.current?.focus(); smartAmountRef.current?.select(); }, 0);
-  }, [smartAmountDraft, smartSelectedType, smartFuelEditMode, appendExpenseAmountDirect, appendFuelAmountDirect, setFuelAmountDirect]);
+  }, [smartAmountDraft, smartSelectedType, smartFuelEditMode, smartFuelEditIndex, appendExpenseAmountDirect, appendFuelAmountDirect, setFuelAmountDirect]);
+
+  // بدء تعديل مبلغ وقود محدد في الذكي: يطلع المبلغ في خانة المبلغ والنوع مصروف الوقود
+  const startSmartFuelEdit = useCallback((index: number, amount: string) => {
+    setSmartAmountDraft(amount);
+    setSmartSelectedType(SMART_FUEL_KEY as unknown as keyof ExpenseBreakdown);
+    setSmartTypeQuery('مصروف الوقود');
+    setSmartFuelEditMode(true);
+    setSmartFuelEditIndex(index);
+    setSmartTypeOpen(false);
+    setSmartAmountError(false);
+    setSmartTypeError(false);
+    window.setTimeout(() => { smartAmountRef.current?.focus(); smartAmountRef.current?.select(); }, 0);
+  }, []);
+
+  // إلغاء تعديل مبلغ وقود في الذكي من غير أي تغيير
+  const cancelSmartFuelEdit = useCallback(() => {
+    setSmartFuelEditMode(false);
+    setSmartFuelEditIndex(null);
+    setSmartAmountDraft('');
+    setSmartSelectedType(null);
+    setSmartTypeQuery('');
+    smartAmountRef.current?.focus();
+  }, []);
 
   const selectSmartType = useCallback((key: SmartTypeKey) => {
     setSmartSelectedType(key as keyof ExpenseBreakdown);
@@ -6794,8 +6851,8 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
           })()}
           {/* زر التبديل */}
           <div className="entry-mode-toggle">
-            <button type="button" className={['entry-mode-smart-btn', !maintenanceSectionOpen && entryMode === 'quick' && expenseInputMode === 'smart' ? 'is-active' : ''].filter(Boolean).join(' ')} onClick={() => { if (entryMode !== 'quick') setEntryMode('quick'); setExpenseInputMode('smart'); setSmartEntryOpen(true); setMaintenanceSectionOpen(false); }}><Sparkles size={15} aria-hidden="true" />إدخال ذكي</button>
-            <button type="button" className={!maintenanceSectionOpen && entryMode === 'quick' && expenseInputMode === 'manual' ? 'is-active' : ''} onClick={() => { if (entryMode !== 'quick') setEntryMode('quick'); setExpenseInputMode('manual'); setSmartEntryOpen(false); setMaintenanceSectionOpen(false); }}>إدخال يدوي</button>
+            <button type="button" className={['entry-mode-smart-btn', !maintenanceSectionOpen && entryMode === 'quick' && expenseInputMode === 'smart' ? 'is-active' : ''].filter(Boolean).join(' ')} onClick={() => { closeQuickEditors(); setSbVehicleDraft(''); setSbVehicleOpen(false); setSbVehicleError(false); if (entryMode !== 'quick') setEntryMode('quick'); setExpenseInputMode('smart'); setSmartFuelEditMode(false); setSmartFuelEditIndex(null); setSmartEntryOpen(true); setMaintenanceSectionOpen(false); }}><Sparkles size={15} aria-hidden="true" />إدخال ذكي</button>
+            <button type="button" className={!maintenanceSectionOpen && entryMode === 'quick' && expenseInputMode === 'manual' ? 'is-active' : ''} onClick={() => { closeQuickEditors(); setSbVehicleDraft(''); setSbVehicleOpen(false); setSbVehicleError(false); if (entryMode !== 'quick') setEntryMode('quick'); setExpenseInputMode('manual'); setSmartFuelEditMode(false); setSmartFuelEditIndex(null); setSmartEntryOpen(false); setMaintenanceSectionOpen(false); }}>إدخال يدوي</button>
             <button type="button" className={!maintenanceSectionOpen && entryMode === 'full' ? 'is-active' : ''} onClick={() => {
               if (quickFuelAmountDraft.trim() && !commitQuickFuelAmount()) {
                 quickFuelInputRef.current?.focus();
@@ -7307,9 +7364,9 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                         const vehicleFieldJSX=(
                             <div className="qc-strip-field qc-strip-vehicle-field" style={{position:'relative'}}>
                               <div className="qc-strip-field-label"><Car size={12}/> السيارة</div>
-                              <input ref={sbVehicleRef} type="search" className="qc-strip-input" value={sbVehicleDraft||(sbVehicleOpen?'':vehicle?.plate||'')} placeholder="رقم السيارة أو العداد السابق"
+                              <input ref={sbVehicleRef} type="search" className="qc-strip-input" value={sbVehicleDraft||vehicle?.plate||''} placeholder="رقم السيارة أو العداد السابق"
                                 onChange={e=>{setSbVehicleDraft(e.target.value);setSbVehicleOpen(true);setSbVehicleHighlight(0);setSbVehicleError(false);if(entryForm.vehicleId){setEntryForm(c=>({...c,vehicleId:'',driver:'',route:'',startOdometer:'',currentOdometer:'',liters:'0.0'}));setQuickRouteManuallyEdited(false);}}}
-                                onFocus={()=>{setSbVehicleDraft('');setSbVehicleOpen(true);setSbVehicleHighlight(0);}}
+                                onFocus={e=>{setSbVehicleDraft('');setSbVehicleOpen(false);setSbVehicleHighlight(0);e.currentTarget.select();}}
                                 onBlur={()=>window.setTimeout(()=>setSbVehicleOpen(false),200)}
                                 onKeyDown={e=>{
                                   const dn='ArrowDown';const up='ArrowUp';const en='Enter';const tb='Tab';const es='Escape';
@@ -7458,8 +7515,10 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                             onChange={e=>{setSmartAmountDraft(e.target.value);setSmartAmountError(false);}}
                             onFocus={e=>e.currentTarget.select()}
                             onKeyDown={e=>{
+                              if(e.key==='Escape'&&smartFuelEditMode){e.preventDefault();cancelSmartFuelEdit();return;}
                               if((e.key==='Enter'||e.key==='Tab')&&!e.ctrlKey){
                                 e.preventDefault();
+                                if(smartFuelEditMode){commitSmartExpense();return;}
                                 setSmartTypeOpen(true);
                                 setSmartTypeHighlight(0);
                                 window.setTimeout(()=>smartTypeInputRef.current?.focus(),0);
@@ -7553,37 +7612,34 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                         </button>
                       </div>
                       {/* كارت الوقود */}
-                      {(parseAmountExpression(entryForm.fuelActualValue)??0)>0&&(
+                      {(()=>{
+                        const fuelSlices=splitAmountExpression(entryForm.fuelActualValue).filter(s=>s.trim());
+                        const fuelTotal=parseAmountExpression(entryForm.fuelActualValue)??0;
+                        if(!fuelSlices.length) return null;
+                        return(
                         <div className={['qc-smart-fuel-card',smartFuelEditMode?'is-editing':''].filter(Boolean).join(' ')}>
                           <span className="qc-smart-fuel-card-icon"><Fuel size={18}/></span>
                           <span className="qc-smart-fuel-card-label">مصروف الوقود</span>
-                          <span className="qc-smart-fuel-card-amt" dir="ltr">{numberFormat.format((parseAmountExpression(entryForm.fuelActualValue)??0))}</span>
-                          {!smartFuelEditMode&&<>
-                            <button type="button" className="qc-smart-fuel-edit-btn" title="تعديل" onClick={()=>{
-                              const cur=entryForm.fuelActualValue.trim();
-                              const curAmt=parseAmountExpression(cur);
-                              setSmartAmountDraft(curAmt?String(curAmt):'');
-                              setSmartSelectedType(SMART_FUEL_KEY as unknown as keyof ExpenseBreakdown);
-                              setSmartTypeQuery('مصروف الوقود');
-                              setSmartFuelEditMode(true);
-                              setSmartTypeOpen(false);
-                              window.setTimeout(()=>{smartAmountRef.current?.focus();smartAmountRef.current?.select();},0);
-                            }}><Pencil size={13}/></button>
-                            <button type="button" className="qc-smart-fuel-del-btn" title="حذف" onClick={()=>{
-                              setEntryForm(c=>({...c,fuelActualValue:''}));
-                              setSmartFuelEditMode(false);
-                            }}><Trash2 size={13}/></button>
-                          </>
-                          }{smartFuelEditMode&&
-                            <button type="button" className="qc-smart-fuel-cancel-btn" title="إلغاء" onClick={()=>{
-                              setSmartFuelEditMode(false);
-                              setSmartAmountDraft('');
-                              setSmartSelectedType(null);
-                              setSmartTypeQuery('');
-                            }}><X size={13}/> إلغاء</button>
-                          }
+                          <span className="qc-smart-fuel-card-amt" dir="ltr">{numberFormat.format(fuelTotal)}</span>
+                          <span className="qc-smart-fuel-chips">
+                            {fuelSlices.map((amount,index)=>(
+                              <span className={['entry-amount-chip','qc-smart-fuel-chip',smartFuelEditMode&&smartFuelEditIndex===index?'is-editing':''].filter(Boolean).join(' ')} key={`${amount}-${index}`}>
+                                <button type="button" className="qc-smart-fuel-chip-amt" title="اضغط لتعديل المبلغ" onClick={()=>startSmartFuelEdit(index,amount)}><span dir="ltr">{amount}</span></button>
+                                <button type="button" className="qc-smart-fuel-chip-x" aria-label={`حذف مبلغ ${amount} من الوقود`} onClick={()=>{
+                                  if(smartFuelEditMode){setSmartFuelEditMode(false);setSmartFuelEditIndex(null);}
+                                  removeFuelAmount(index);
+                                }}>×</button>
+                              </span>
+                            ))}
+                          </span>
+                          <button type="button" className="qc-smart-fuel-clear-btn" title="حذف كل مبالغ الوقود" onClick={()=>{
+                            setEntryForm(c=>({...c,fuelActualValue:''}));
+                            setSmartFuelEditMode(false);
+                            setSmartFuelEditIndex(null);
+                          }}><Trash2 size={13}/> حذف الكل</button>
                         </div>
-                      )}
+                        );
+                      })()}
                       {/* قائمة البنود + إجمالي + تم */}
                       <div className="qc-smart-list-area">
                         <div className="qc-smart-list">

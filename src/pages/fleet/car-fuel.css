@@ -3521,6 +3521,14 @@ html, body, #root {
   /* على التلفون: جسم الذكي قابل للتمرير عموديًا حتى لا تتقص العناوين المرقمة أو المحتوى */
   .qc-wrapper.qc-cards-collapsed .qc-smart-body { overflow-y: auto; }
   .qc-wrapper.qc-cards-collapsed .qc-smart-body > .qc-smart-list-area { flex: 0 0 auto; }
+
+  /* كارت الوقود في الذكي على التلفون: الشارات تلف من غير قص و× سهلة الدوس */
+  .qc-smart-fuel-card { flex-wrap: wrap; row-gap: 6px; }
+  .qc-smart-fuel-card .qc-smart-fuel-chips { flex: 1 1 100%; }
+  .qc-smart-fuel-card .qc-smart-fuel-chip { min-height: 32px; padding: 3px 6px 3px 10px; }
+  .qc-smart-fuel-card .qc-smart-fuel-chip-amt { font-size: calc(13.5px * var(--fleet-font-scale,1)); }
+  .qc-smart-fuel-card .qc-smart-fuel-chip-x { width: 26px; height: 26px; font-size: calc(17px * var(--fleet-font-scale,1)); }
+  .qc-smart-fuel-card .qc-smart-fuel-clear-btn { min-height: 36px; }
 }
 
 /* زر الإدخال الذكي في شريط التعبئة */
@@ -3536,21 +3544,25 @@ html, body, #root {
 .qc-editor-prior-odo { margin-top:4px; padding:2px 0; }
 
 /* كارت مصروف الوقود في الإدخال الذكي */
-.qc-smart-fuel-card { display:flex; align-items:center; gap:8px; background:#e8f5e9; border:1.5px solid #4caf50; border-radius:10px; padding:8px 12px; margin-bottom:6px; }
+.qc-smart-fuel-card { display:flex; align-items:center; flex-wrap:wrap; gap:8px; background:#e8f5e9; border:1.5px solid #4caf50; border-radius:10px; padding:8px 12px; margin-bottom:6px; }
 .qc-smart-fuel-card.is-editing { background:#fff3e0; border-color:#ff9800; }
 .qc-smart-fuel-card-icon { color:#2e7d32; flex:none; }
 .qc-smart-fuel-card.is-editing .qc-smart-fuel-card-icon { color:#e65100; }
 .qc-smart-fuel-card-label { font-size:13px; font-weight:700; color:#1b5e20; }
 .qc-smart-fuel-card.is-editing .qc-smart-fuel-card-label { color:#bf360c; }
-.qc-smart-fuel-card-amt { font-size:18px; font-weight:800; color:#1b5e20; margin-inline-start:auto; dir:ltr; }
+.qc-smart-fuel-card-amt { font-size:18px; font-weight:800; color:#1b5e20; font-variant-numeric:tabular-nums; }
 .qc-smart-fuel-card.is-editing .qc-smart-fuel-card-amt { color:#bf360c; }
-.qc-smart-fuel-edit-btn,.qc-smart-fuel-del-btn,.qc-smart-fuel-cancel-btn { display:inline-flex; align-items:center; gap:4px; border:none; border-radius:6px; padding:3px 8px; cursor:pointer; font-size:12px; font-weight:600; }
-.qc-smart-fuel-edit-btn { background:#c8e6c9; color:#1b5e20; }
-.qc-smart-fuel-edit-btn:hover { background:#a5d6a7; }
-.qc-smart-fuel-del-btn { background:#ffcdd2; color:#b71c1c; }
-.qc-smart-fuel-del-btn:hover { background:#ef9a9a; }
-.qc-smart-fuel-cancel-btn { background:#ffe0b2; color:#bf360c; }
-.qc-smart-fuel-cancel-btn:hover { background:#ffcc80; }
+/* شارات مبالغ الوقود: كل مبلغ لوحده وقابل للحذف/التعديل، وتلف على سطر تاني */
+.qc-smart-fuel-card .qc-smart-fuel-chips { display:flex; flex:1 1 auto; flex-wrap:wrap; align-items:center; gap:6px; min-width:0; }
+.qc-smart-fuel-card .qc-smart-fuel-chip { min-height:26px; gap:4px; padding:2px 4px 2px 8px; border-color:#2e7d32; background:#2e7d32; box-shadow:none; }
+.qc-smart-fuel-card.is-editing .qc-smart-fuel-chip { border-color:#e65100; background:#e65100; }
+.qc-smart-fuel-card .qc-smart-fuel-chip.is-editing { outline:2px solid #ff9800; outline-offset:1px; }
+.qc-smart-fuel-card .qc-smart-fuel-chip-amt { display:inline-flex; align-items:center; padding:0 2px; border:0; background:transparent; color:#fff; font:inherit; font-size:calc(12.5px * var(--fleet-font-scale, 1)); font-weight:800; font-variant-numeric:tabular-nums; cursor:pointer; }
+.qc-smart-fuel-card .qc-smart-fuel-chip-amt:hover { text-decoration:underline; }
+.qc-smart-fuel-card .qc-smart-fuel-chip-x { width:18px; height:18px; display:inline-flex; align-items:center; justify-content:center; padding:0; border:0; border-radius:50%; background:#ffffff33; color:#fff; font-size:calc(14px * var(--fleet-font-scale, 1)); font-weight:800; line-height:1; cursor:pointer; }
+.qc-smart-fuel-card .qc-smart-fuel-chip-x:hover { background:#fff; color:#b71c1c; }
+.qc-smart-fuel-card .qc-smart-fuel-clear-btn { display:inline-flex; align-items:center; gap:4px; flex:none; margin-inline-start:auto; border:none; border-radius:6px; padding:4px 10px; cursor:pointer; font-size:12px; font-weight:700; background:#ffcdd2; color:#b71c1c; }
+.qc-smart-fuel-card .qc-smart-fuel-clear-btn:hover { background:#ef9a9a; }
 /* سطر الوقود في كارت الإجمالي */
 .qc-smart-fuel-row { display:flex; justify-content:space-between; gap:4px; font-size:12px; color:#2e7d32; font-weight:600; padding:2px 0; border-top:1px solid #c8e6c9; margin-top:3px; }
 
