@@ -1183,6 +1183,9 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
   // --- بحث السيارة في الجدول (state منفصل عن بحث النموذج الكامل) ---
   const [quickVehicleSearch, setQuickVehicleSearch] = useState('');
   const [quickVehicleHighlight, setQuickVehicleHighlight] = useState(-1);
+  const [quickRouteManuallyEdited, setQuickRouteManuallyEdited] = useState(false);
+  const [quickSaveCount, setQuickSaveCount] = useState(0);
+  const [quickDocumentUserEdited, setQuickDocumentUserEdited] = useState(false);
   
   // --- وضع الإدخال الذكي للمصاريف ---
   const [expenseInputMode, setExpenseInputMode] = useState<'manual'|'smart'>('manual');
@@ -1756,11 +1759,10 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
 
   // إرجاع التركيز لخلية السيارة بعد حفظ تعبئة جديدة
   useEffect(() => {
-    if (entryDialog && !editingEntryId && entryMode === 'quick') {
-      // بعد حفظ تعبئة جديدة، النموذج يفضل مفتوحًا والتركيز يرجع للسيارة
-      setTimeout(() => quickVehicleInputRef.current?.focus(), 100);
-    }
-  }, [entryDialog, editingEntryId, entryMode]);
+    if (quickSaveCount === 0) return;
+    const ref = expenseInputMode === 'smart' ? sbVehicleRef : quickVehicleInputRef;
+    setTimeout(() => ref.current?.focus(), 100);
+  }, [quickSaveCount]);
 
   // --- منطق الإدخال الذكي للمصاريف ---
   const [smartConfirmMsg, setSmartConfirmMsg] = useState('');
@@ -3415,6 +3417,8 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     setStartOdometerEditDraft('');
     setStartOdometerManuallySet(false);
     setStartOdometerEditError('');
+    setQuickRouteManuallyEdited(false);
+    setQuickDocumentUserEdited(false);
     setEntryDialog(true);
   };
 
@@ -3451,17 +3455,30 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     setStartOdometerEditDraft('');
     setStartOdometerManuallySet(false);
     setStartOdometerEditError('');
+    setQuickRouteManuallyEdited(false);
+    setQuickDocumentUserEdited(false);
     setNotice('تم مسح البيانات المدخلة');
     setNoticeIsError(false);
   };
 
-  const selectEntryVehicle = (vehicleId: string) => {
+  const selectEntryVehicle = (vehicleId: string, fromSmart = false) => {
     const vehicleSummary = summaries.find((item) => item.vehicle.id === vehicleId);
     if (!vehicleSummary) return;
+    // خط السير: من آخر حركة للسيارة
+    const vehicleEntries = data.entries.filter(e => e.vehicleId === vehicleId);
+    const latestEntry = vehicleEntries.length > 0
+      ? vehicleEntries.reduce((best, e) => {
+          if (e.date !== best.date) return e.date > best.date ? e : best;
+          if (e.createdAt && best.createdAt) return e.createdAt > best.createdAt ? e : best;
+          return best;
+        }, vehicleEntries[0])
+      : null;
+    const defaultRoute = latestEntry?.route || '';
     setEntryForm((current) => current.vehicleId === vehicleId ? current : ({
       ...current,
       vehicleId,
       driver: vehicleSummary.vehicle.driver || '',
+      route: fromSmart ? (quickRouteManuallyEdited ? current.route : defaultRoute) : current.route,
       startOdometer: String(getPriorOdometer(vehicleId, current.date || null)),
       currentOdometer: '',
       liters: '0.0',
@@ -3471,6 +3488,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     setStartOdometerEditDraft('');
     setStartOdometerManuallySet(false);
     setStartOdometerEditError('');
+    if (fromSmart) setQuickRouteManuallyEdited(false);
   };
 
   const updateEntryVehicleSearch = (query: string) => {
@@ -4920,6 +4938,16 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
       entryDraftSuppressedRef.current = true;
       setEntryForm({ ...createEmptyEntryForm(), vehicleId: '', driver: '', startOdometer: '', liters: '0.0', pricePerLiter: '0' });
       setEntryPlateSearch('');
+      setQuickRouteManuallyEdited(false);
+      setQuickDocumentUserEdited(false);
+      setQuickSaveCount(n => n + 1);
+      // رقم المستند التالي دائماً بعد نجاح الحفظ (حتى لو عُدِّل يدوياً)
+      {
+        const savedDoc = entry.documentNumber;
+        const nextDoc = savedDoc ? (() => { const n = parseInt(savedDoc, 10); return !isNaN(n) ? String(n + 1) : savedDoc; })() : suggestedDocumentNumber;
+        setEntryForm(f => ({ ...f, documentNumber: nextDoc }));
+        setQuickDocumentUserEdited(false);
+      }
       setFuelAmountDraft('');
       setExpenseAmountDrafts(emptyExpenseInputs());
       setIsFuelSectionExpanded(false);
@@ -6914,7 +6942,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                       .sort((a,b)=>Math.abs(a.lastOdo-Number(normQ))-Math.abs(b.lastOdo-Number(normQ))).slice(0,5):[];
                     const flatList=[...plateMatches.map(v=>['plate',v.id]),...(showOdo?odoMatchList:nearestList).map(r=>['odo',r.vehicle.id])];
                     const flatLen=flatList.length;
-                    const selectItem=(t,vid)=>{selectEntryVehicle(vid);setSbVehicleDraft('');setSbVehicleOpen(false);window.setTimeout(()=>sbDriverRef.current?.focus(),0);};
+                    const selectItem=(t,vid)=>{selectEntryVehicle(vid,true);setSbVehicleDraft('');setSbVehicleOpen(false);window.setTimeout(()=>sbDriverRef.current?.focus(),0);};
                     return(
                     <div className="qc-smart-body">
                       {/* شريط بيانات الحركة */}
@@ -6934,7 +6962,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                             <div className="qc-strip-field qc-strip-vehicle-field" style={{position:'relative'}}>
                               <div className="qc-strip-field-label"><Car size={12}/> السيارة</div>
                               <input ref={sbVehicleRef} type="search" className="qc-strip-input" value={sbVehicleDraft||(sbVehicleOpen?'':vehicle?.plate||'')} placeholder="رقم السيارة أو العداد السابق"
-                                onChange={e=>{setSbVehicleDraft(e.target.value);setSbVehicleOpen(true);setSbVehicleHighlight(0);if(entryForm.vehicleId)setEntryForm(c=>({...c,vehicleId:'',driver:'',startOdometer:'',currentOdometer:'',liters:'0.0'}));}}
+                                onChange={e=>{setSbVehicleDraft(e.target.value);setSbVehicleOpen(true);setSbVehicleHighlight(0);if(entryForm.vehicleId){setEntryForm(c=>({...c,vehicleId:'',driver:'',route:'',startOdometer:'',currentOdometer:'',liters:'0.0'}));setQuickRouteManuallyEdited(false);}}}
                                 onFocus={()=>{setSbVehicleDraft('');setSbVehicleOpen(true);setSbVehicleHighlight(0);}}
                                 onBlur={()=>window.setTimeout(()=>setSbVehicleOpen(false),200)}
                                 onKeyDown={e=>{
@@ -7044,7 +7072,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                             <div className="qc-strip-field">
                               <div className="qc-strip-field-label"><ClipboardList size={12}/> رقم المستند</div>
                               <input ref={sbDocRef} type="text" className="qc-strip-input" value={entryForm.documentNumber} placeholder="رقم المستند"
-                                onChange={e=>setEntryForm(c=>({...c,documentNumber:e.target.value}))}
+                                onChange={e=>{setEntryForm(c=>({...c,documentNumber:e.target.value}));setQuickDocumentUserEdited(true);}}
                                 onFocus={e=>e.currentTarget.select()}
                                 onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();sbOdoRef.current?.focus();}}}
                               />
@@ -7056,12 +7084,12 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                                 onChange={e=>{setQuickCurrentOdometerDraft(e.target.value);}}
                                 onFocus={e=>{setQuickCurrentOdometerDraft(entryForm.currentOdometer?String(entryForm.currentOdometer):'');e.currentTarget.select();}}
                                 onBlur={()=>{commitQuickCurrentOdometer();}}
-                                onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();commitQuickCurrentOdometer();smartAmountRef.current?.focus();}else if(e.key==='Escape'){setQuickCurrentOdometerDraft('');}else if(e.key==='='||e.key==='ArrowDown'){e.preventDefault();const p=entryForm.startOdometer;if(p&&Number(p)>0){updateCurrentOdometer(String(p));setQuickCurrentOdometerDraft('');window.setTimeout(()=>{smartAmountRef.current?.focus();smartAmountRef.current?.select();},0);}}}}
+                                onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();commitQuickCurrentOdometer();smartAmountRef.current?.focus();}else if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();commitQuickCurrentOdometer();window.setTimeout(()=>{smartAmountRef.current?.focus();},0);}else if(e.key==='Escape'){setQuickCurrentOdometerDraft('');}else if(e.key==='='||e.key==='ArrowDown'){e.preventDefault();const p=entryForm.startOdometer;if(p&&Number(p)>0){updateCurrentOdometer(String(p));setQuickCurrentOdometerDraft('');window.setTimeout(()=>{smartAmountRef.current?.focus();smartAmountRef.current?.select();},0);}}}}
                               />
                               {entryForm.startOdometer&&Number(entryForm.startOdometer)>0&&(
                                 <div className="qc-strip-prior-odo">
                                   <span className="qc-strip-prior-label">السابقة: {Number(entryForm.startOdometer).toLocaleString()}</span>
-                                  <button type="button" className="qc-strip-prior-btn" onClick={()=>{const p=entryForm.startOdometer;if(p&&Number(p)>0){updateCurrentOdometer(String(p));setQuickCurrentOdometerDraft('');window.setTimeout(()=>{smartAmountRef.current?.focus();smartAmountRef.current?.select();},0);}}}>نفس السابقة</button>
+                                  <button type="button" tabIndex={-1} className="qc-strip-prior-btn" onClick={()=>{const p=entryForm.startOdometer;if(p&&Number(p)>0){updateCurrentOdometer(String(p));setQuickCurrentOdometerDraft('');window.setTimeout(()=>{smartAmountRef.current?.focus();smartAmountRef.current?.select();},0);}}}>نفس السابقة</button>
                                 </div>
                               )}
                             </div>
@@ -7463,7 +7491,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                         ref={quickRouteInputRef}
                         type="text"
                         value={entryForm.route}
-                        onChange={(e) => setEntryForm(current => ({ ...current, route: e.target.value }))}
+                        onChange={(e) => { setEntryForm(current => ({ ...current, route: e.target.value })); setQuickRouteManuallyEdited(true); }}
                       />
                     </td>
                     {/* القراءة السابقة -- محسوبة */}
