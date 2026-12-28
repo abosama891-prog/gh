@@ -1,4 +1,4 @@
-﻿import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { onAuthStateChanged } from 'firebase/auth';
 import { Activity, ArrowRight, Bell, BusFront, CalendarDays, Calculator, Car, CarFront, CarTaxiFront, Check, CheckCheck, ChevronDown, ChevronUp, ClipboardList, Disc, Download, Droplet, Droplets, Fuel, Gavel, Gauge, Home, KeyRound, LayoutDashboard, LogOut, MapPin, MapPinned, MoreHorizontal, MoreVertical, Palette, Pencil, Plus, PlusCircle, Receipt, RefreshCw, RotateCcw, Save, Search, Settings, Siren, Sparkles, Trash2, TrendingDown, TrendingUp, Truck, Upload, Users, Utensils, Wrench, X } from 'lucide-react';
@@ -1056,6 +1056,10 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
   const maintenanceAmountInputRef = useRef<HTMLInputElement>(null);
   const [maintenanceForm, setMaintenanceForm] = useState({ vehicleId: '', amount: '', amountDraft: '' });
   const [maintenanceVehicleSearch, setMaintenanceVehicleSearch] = useState('');
+  const [maintenanceVehicleOpen, setMaintenanceVehicleOpen] = useState(false);
+  const [maintenanceVehicleHighlight, setMaintenanceVehicleHighlight] = useState(0);
+  const [maintenanceVehicleSelected, setMaintenanceVehicleSelected] = useState(false);
+  const [maintenanceDropRect, setMaintenanceDropRect] = useState<{top:number;left:number;width:number}|null>(null);
   const currentEntryDialogRef = useRef(entryDialog);
   currentEntryDialogRef.current = entryDialog;
   const [isFuelSectionExpanded, setIsFuelSectionExpanded] = useState(false);
@@ -3486,18 +3490,57 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
       : { ...current, vehicleId: '' });
   };
 
+  const calcMaintenanceDropRect = () => {
+    const el = maintenanceSectionVehicleSearchRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    setMaintenanceDropRect({ top: r.bottom + 4, left: r.left, width: r.width });
+  };
+
+  useEffect(() => {
+    if (!maintenanceVehicleOpen) return;
+    const close = () => setMaintenanceVehicleOpen(false);
+    window.addEventListener('scroll', close, { capture: true, passive: true });
+    window.addEventListener('resize', close, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', close, { capture: true });
+      window.removeEventListener('resize', close);
+    };
+  }, [maintenanceVehicleOpen]);
+
   const updateMaintenanceVehicleSearch = (query: string) => {
     const matches = filterVehicles(query, data.vehicles);
     const uniqueMatch = findUniqueVehicleMatch(query, data.vehicles);
     setMaintenanceVehicleSearch(query);
+    setMaintenanceVehicleOpen(true);
+    setMaintenanceVehicleHighlight(0);
+    setMaintenanceVehicleSelected(false);
     setMaintenanceForm((current) => {
       if (!normalizeVehicleSearchKey(query)) {
         return current.vehicleId ? { ...current, vehicleId: '' } : current;
       }
       const vehicleId = uniqueMatch?.id
-        ?? (matches.some(({ id }) => id === current.vehicleId) ? current.vehicleId : '');
+        ?? (matches.some(({ id }) => id === current.vehicleId) ? '' : '');
       return current.vehicleId === vehicleId ? current : { ...current, vehicleId };
     });
+  };
+
+  const selectMaintenanceVehicle = (vehicleId: string, plate: string, name: string) => {
+    setMaintenanceForm((c) => ({ ...c, vehicleId }));
+    setMaintenanceVehicleSearch(plate + ' · ' + name);
+    setMaintenanceVehicleOpen(false);
+    setMaintenanceVehicleHighlight(0);
+    setMaintenanceVehicleSelected(true);
+    setTimeout(() => maintenanceAmountInputRef.current?.focus(), 0);
+  };
+
+  const clearMaintenanceVehicle = () => {
+    setMaintenanceVehicleSearch('');
+    setMaintenanceForm((c) => ({ ...c, vehicleId: '' }));
+    setMaintenanceVehicleOpen(false);
+    setMaintenanceVehicleHighlight(0);
+    setMaintenanceVehicleSelected(false);
+    setTimeout(() => maintenanceSectionVehicleSearchRef.current?.focus(), 0);
   };
 
   // فتح نافذة الصيانة مع الاحتفاظ بالمسودة الحالية حتى الحفظ أو المسح اليدوي (من الشريط العلوي ومن الإدخال السريع)
@@ -3529,6 +3572,9 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
   // مسح يدوي لمسودة الصيانة من داخل النافذة (لا يمس أي بيانات محفوظة)
   const clearMaintenanceDraft = () => {
     setMaintenanceVehicleSearch('');
+    setMaintenanceVehicleOpen(false);
+    setMaintenanceVehicleHighlight(0);
+    setMaintenanceVehicleSelected(false);
     setMaintenanceForm({ vehicleId: '', amount: '', amountDraft: '' });
     setNotice('');
     setNoticeIsError(false);
@@ -3606,6 +3652,9 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     recordAudit('edit', `صيانة سيارة ${vehicle.plate} - تعبئة ${formatDateArabic(latestEntry.date)}`);
     // المسودة تتمسح فقط بعد نجاح الحفظ؛ الفتح الجديد يبقى فاضي
     setMaintenanceVehicleSearch('');
+    setMaintenanceVehicleOpen(false);
+    setMaintenanceVehicleHighlight(0);
+    setMaintenanceVehicleSelected(false);
     setMaintenanceForm({ vehicleId: '', amount: '', amountDraft: '' });
     setMaintenanceDialog(false);
     setMaintenanceSectionOpen(false);
@@ -3663,6 +3712,9 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     setNotice(`تم إضافة الصيانة بمبلغ ${numberFormat.format(amount)} لآخر سجل سيارة ${vehicle.name}`);
     setNoticeIsError(false);
     setMaintenanceVehicleSearch('');
+    setMaintenanceVehicleOpen(false);
+    setMaintenanceVehicleHighlight(0);
+    setMaintenanceVehicleSelected(false);
     setMaintenanceForm({ vehicleId: '', amount: '', amountDraft: '' });
     window.setTimeout(() => {
       setIsSavingMaintenanceInline(false);
@@ -6435,24 +6487,61 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
             <>
               {canEditFleet && (
                 <section className={['maintenance-inline', maintenanceSectionOpen ? 'is-open' : ''].filter(Boolean).join(' ')} aria-label="إضافة صيانة - مصروف مستقل">
-                  <button type="button" className="maintenance-inline-bar" aria-expanded={maintenanceSectionOpen} onClick={(event) => { if ((event.target as HTMLElement).closest('.maintenance-inline-bar-action')) return; toggleMaintenanceSection(); }}>
+                  <div className="maintenance-inline-bar" aria-expanded={maintenanceSectionOpen}>
                     <span className="maintenance-inline-bar-text">إضافة صيانة <small>مصروف مستقل</small></span>
                     <span className="maintenance-inline-bar-actions">
                       <button type="button" className="maintenance-clear-draft-btn maintenance-inline-bar-action" onClick={(event) => { event.stopPropagation(); clearMaintenanceDraft(); }}>مسح</button>
-                      <ChevronDown size={16} aria-hidden="true" className="maintenance-inline-chevron maintenance-inline-bar-action" />
+                      <button type="button" className="maintenance-inline-bar-action maintenance-inline-toggle-btn" aria-label="إغلاق الصيانة" onClick={toggleMaintenanceSection}><ChevronDown size={16} aria-hidden="true" className="maintenance-inline-chevron" /></button>
                     </span>
-                  </button>
+                  </div>
                   <div className="maintenance-inline-body">
                     <div className="maintenance-inline-fields">
                       <div className="maintenance-inline-field maintenance-inline-field--vehicle">
                         <span className="maintenance-inline-label">السيارة</span>
-                        <div className="maintenance-inline-vehicle-row">
-                          <input ref={maintenanceSectionVehicleSearchRef} type="search" className="maintenance-inline-search" value={maintenanceVehicleSearch} onChange={(event) => updateMaintenanceVehicleSearch(event.target.value)} placeholder="رقم اللوحة" />
-                          <select required value={visibleMaintenanceVehicleId} onChange={(event) => setMaintenanceForm((current) => ({ ...current, vehicleId: event.target.value }))}>
-                            {maintenanceDropdownVehicles.length
-                              ? <>{!visibleMaintenanceVehicleId && <option value="" disabled>{normalizedMaintenanceSearch ? 'اختر سيارة من النتائج' : 'اختر سيارة'}</option>}{maintenanceDropdownVehicles.map((vehicle) => <option key={vehicle.id} value={vehicle.id}>{vehicle.plate} · {vehicle.name}</option>)}</>
-                              : <option value="" disabled>{data.vehicles.length ? 'لا توجد سيارات مطابقة' : 'لا توجد سيارات'}</option>}
-                          </select>
+                        <div className="maintenance-inline-vehicle-row" style={{position:'relative'}}>
+                          <input
+                            ref={maintenanceSectionVehicleSearchRef}
+                            type="text"
+                            className="maintenance-inline-search maintenance-inline-search--combo"
+                            value={maintenanceVehicleSearch}
+                            placeholder="ابحث برقم السيارة أو المكان"
+                            aria-label="السيارة"
+                            aria-expanded={maintenanceVehicleOpen}
+                            aria-autocomplete="list"
+                            onChange={(e) => updateMaintenanceVehicleSearch(e.target.value)}
+                            onFocus={() => { if (!maintenanceVehicleSelected) { calcMaintenanceDropRect(); setMaintenanceVehicleOpen(true); setMaintenanceVehicleHighlight(0); } }}
+                            onBlur={() => window.setTimeout(() => setMaintenanceVehicleOpen(false), 200)}
+                            onKeyDown={(e) => {
+                              const list = filterVehicles(maintenanceVehicleSearch, data.vehicles);
+                              if (e.key === 'ArrowDown') { e.preventDefault(); calcMaintenanceDropRect(); setMaintenanceVehicleOpen(true); setMaintenanceVehicleHighlight((h) => Math.min(h + 1, list.length - 1)); }
+                              else if (e.key === 'ArrowUp') { e.preventDefault(); setMaintenanceVehicleHighlight((h) => Math.max(h - 1, 0)); }
+                              else if (e.key === 'Enter' && maintenanceVehicleOpen && list[maintenanceVehicleHighlight]) { e.preventDefault(); const v = list[maintenanceVehicleHighlight]; selectMaintenanceVehicle(v.id, v.plate, v.name); }
+                              else if (e.key === 'Tab' && maintenanceVehicleOpen && list[maintenanceVehicleHighlight]) { const v = list[maintenanceVehicleHighlight]; selectMaintenanceVehicle(v.id, v.plate, v.name); }
+                              else if (e.key === 'Escape') { setMaintenanceVehicleOpen(false); }
+                            }}
+                          />
+                          {maintenanceVehicleSearch && (
+                            <button type="button" className="maintenance-inline-combo-clear" aria-label="مسح السيارة" tabIndex={-1} onMouseDown={(e) => { e.preventDefault(); clearMaintenanceVehicle(); }}>×</button>
+                          )}
+                          <button type="button" className="maintenance-inline-combo-arrow" aria-label="فتح قائمة السيارات" tabIndex={-1} onMouseDown={(e) => { e.preventDefault(); calcMaintenanceDropRect(); setMaintenanceVehicleOpen((o) => !o); maintenanceSectionVehicleSearchRef.current?.focus(); }}>
+                            <ChevronDown size={14} aria-hidden="true" />
+                          </button>
+                          {maintenanceVehicleOpen && maintenanceDropRect && (
+                            <div className="maintenance-inline-combo-drop maintenance-inline-combo-drop--fixed" style={{position:'fixed',top:maintenanceDropRect.top,left:maintenanceDropRect.left,width:maintenanceDropRect.width}}>
+                              {filterVehicles(maintenanceVehicleSearch, data.vehicles).length === 0
+                                ? <div className="maintenance-inline-combo-empty">{data.vehicles.length ? 'لا توجد سيارات مطابقة' : 'لا توجد سيارات'}</div>
+                                : filterVehicles(maintenanceVehicleSearch, data.vehicles).map((v, i) => (
+                                  <button
+                                    key={v.id}
+                                    type="button"
+                                    className={['maintenance-inline-combo-item', i === maintenanceVehicleHighlight ? 'is-highlighted' : '', v.id === maintenanceForm.vehicleId ? 'is-selected' : ''].filter(Boolean).join(' ')}
+                                    onMouseDown={(e) => { e.preventDefault(); selectMaintenanceVehicle(v.id, v.plate, v.name); }}
+                                    onMouseEnter={() => setMaintenanceVehicleHighlight(i)}
+                                  >{v.plate} · {v.name}</button>
+                                ))
+                              }
+                            </div>
+                          )}
                         </div>
                       </div>
                       <div className="maintenance-inline-field maintenance-inline-field--amount">
