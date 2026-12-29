@@ -5271,6 +5271,48 @@ input[type="text"].qc-strip-input { height: 48px; font-size: calc(17px * var(--f
 .fleet-app.fleet-theme-warm .ledger-titlebar { background: linear-gradient(110deg, #c2410c, #ea580c 62%, #9a3412); border-bottom-color: #f3a26f; }
 .fleet-app.fleet-theme-warm .ledger-report-titlebar { background: linear-gradient(115deg, #9a3412, #c2410c 62%, #ea580c); border-bottom-color: #f3a26f; }
 .fleet-app.fleet-theme-warm .monthly-summary-titlebar:not(.deviation-summary-titlebar) { background: linear-gradient(115deg, #c2410c, #ea580c 62%, #9a3412); border-bottom-color: #f3a26f; }
+/* ---------- نظرة عامة (fleet-app-overview): خوخي هادي وكروت بأربع درجات من عيلة البرتقالي ---------- */
+/* خلفية الصفحة والهيدر: خوخي هادي بدل الأبيض الثلجي */
+.fleet-app.fleet-theme-warm.fleet-app-overview { --app-background: #fbe9db; }
+.fleet-app.fleet-theme-warm.fleet-app-overview .fleet-header {
+  border-color: #f3d3b8;
+  background: linear-gradient(110deg, #fbe9db, #fdeee2 62%, #fbe9db);
+  box-shadow: 0 10px 24px rgba(154, 52, 18, .1);
+}
+/* شيل الخط البترولي فوق أول كارتين (خط التقرير البترولي الثابت) */
+.fleet-app.fleet-theme-warm.fleet-app-overview .ledger-report-sheet { border-top: 3px solid #ea580c; }
+/* الكروت الأربعة: كل ورقة درجة مميزة من عيلة البرتقالي، والنص الأبيض وعدد الحركات يفضلوا واضحين */
+/* 1) صورة سريعة للمتابعة: برتقالي غامق */
+.fleet-app.fleet-theme-warm.fleet-app-overview .ledger-summary-block .ledger-titlebar {
+  color: #fff;
+  border-bottom-color: #f3a26f;
+  background: linear-gradient(110deg, #9a3412, #c2410c 62%, #ea580c);
+}
+.fleet-app.fleet-theme-warm.fleet-app-overview .ledger-summary-block .ledger-titlebar .ledger-sheet-toggle { color: #fff; }
+.fleet-app.fleet-theme-warm.fleet-app-overview .ledger-summary-block .ledger-titlebar .ledger-sheet-toggle strong { color: #fff; }
+/* 2) كشف متابعة مصروفات سيارات الشركة: بني محروق */
+.fleet-app.fleet-theme-warm.fleet-app-overview .ledger-report-sheet > .ledger-titlebar.ledger-report-titlebar {
+  color: #fff;
+  border-bottom-color: #e8b48a;
+  background: linear-gradient(110deg, #6d3a1c, #8a4a24 62%, #a35a2c);
+}
+.fleet-app.fleet-theme-warm.fleet-app-overview .ledger-report-sheet > .ledger-titlebar .ledger-sheet-toggle { color: #fff; }
+.fleet-app.fleet-theme-warm.fleet-app-overview .ledger-report-sheet > .ledger-titlebar .ledger-sheet-toggle strong { color: #fff; }
+/* 3) ملخص شهري: برتقالي متوسط */
+.fleet-app.fleet-theme-warm.fleet-app-overview .monthly-summary-sheet .ledger-titlebar {
+  color: #fff;
+  border-bottom-color: #f3a26f;
+  background: linear-gradient(110deg, #ea580c, #f2661c 62%, #e8802f);
+}
+.fleet-app.fleet-theme-warm.fleet-app-overview .monthly-summary-sheet .ledger-titlebar .monthly-summary-toggle { color: #fff; }
+/* 4) ملخص الانحرافات: أحمر برتقالي */
+.fleet-app.fleet-theme-warm.fleet-app-overview .deviation-summary-sheet .ledger-titlebar {
+  color: #fff;
+  border-bottom-color: #efb08e;
+  background: linear-gradient(110deg, #c2410c, #d1481c 62%, #9f4540);
+}
+.fleet-app.fleet-theme-warm.fleet-app-overview .deviation-summary-sheet .ledger-titlebar .monthly-summary-toggle { color: #fff; }
+
 .fleet-app.fleet-theme-warm .monthly-summary-sheet { border-top-color: #ea580c; }
 .fleet-app.fleet-theme-warm .ledger-sheet { background: #fffaf5; }
 .fleet-app.fleet-theme-warm .ledger-table th { color: #fff; border-color: #f3d3b8; background: #c2410c; }
