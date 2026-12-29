@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { onAuthStateChanged } from 'firebase/auth';
-import { Activity, ArrowRight, Bell, BusFront, CalendarDays, Calculator, Car, CarFront, CarTaxiFront, Check, CheckCheck, ChevronDown, ChevronUp, ClipboardList, Disc, Download, Droplet, Droplets, Fuel, Gavel, Gauge, Home, KeyRound, LayoutDashboard, LogOut, MapPin, MapPinned, MoreHorizontal, MoreVertical, Palette, Pencil, Plus, PlusCircle, Receipt, RefreshCw, RotateCcw, Save, Search, Settings, Siren, Sparkles, Trash2, TrendingDown, TrendingUp, Truck, Upload, Users, Utensils, Wrench, X } from 'lucide-react';
+import { Activity, ArrowRight, Bell, BusFront, CalendarDays, Calculator, Car, CarFront, CarTaxiFront, Check, CheckCheck, ChevronDown, ClipboardList, Disc, Download, Droplet, Droplets, Fuel, Gavel, Gauge, Home, KeyRound, LayoutDashboard, LogOut, MapPin, MapPinned, MoreHorizontal, MoreVertical, Palette, Pencil, Plus, PlusCircle, Receipt, RefreshCw, RotateCcw, Save, Search, Settings, Siren, Sparkles, Trash2, TrendingDown, TrendingUp, Truck, Upload, Users, Utensils, Wrench, X } from 'lucide-react';
 import { addGuest, addManager, changeManagerPassword, deleteGuest as deleteGuestFromCloud, deleteManager as deleteManagerFromCloud, readAdmins, setGuestActive, setManagerActive, subscribeToFleetManagers, subscribeToFleetUsers, updateGuest, updateManager } from '../../services/fleetUserStore';
 import type { FleetGuest, FleetManager, FleetUser } from '../../services/fleetUserStore';
 import { firestore, isFirebaseConfigured } from '../../services/firebase';
@@ -1050,6 +1050,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
   const [entryDialog, setEntryDialog] = useState(false);
   const [entryFormError, setEntryFormError] = useState('');
   const entryDatePickerRef = useRef<HTMLInputElement>(null);
+  const entryDateTextRef = useRef<HTMLInputElement>(null);
   const [maintenanceDialog, setMaintenanceDialog] = useState(false);
   // قسم الصيانة المطوي داخل الإدخال السريع: نفس حالة ونفس معالجات نافذة الصيانة بالظبط
   const [maintenanceSectionOpen, setMaintenanceSectionOpen] = useState(false);
@@ -1231,6 +1232,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
   // --- شريط بيانات الحركة في الإدخال الذكي ---
   const [sbVehicleDraft, setSbVehicleDraft] = useState('');
   const [sbVehicleOpen, setSbVehicleOpen] = useState(false);
+  const [sbVehicleAllMode, setSbVehicleAllMode] = useState(false);
   const [sbVehicleHighlight, setSbVehicleHighlight] = useState(0);
   const [sbDriverDraft, setSbDriverDraft] = useState('');
   const [sbDriverHighlight, setSbDriverHighlight] = useState(0);
@@ -1240,6 +1242,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
   const [sbRouteOpen, setSbRouteOpen] = useState(false);
   const [sbDateDraft, setSbDateDraft] = useState<string|null>(null);
   const [sbDateError, setSbDateError] = useState(false);
+  const [entryDateMissing, setEntryDateMissing] = useState(false);
   const [sbVehicleError, setSbVehicleError] = useState(false);
   const sbDocRef = useRef<HTMLInputElement>(null);
   const sbDateRef = useRef<HTMLInputElement>(null);
@@ -1484,6 +1487,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
       setEntryForm(current => ({ ...current, date: formatEntryDateInput(isoDate) }));
       setQuickDateDraft('');
       setQuickCellError('');
+      setEntryDateMissing(false);
       return true;
     }
     setQuickCellError('صيغة التاريخ غير صحيحة');
@@ -1992,13 +1996,11 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
         setSmartEntryOpen(!editingEntryId && expenseInputMode === 'smart');
       }
       setQuickDateDraft('');
-      // تعبئة جديدة: التاريخ يبدأ باريخ النهاردة
-      if (!editingEntryId) {
-        setEntryForm((current) => current.date ? current : ({ ...current, date: formatEntryDateInput(today()) }));
-      }
       setQuickActiveCard(null);
       setQuickCurrentOdometerDraft('');
       setQuickCellError('');
+      setEntryDateMissing(false);
+      setSbDateError(false);
       setQuickVehicleSearch('');
       setQuickExpensesMenuOpen(false);
       setQuickExpenseType(null);
@@ -3633,6 +3635,8 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
       pricePerLiter: '0',
       date: '',
     });
+    setEntryDateMissing(false);
+    setSbDateError(false);
     setEntryPlateSearch('');
     setFuelAmountDraft('');
     setExpenseAmountDrafts(emptyExpenseInputs());
@@ -4032,6 +4036,8 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
       note: entry.note || '',
       expenses: Object.fromEntries(expenseFields.map(({ key }) => [key, entry.expenseExpressions?.[key] ?? (entry.expenses?.[key] ? String(entry.expenses[key]) : '')])) as ExpenseInputs,
     });
+    setEntryDateMissing(false);
+    setSbDateError(false);
     setEntryDialog(true);
   };
 
@@ -5117,6 +5123,20 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     event.preventDefault();
     if (!canEditFleet) return;
     setEntryFormError('');
+    if (!entryForm.date.trim()) {
+      setEntryFormError('اكتب التاريخ الأول');
+      setEntryDateMissing(true);
+      if (entryMode === 'full') {
+        window.setTimeout(() => { entryDateTextRef.current?.focus(); entryDateTextRef.current?.select(); }, 0);
+      } else if (expenseInputMode === 'smart') {
+        window.setTimeout(() => { sbDateRef.current?.focus(); sbDateRef.current?.select(); }, 0);
+      } else {
+        openCard('date');
+        setQuickCellError('اكتب التاريخ الأول');
+        window.setTimeout(() => { quickEditorInputRef.current?.focus(); quickEditorInputRef.current?.select(); }, 0);
+      }
+      return;
+    }
     if (!entryForm.vehicleId || !data.vehicles.some((vehicle) => vehicle.id === entryForm.vehicleId)) {
       setEntryFormError('اختر سيارة من القائمة قبل حفظ الحركة');
       return;
@@ -5126,13 +5146,10 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
       setEntryFormError('رقم المستند مطلوب قبل حفظ حركة التعبئة');
       return;
     }
-    if (!entryForm.date.trim()) {
-      setEntryFormError('التاريخ مطلوب قبل حفظ الحركة');
-      return;
-    }
     const entryDate = parseEntryDateInput(entryForm.date);
     if (!entryDate) {
       setEntryFormError('أدخل تاريخًا صحيحًا بصيغة يوم/شهر/سنة، مثل 18/11/2026');
+      setEntryDateMissing(true);
       return;
     }
     if (fuelAmountDraft.trim() || (Object.values(expenseAmountDrafts) as string[]).some((amount) => amount.trim())) {
@@ -5229,6 +5246,8 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     if (!editingEntryId) {
       entryDraftSuppressedRef.current = true;
       setEntryForm({ ...createEmptyEntryForm(), vehicleId: '', driver: '', startOdometer: '', liters: '0.0', pricePerLiter: '0' });
+      setEntryDateMissing(false);
+      setSbDateError(false);
       setEntryPlateSearch('');
       setQuickRouteManuallyEdited(false);
       setQuickDocumentUserEdited(false);
@@ -5237,7 +5256,9 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
       {
         const savedDoc = entry.documentNumber;
         const nextDoc = savedDoc ? (() => { const n = parseInt(savedDoc, 10); return !isNaN(n) ? String(n + 1) : savedDoc; })() : suggestedDocumentNumber;
-        setEntryForm(f => ({ ...f, documentNumber: nextDoc }));
+        // في الإدخال الذكي: الخانة تفضى، وتتعبى آخر رقم + 1 عند الوقوف عليها
+        const smartQuickMode = entryMode === 'quick' && expenseInputMode === 'smart';
+        setEntryForm(f => ({ ...f, documentNumber: smartQuickMode ? '' : nextDoc }));
         setQuickDocumentUserEdited(false);
       }
       setFuelAmountDraft('');
@@ -7078,7 +7099,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                     <div className="qc-date-body">
                       <div className="qc-date-left">
                         <div className="qc-date-input-row">
-                          <input ref={quickEditorInputRef} type="text" inputMode="decimal" enterKeyHint="next" className="qc-editor-input" value={quickDateDraft} onChange={e=>{setQuickDateDraft(e.target.value);const p=parseEntryDateInput(e.target.value);if(p){const y=parseInt(p.slice(0,4)),m=parseInt(p.slice(5,7));setCalendarViewMonth({year:y,month:m});}}} onFocus={e=>e.currentTarget.select()} placeholder="يوم/شهر/سنة"
+                          <input ref={quickEditorInputRef} type="text" inputMode="decimal" enterKeyHint="next" className={['qc-editor-input',entryDateMissing?'qc-editor-input--missing':''].filter(Boolean).join(' ')} value={quickDateDraft} onChange={e=>{setQuickDateDraft(e.target.value);if(entryDateMissing)setEntryDateMissing(false);const p=parseEntryDateInput(e.target.value);if(p){const y=parseInt(p.slice(0,4)),m=parseInt(p.slice(5,7));setCalendarViewMonth({year:y,month:m});}}} onFocus={e=>e.currentTarget.select()} placeholder="اكتب التاريخ"
                             onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();if(commitEditorDraft('date'))advanceToNextCard('date');}else if(e.key==='Escape'){e.preventDefault();setQuickActiveCard(null);setQuickCellError('');}}}/>
                           <button type="button" className="qc-editor-commit" onClick={()=>{if(commitEditorDraft('date'))advanceToNextCard('date');}}>◄ تثبيت وانتقال</button>
                           <button type="button" className="qc-editor-cancel" onClick={()=>{setQuickActiveCard(null);setQuickCellError('');}}>إلغاء</button>
@@ -7319,8 +7340,8 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                     const rawQ=sbVehicleDraft.trim();
                     const toDigits=s=>s.replace(/[\u0660-\u0669]/g,c=>String(c.charCodeAt(0)-0x0660)).replace(/[,. ]/g,'');
                     const normQ=toDigits(rawQ);
-                    const isOdoSearch=normQ.length>=5&&/^\d+$/.test(normQ);
-                    const plateMatches=filterVehicles(rawQ,data.vehicles);
+                    const isOdoSearch=!sbVehicleAllMode&&normQ.length>=5&&/^\d+$/.test(normQ);
+                    const plateMatches=sbVehicleAllMode?data.vehicles:filterVehicles(rawQ,data.vehicles);
                     const odoResults=isOdoSearch?data.vehicles.map(v=>{
                       const last=vehicleLastOdo.get(v.id);if(!last)return null;
                       const lastStr=String(last.odo);
@@ -7341,7 +7362,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                       .sort((a,b)=>Math.abs(a.lastOdo-Number(normQ))-Math.abs(b.lastOdo-Number(normQ))).slice(0,5):[];
                     const flatList=[...plateMatches.map(v=>['plate',v.id]),...(showOdo?odoMatchList:nearestList).map(r=>['odo',r.vehicle.id])];
                     const flatLen=flatList.length;
-                    const selectItem=(t,vid)=>{selectEntryVehicle(vid,true);setSbVehicleDraft('');setSbVehicleOpen(false);setSbVehicleError(false);window.setTimeout(()=>{sbDriverRef.current?.focus();sbDriverRef.current?.select();},0);};
+                    const selectItem=(t,vid)=>{selectEntryVehicle(vid,true);setSbVehicleDraft('');setSbVehicleOpen(false);setSbVehicleAllMode(false);setSbVehicleError(false);window.setTimeout(()=>{sbDriverRef.current?.focus();sbDriverRef.current?.select();},0);};
                     return(
                     <div className="qc-smart-body">
                       {/* شريط بيانات الحركة */}
@@ -7357,42 +7378,55 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                           const raw=sbDateDraft.trim();
                           if(!raw){setEntryForm(c=>({...c,date:''}));setSbDateError(false);setSbDateDraft(null);return true;}
                           const iso=parseEntryDateInput(raw);
-                          if(iso){setEntryForm(c=>({...c,date:formatEntryDateInput(iso)}));setSbDateDraft(null);setSbDateError(false);return true;}
+                          if(iso){setEntryForm(c=>({...c,date:formatEntryDateInput(iso)}));setSbDateDraft(null);setSbDateError(false);setEntryDateMissing(false);return true;}
                           setSbDateError(true);
                           return false;
+                        };
+                        const openAllVehicles=()=>{
+                          setSbVehicleDraft('');
+                          setSbVehicleAllMode(true);
+                          setSbVehicleOpen(true);
+                          setSbVehicleError(false);
+                          const found=entryForm.vehicleId?data.vehicles.findIndex(v=>v.id===entryForm.vehicleId):-1;
+                          const h=found>=0?found:0;
+                          setSbVehicleHighlight(h);
+                          window.setTimeout(()=>{if(sbVehicleDropRef.current){const el=sbVehicleDropRef.current.querySelectorAll('[data-idx]')[h] as HTMLElement|undefined;if(el)el.scrollIntoView({block:'nearest'});}},0);
                         };
                         const vehicleFieldJSX=(
                             <div className="qc-strip-field qc-strip-vehicle-field" style={{position:'relative'}}>
                               <div className="qc-strip-field-label"><Car size={12}/> السيارة</div>
                               <input ref={sbVehicleRef} type="search" className="qc-strip-input" value={sbVehicleDraft||vehicle?.plate||''} placeholder="رقم السيارة أو العداد السابق"
-                                onChange={e=>{setSbVehicleDraft(e.target.value);setSbVehicleOpen(true);setSbVehicleHighlight(0);setSbVehicleError(false);if(entryForm.vehicleId){setEntryForm(c=>({...c,vehicleId:'',driver:'',route:'',startOdometer:'',currentOdometer:'',liters:'0.0'}));setQuickRouteManuallyEdited(false);}}}
-                                onFocus={e=>{setSbVehicleDraft('');setSbVehicleOpen(false);setSbVehicleHighlight(0);e.currentTarget.select();}}
-                                onBlur={()=>window.setTimeout(()=>setSbVehicleOpen(false),200)}
+                                onChange={e=>{setSbVehicleAllMode(false);setSbVehicleDraft(e.target.value);setSbVehicleOpen(true);setSbVehicleHighlight(0);setSbVehicleError(false);if(entryForm.vehicleId){setEntryForm(c=>({...c,vehicleId:'',driver:'',route:'',startOdometer:'',currentOdometer:'',liters:'0.0'}));setQuickRouteManuallyEdited(false);}}}
+                                onFocus={e=>{setSbVehicleDraft('');setSbVehicleOpen(false);setSbVehicleAllMode(false);setSbVehicleHighlight(0);e.currentTarget.select();}}
+                                onClick={()=>openAllVehicles()}
+                                onBlur={()=>window.setTimeout(()=>{setSbVehicleOpen(false);setSbVehicleAllMode(false);},200)}
                                 onKeyDown={e=>{
                                   const dn='ArrowDown';const up='ArrowUp';const en='Enter';const tb='Tab';const es='Escape';
                                   if(e.key===dn){e.preventDefault();setSbVehicleOpen(true);setSbVehicleHighlight(h=>{const n=h+1>=flatLen?0:h+1;window.setTimeout(()=>{if(sbVehicleDropRef.current){const els=sbVehicleDropRef.current.querySelectorAll('[data-idx]');const el=els[n] as HTMLElement|undefined;if(el)el.scrollIntoView({block:'nearest'});}},0);return n;});}
                                   else if(e.key===up){e.preventDefault();setSbVehicleHighlight(h=>{const n=h-1<0?flatLen-1:h-1;window.setTimeout(()=>{if(sbVehicleDropRef.current){const els=sbVehicleDropRef.current.querySelectorAll('[data-idx]');const el=els[n] as HTMLElement|undefined;if(el)el.scrollIntoView({block:'nearest'});}},0);return n;});}
                                   else if((e.key===en||e.key===tb)&&!e.shiftKey){e.preventDefault();const item=flatList[sbVehicleHighlight];const first=flatLen===1?flatList[0]:null;if(item){const[it,iv]=item;selectItem(it,iv);}else if(first){const[ft,fv]=first;selectItem(ft,fv);}else if(entryForm.vehicleId&&!sbVehicleDraft){setSbVehicleOpen(false);setSbVehicleError(false);window.setTimeout(()=>{sbDriverRef.current?.focus();sbDriverRef.current?.select();},0);}else{setSbVehicleError(true);setSbVehicleOpen(false);}}
-                                  else if(e.key===es){setSbVehicleOpen(false);setSbVehicleDraft('');setSbVehicleError(false);}
+                                  else if(e.key===es){setSbVehicleOpen(false);setSbVehicleDraft('');setSbVehicleAllMode(false);setSbVehicleError(false);}
                                 }}
                               />
                               {sbVehicleOpen&&(plateMatches.length>0||odoMatchList.length>0||nearestList.length>0)&&(
                                 <div ref={sbVehicleDropRef} className="qc-strip-drop qc-strip-odo-drop">
-                                  {plateMatches.length>0&&<div className="qc-odo-section-title">سيارات مطابقة</div>}
+                                  {sbVehicleAllMode&&<div className="qc-odo-section-title">كل السيارات</div>}
+                                  {!sbVehicleAllMode&&plateMatches.length>0&&<div className="qc-odo-section-title">سيارات مطابقة</div>}
                                   {plateMatches.map((v,i)=>(
-                                    <button type="button" key={'p'+v.id} data-idx={i} className={['qc-strip-drop-item',i===sbVehicleHighlight?'is-highlighted':''].filter(Boolean).join(' ')} onMouseDown={e=>e.preventDefault()} onMouseEnter={()=>setSbVehicleHighlight(i)} onClick={()=>selectItem('plate',v.id)}>
-                                      <span dir="ltr" className="qc-odo-plate">{v.plate}</span><span className="qc-odo-name">{v.name}</span>
+                                    <button type="button" key={'p'+v.id} data-idx={i} className={['qc-strip-drop-item',i===sbVehicleHighlight?'is-highlighted':'',sbVehicleAllMode&&entryForm.vehicleId===v.id?'is-selected':''].filter(Boolean).join(' ')} onMouseDown={e=>e.preventDefault()} onMouseEnter={()=>setSbVehicleHighlight(i)} onClick={()=>selectItem('plate',v.id)}>
+                                      <span dir="ltr" className="qc-odo-plate">{v.plate}</span><span className="qc-odo-sep" aria-hidden="true">·</span><span className="qc-odo-name">{v.name}</span>
                                     </button>
                                   ))}
-                                  {showOdo&&<div className="qc-odo-section-title">مطابق بالعداد</div>}
-                                  {!showOdo&&nearestList.length>0&&<div className="qc-odo-section-title">أقرب سيارات</div>}
-                                  {(showOdo?odoMatchList:nearestList).map((r,i)=>{
+                                  {!sbVehicleAllMode&&showOdo&&<div className="qc-odo-section-title">مطابق بالعداد</div>}
+                                  {!sbVehicleAllMode&&!showOdo&&nearestList.length>0&&<div className="qc-odo-section-title">أقرب سيارات</div>}
+                                  {!sbVehicleAllMode&&(showOdo?odoMatchList:nearestList).map((r,i)=>{
                                     const idx=plateMatches.length+i;
                                     const diff=r.lastOdo-Number(normQ);
                                     const badge=r.isExact?'exact':r.isOld?'old':'suffix';
                                     return(
                                     <button type="button" key={'o'+r.vehicle.id} data-idx={idx} className={['qc-strip-drop-item qc-odo-item',idx===sbVehicleHighlight?'is-highlighted':'',badge?'badge-'+badge:''].filter(Boolean).join(' ')} onMouseDown={e=>e.preventDefault()} onMouseEnter={()=>setSbVehicleHighlight(idx)} onClick={()=>selectItem('odo',r.vehicle.id)}>
                                       <span dir="ltr" className="qc-odo-plate">{r.vehicle.plate}</span>
+                                      <span className="qc-odo-sep" aria-hidden="true">·</span>
                                       <span className="qc-odo-name">{r.vehicle.name}</span>
                                       <span dir="ltr" className="qc-odo-read">{numberFormat.format(r.lastOdo)}</span>
                                       {!showOdo&&<span className="qc-odo-diff" dir="ltr">{diff>=0?'+':''}{numberFormat.format(diff)}</span>}
@@ -7408,7 +7442,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                         );
                         return(
                         <>
-                        <div className="entry-section-title qc-section-title"><span>01</span><div><h3>بيانات العهدة <small className="qc-section-opt">اختياري</small></h3></div></div>
+                        <div className="entry-section-title qc-section-title"><span>01</span><div><h3>بيانات العهدة</h3></div></div>
                         <div className="qc-smart-strip">
                           <div className="qc-strip-fields">
                             {/* السيارة - بحث العداد */}
@@ -7466,9 +7500,9 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                             {/* التاريخ */}
                             <div className="qc-strip-field qc-strip-date-field">
                               <div className="qc-strip-field-label"><CalendarDays size={12}/> التاريخ</div>
-                              <input ref={sbDateRef} type="text" className={['qc-strip-input',sbDateError?'qc-strip-input--error':''].filter(Boolean).join(' ')} value={sbDateDraft!==null?sbDateDraft:entryForm.date} placeholder="يوم/شهر/سنة"
-                                aria-invalid={sbDateError||undefined}
-                                onChange={e=>{setSbDateDraft(e.target.value);if(sbDateError)setSbDateError(false);}}
+                              <input ref={sbDateRef} type="text" className={['qc-strip-input',(sbDateError||entryDateMissing)?'qc-strip-input--error':''].filter(Boolean).join(' ')} value={sbDateDraft!==null?sbDateDraft:entryForm.date} placeholder="اكتب التاريخ"
+                                aria-invalid={sbDateError||entryDateMissing||undefined}
+                                onChange={e=>{setSbDateDraft(e.target.value);if(sbDateError)setSbDateError(false);if(entryDateMissing)setEntryDateMissing(false);}}
                                 onFocus={e=>{setSbDateDraft(sbDateError?(sbDateDraft??''):entryForm.date);e.currentTarget.select();}}
                                 onBlur={()=>{const ok=commitSbDate();if(ok)setSbDateDraft(null);}}
                                 onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();const ok=commitSbDate();if(ok){setSbDateDraft(null);sbDocRef.current?.focus();}}else if(e.key==='Escape'){setSbDateDraft(null);setSbDateError(false);}else if(e.key==='Tab'){const ok=commitSbDate();if(!ok)e.preventDefault();}}}
@@ -7480,7 +7514,15 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                               <div className="qc-strip-field-label"><ClipboardList size={12}/> رقم المستند</div>
                               <input ref={sbDocRef} type="text" className="qc-strip-input" value={entryForm.documentNumber} placeholder="رقم المستند"
                                 onChange={e=>{setEntryForm(c=>({...c,documentNumber:e.target.value}));setQuickDocumentUserEdited(true);}}
-                                onFocus={e=>e.currentTarget.select()}
+                                onFocus={()=>{
+                                  if(!entryForm.documentNumber.trim() && !editingEntryId && suggestedDocumentNumber){
+                                    setEntryForm(c=>({...c,documentNumber:suggestedDocumentNumber}));
+                                    setQuickDocumentUserEdited(false);
+                                    window.setTimeout(()=>{sbDocRef.current?.select();},0);
+                                  }else{
+                                    sbDocRef.current?.select();
+                                  }
+                                }}
                                 onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();sbOdoRef.current?.focus();}}}
                               />
                             </div>
@@ -7528,10 +7570,32 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                         </div>
                         <div className="qc-smart-type-wrap">
                           <div className={['qc-smart-type-box',smartTypeError?'has-error':'',smartTypeOpen?'is-open':''].filter(Boolean).join(' ')}>
-                            <Search size={15} className="qc-smart-search-icon" aria-hidden="true"/>
-                            <input ref={smartTypeInputRef} type="text" className="qc-smart-type-input"
+                            {(()=>{
+                              const sel=smartSelectedType;
+                              if(sel&&!smartTypeOpen){
+                                const isFuel=(sel as string)===SMART_FUEL_KEY;
+                                const fld=isFuel?null:expenseFields.find(f=>f.key===sel);
+                                const SelIcon=isFuel?Fuel:(fld?qcExpenseIcons[fld.key]:Search);
+                                const selColor=isFuel?'#E86A17':(fld?.color??'#E86A17');
+                                const selLabel=isFuel?'مصروف الوقود':(fld?.shortLabel??'');
+                                return(
+                                  <div className="qc-smart-type-selected">
+                                    <span className="qc-smart-type-sel-icon" style={{'--exp-color':selColor} as React.CSSProperties}><SelIcon size={14} strokeWidth={2}/></span>
+                                    <span className="qc-smart-type-sel-name">{selLabel}</span>
+                                    <button type="button" className="qc-smart-type-sel-clear" tabIndex={-1} aria-label="مسح الاختيار"
+                                      onMouseDown={e=>e.preventDefault()}
+                                      onClick={()=>{setSmartSelectedType(null);setSmartTypeQuery('');setSmartTypeError(false);window.setTimeout(()=>smartTypeInputRef.current?.focus(),0);}}>
+                                      <X size={13} aria-hidden="true"/>
+                                    </button>
+                                  </div>
+                                );
+                              }
+                              return <Search size={15} className="qc-smart-search-icon" aria-hidden="true"/>;
+                            })()}
+                            <input ref={smartTypeInputRef} type="text"
+                              className={['qc-smart-type-input',smartSelectedType&&!smartTypeOpen?'is-hidden':''].filter(Boolean).join(' ')}
                               aria-label="نوع المصروف"
-                              placeholder="ابحث أو اختر..."
+                              placeholder="ابحث أو اختر نوع المصروف"
                               value={smartTypeQuery}
                               onFocus={()=>{setSmartTypeOpen(true);setSmartTypeHighlight(0);}}
                               onBlur={()=>window.setTimeout(()=>setSmartTypeOpen(false),200)}
@@ -7548,6 +7612,14 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                                 }else if(e.key==='ArrowUp'){
                                   e.preventDefault();
                                   setSmartTypeHighlight(h=>{const n=h<=0?totalCount-1:h-1;window.setTimeout(()=>{const el=smartDropRef.current?.querySelector(`[data-idx="${n}"]`) as HTMLElement|null;el?.scrollIntoView({block:'nearest'});},0);return n;});
+                                }else if(e.key==='ArrowRight'){
+                                  e.preventDefault();
+                                  const rowsPer=Math.ceil(totalCount/2);
+                                  setSmartTypeHighlight(h=>{const n=h>=rowsPer?h-rowsPer:h;window.setTimeout(()=>{const el=smartDropRef.current?.querySelector(`[data-idx="${n}"]`) as HTMLElement|null;el?.scrollIntoView({block:'nearest'});},0);return n;});
+                                }else if(e.key==='ArrowLeft'){
+                                  e.preventDefault();
+                                  const rowsPer=Math.ceil(totalCount/2);
+                                  setSmartTypeHighlight(h=>{const n=(h<rowsPer&&h+rowsPer<totalCount)?h+rowsPer:h;window.setTimeout(()=>{const el=smartDropRef.current?.querySelector(`[data-idx="${n}"]`) as HTMLElement|null;el?.scrollIntoView({block:'nearest'});},0);return n;});
                                 }else if(e.key==='Enter'){
                                   e.preventDefault();
                                   if(smartTypeOpen&&totalCount>0){
@@ -7561,45 +7633,58 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                             />
                             <button type="button" className="qc-smart-type-arrow" tabIndex={-1}
                               onClick={()=>{setSmartTypeOpen(o=>!o);setSmartTypeHighlight(0);window.setTimeout(()=>smartTypeInputRef.current?.focus(),0);}}>
-                              {smartTypeOpen?<ChevronUp size={14}/>:<ChevronDown size={14}/>}
+                              <ChevronDown size={14} aria-hidden="true"/>
                             </button>
-                            {smartTypeOpen&&(smartSuggestions.fuelMatch||smartSuggestions.expenseMatches.length>0)&&(()=>{
+                            {smartTypeOpen&&(()=>{
                               const fuelTotal=parseAmountExpression(entryForm.fuelActualValue);
                               const fuelHasAmt=fuelTotal!==null&&fuelTotal>0;
-                              let idx=0;
-                              return(
-                              <div ref={smartDropRef} className="qc-smart-dropdown">
-                                {smartSuggestions.fuelMatch&&(()=>{const i=idx++;return(
+                              const smartOptions: React.ReactNode[]=[];
+                              if(smartSuggestions.fuelMatch){
+                                const i=smartOptions.length;
+                                smartOptions.push(
                                   <button type="button" key="__fuel__" data-idx={i}
-                                    className={['qc-smart-option','qc-smart-option--fuel',i===smartTypeHighlight?'is-highlighted':'',(smartSelectedType as string)===SMART_FUEL_KEY?'is-selected':''].filter(Boolean).join(' ')}
+                                    className={['qc-smart-option',i===smartTypeHighlight?'is-highlighted':'',(smartSelectedType as string)===SMART_FUEL_KEY?'is-selected':''].filter(Boolean).join(' ')}
+                                    style={{'--exp-color':'#E86A17'} as React.CSSProperties}
                                     onMouseDown={e=>e.preventDefault()}
                                     onClick={()=>selectSmartType(SMART_FUEL_KEY)}>
-                                    <span className="qc-smart-option-icon qc-smart-option-icon--fuel"><Fuel size={16} strokeWidth={2}/></span>
+                                    <span className="qc-smart-option-icon"><Fuel size={15} strokeWidth={2}/></span>
                                     <span className="qc-smart-option-short">مصروف الوقود</span>
-                                    <span className="qc-smart-option-fuel-note">يُسجَّل في كارت الوقود</span>
-                                    {fuelHasAmt&&<span className="qc-smart-option-badge qc-smart-option-badge--fuel" dir="ltr">{numberFormat.format(fuelTotal!)}</span>}
+                                    {fuelHasAmt&&<span className="qc-smart-option-badge" dir="ltr">{numberFormat.format(fuelTotal!)}</span>}
                                     {(smartSelectedType as string)===SMART_FUEL_KEY&&<Check size={13} className="qc-smart-option-check"/>}
-                                  </button>);
-                                })()}
-                                {smartSuggestions.fuelMatch&&smartSuggestions.expenseMatches.length>0&&<div className="qc-smart-divider"/>}
-                                {smartSuggestions.expenseMatches.map((f)=>{
-                                  const i=idx++;
-                                  const Icon=qcExpenseIcons[f.key];
-                                  const ft=parseAmountExpression(entryForm.expenses[f.key]);
-                                  const hasAmt=ft!==null&&ft>0;
-                                  return(
+                                  </button>
+                                );
+                              }
+                              smartSuggestions.expenseMatches.forEach((f)=>{
+                                const i=smartOptions.length;
+                                const Icon=qcExpenseIcons[f.key];
+                                const ft=parseAmountExpression(entryForm.expenses[f.key]);
+                                const hasAmt=ft!==null&&ft>0;
+                                smartOptions.push(
                                   <button type="button" key={f.key} data-idx={i}
                                     className={['qc-smart-option',i===smartTypeHighlight?'is-highlighted':'',smartSelectedType===f.key?'is-selected':''].filter(Boolean).join(' ')}
                                     style={{'--exp-color':f.color} as React.CSSProperties}
                                     onMouseDown={e=>e.preventDefault()}
                                     onClick={()=>selectSmartType(f.key)}>
-                                    <span className="qc-smart-option-icon"><Icon size={16} strokeWidth={2}/></span>
+                                    <span className="qc-smart-option-icon"><Icon size={15} strokeWidth={2}/></span>
                                     <span className="qc-smart-option-short">{f.shortLabel}</span>
-                                    {f.label!==f.shortLabel&&<span className="qc-smart-option-full">{f.label}</span>}
                                     {hasAmt&&<span className="qc-smart-option-badge" dir="ltr">{numberFormat.format(ft!)}</span>}
                                     {smartSelectedType===f.key&&<Check size={13} className="qc-smart-option-check"/>}
-                                  </button>);
-                                })}
+                                  </button>
+                                );
+                              });
+                              const rowsPer=Math.ceil(smartOptions.length/2);
+                              const rightOptions=smartOptions.slice(0,rowsPer);
+                              const leftOptions=smartOptions.slice(rowsPer);
+                              if(smartOptions.length===0){
+                                return(
+                                <div ref={smartDropRef} className="qc-smart-dropdown">
+                                  <div className="qc-smart-empty">لا توجد نتائج</div>
+                                </div>);
+                              }
+                              return(
+                              <div ref={smartDropRef} className="qc-smart-dropdown">
+                                <div className="qc-smart-col">{rightOptions}</div>
+                                <div className="qc-smart-col">{leftOptions}</div>
                               </div>);
                             })()}
                           </div>
@@ -8141,7 +8226,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                 <label className="entry-field entry-date-field entry-editable-field">
                   <span>التاريخ</span>
                   <div className="entry-date-input-wrap">
-                    <input required type="text" inputMode="numeric" dir="ltr" maxLength={10} placeholder="يوم/شهر/سنة" autoComplete="off" value={entryForm.date} onChange={(event) => setEntryForm((current) => ({ ...current, date: event.target.value }))} onBlur={() => {
+                    <input ref={entryDateTextRef} required type="text" inputMode="numeric" dir="ltr" maxLength={10} placeholder="اكتب التاريخ" autoComplete="off" className={entryDateMissing ? 'entry-date-input--missing' : undefined} value={entryForm.date} onChange={(event) => { setEntryForm((current) => ({ ...current, date: event.target.value })); if (entryDateMissing) setEntryDateMissing(false); }} onBlur={() => {
                       const isoDate = parseEntryDateInput(entryForm.date);
                       if (isoDate) setEntryForm((current) => ({ ...current, date: formatEntryDateInput(isoDate) }));
                     }} />

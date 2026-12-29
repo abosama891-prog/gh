@@ -1126,22 +1126,33 @@ html, body, #root {
 .qc-smart-amount:focus { border-color: #E86A17; outline: 2px solid rgba(232,106,23,.2); }
 .qc-smart-amount.has-error { border-color: #c0392b; outline: 2px solid rgba(192,57,43,.2); }
 .qc-smart-type-wrap { flex: 0 0 480px; min-width: 0; position: relative; }
-.qc-smart-type-box { display: flex; align-items: center; gap: 4px; height: 44px; padding: 0 10px; border: 1.5px solid #e0d0b8; border-radius: 10px; background: #fff; cursor: text; position: relative; }
-.qc-smart-type-box:focus-within, .qc-smart-type-box.is-open { border-color: #7c3fa0; outline: 2px solid rgba(124,63,160,.15); }
+.qc-smart-type-box { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 10px; border: 1.5px solid #eadfc8; border-radius: 12px; background: #fff; cursor: text; position: relative; transition: border-color .12s, box-shadow .12s; }
+.qc-smart-type-box:focus-within, .qc-smart-type-box.is-open { border-color: #E86A17; outline: 2px solid rgba(232,106,23,.15); }
 .qc-smart-type-box.has-error { border-color: #c0392b; }
-.qc-smart-search-icon { flex: none; color: #9b8060; }
-.qc-smart-type-input { flex: 1 1 auto; min-width: 0; border: none; outline: none; background: transparent; font: inherit; font-size: calc(15px * var(--fleet-font-scale,1)); font-weight: 700; color: #123B4F; text-align: right; }
-.qc-smart-type-arrow { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border: none; background: transparent; color: #7c4c12; cursor: pointer; padding: 0; }
-.qc-smart-dropdown { position: absolute; top: calc(100% + 4px); right: 0; left: 0; width: 100%; z-index: 200; border: 1.5px solid #e0d0b8; border-radius: 12px; background: #fff; box-shadow: 0 8px 24px rgba(0,0,0,.12); overflow: hidden; max-height: 280px; overflow-y: auto; }
-.qc-smart-option { display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 12px; border: none; background: transparent; font: inherit; font-size: calc(13px * var(--fleet-font-scale,1)); font-weight: 700; cursor: pointer; text-align: right; color: #123B4F; box-sizing: border-box; }
-.qc-smart-option:hover { background: color-mix(in srgb, var(--exp-color,#e86a17) 10%, #fff); }
-.qc-smart-option.is-highlighted { background: color-mix(in srgb, var(--exp-color,#e86a17) 18%, #fff); outline: 2px solid color-mix(in srgb, var(--exp-color,#e86a17) 40%, transparent); outline-offset: -2px; }
-.qc-smart-option.is-selected { background: color-mix(in srgb, var(--exp-color,#e86a17) 15%, #fff); }
-.qc-smart-option-icon { flex: none; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--exp-color,#e86a17) 20%, #fff); color: var(--exp-color,#e86a17); }
-.qc-smart-option-short { font-weight: 800; color: var(--exp-color,#123B4F); }
-.qc-smart-option-full { flex: 1 1 auto; font-size: calc(11px * var(--fleet-font-scale,1)); font-weight: 500; color: #9b8060; }
-.qc-smart-option-badge { flex: none; padding: 1px 7px; border-radius: 999px; background: color-mix(in srgb, var(--exp-color,#e86a17) 90%, #000); color: #fff; font-size: calc(11px * var(--fleet-font-scale,1)); font-weight: 700; }
+.qc-smart-search-icon { flex: none; width: 26px; height: 26px; padding: 5px; border-radius: 50%; background: color-mix(in srgb, #E86A17 16%, #fff); color: #E86A17; box-sizing: border-box; }
+.qc-smart-type-input { flex: 1 1 auto; min-width: 0; width: auto; padding: 0; border: 0; border-radius: 0; outline: none; background: transparent; box-shadow: none; font: inherit; font-size: calc(15px * var(--fleet-font-scale,1)); font-weight: 700; color: #123B4F; text-align: right; }
+.qc-smart-type-box .qc-smart-type-input:focus, .qc-smart-type-box .qc-smart-type-input:focus-visible { border: 0; outline: none; background: transparent; box-shadow: none; }
+.qc-smart-type-arrow { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border: none; border-radius: 50%; background: #f3e9d7; color: #7c4c12; cursor: pointer; padding: 0; transition: transform .15s ease; }
+.qc-smart-type-box.is-open .qc-smart-type-arrow { transform: rotate(180deg); }
+.qc-smart-type-selected { flex: 1 1 auto; display: flex; align-items: center; gap: 7px; min-width: 0; }
+.qc-smart-type-sel-icon { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 8px; background: var(--exp-color,#e86a17); color: #fff; }
+.qc-smart-type-sel-icon svg { width: 16px; height: 16px; }
+.qc-smart-type-sel-name { flex: 0 1 auto; min-width: 0; font-size: calc(16px * var(--fleet-font-scale,1)); font-weight: 800; color: #123B4F; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qc-smart-type-sel-clear { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border: none; border-radius: 50%; background: #f1e6d4; color: #7c4c12; cursor: pointer; padding: 0; }
+.qc-smart-type-sel-clear:hover { background: #e7d7bd; }
+.qc-smart-type-input.is-hidden { position: absolute; width: 0; height: 0; padding: 0; border: 0; opacity: 0; pointer-events: none; }
+.qc-smart-dropdown { position: absolute; top: calc(100% + 4px); right: 0; left: 0; width: 100%; z-index: 200; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px; direction: rtl; border: 1.5px solid #eadfc8; border-radius: 12px; background: #fff; box-shadow: 0 8px 24px rgba(0,0,0,.12); max-height: 300px; overflow-y: auto; overflow-x: hidden; box-sizing: border-box; align-items: start; }
+.qc-smart-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.qc-smart-option { display: flex; align-items: center; justify-content: flex-start; gap: 6px; width: 100%; height: 38px; min-height: 38px; padding: 4px 8px; border: none; border-radius: 10px; background: #f8f4ea; font: inherit; cursor: pointer; text-align: right; color: #123B4F; box-sizing: border-box; }
+.qc-smart-option:hover { background: color-mix(in srgb, var(--exp-color,#e86a17) 12%, #f8f4ea); }
+.qc-smart-option.is-highlighted { background: color-mix(in srgb, var(--exp-color,#e86a17) 16%, #fff); }
+.qc-smart-option.is-selected { background: color-mix(in srgb, var(--exp-color,#e86a17) 14%, #fff); }
+.qc-smart-option-icon { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 8px; background: var(--exp-color,#e86a17); color: #fff; }
+.qc-smart-option-icon svg { width: 16px; height: 16px; }
+.qc-smart-option-short { flex: 0 1 auto; min-width: 0; font-size: calc(15px * var(--fleet-font-scale,1)); font-weight: 800; color: #123B4F; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qc-smart-option-badge { flex: none; padding: 0 6px; border-radius: 999px; background: color-mix(in srgb, var(--exp-color,#e86a17) 90%, #000); color: #fff; font-size: calc(10px * var(--fleet-font-scale,1)); font-weight: 700; }
 .qc-smart-option-check { flex: none; color: var(--exp-color,#e86a17); }
+.qc-smart-empty { grid-column: 1 / -1; width: 100%; padding: 12px; text-align: center; color: #9b8060; font-weight: 700; font-size: calc(12px * var(--fleet-font-scale,1)); }
 .qc-smart-other-input { width: 100%; margin-top: 4px; height: 36px; padding: 0 10px; border: 1.5px solid #e0d0b8; border-radius: 8px; font: inherit; font-size: calc(13px * var(--fleet-font-scale,1)); box-sizing: border-box; }
 .qc-smart-add-btn { flex: 0 0 170px; display: flex; align-items: center; justify-content: center; gap: 6px; height: 44px; padding: 0 16px; border: none; border-radius: 10px; background: #E86A17; color: #fff; font: inherit; font-size: calc(15px * var(--fleet-font-scale,1)); font-weight: 800; cursor: pointer; white-space: nowrap; box-shadow: 0 3px 10px rgba(232,106,23,.3); align-self: flex-end; }
 .qc-smart-add-btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
@@ -1164,14 +1175,6 @@ html, body, #root {
 .qc-smart-count-value { font-size: calc(16px * var(--fleet-font-scale,1)); font-weight: 800; color: #7c4c12; text-align: center; }
 .qc-smart-done-btn { flex: 0 0 auto; margin-top: 6px; height: 38px; border: none; border-radius: 10px; background: #E86A17; color: #fff; font: inherit; font-size: calc(14px * var(--fleet-font-scale,1)); font-weight: 800; cursor: pointer; }
 
-/* مصروف الوقود في القائمة المنسدلة */
-.qc-smart-option--fuel { background: #fff8f0; border-bottom: none; }
-.qc-smart-option--fuel:hover, .qc-smart-option--fuel.is-highlighted { background: rgba(232,106,23,.12); }
-.qc-smart-option--fuel.is-selected { background: rgba(232,106,23,.18); }
-.qc-smart-option-icon--fuel { background: rgba(232,106,23,.18); color: #E86A17; }
-.qc-smart-option-fuel-note { flex: 1 1 auto; font-size: calc(10px * var(--fleet-font-scale,1)); font-weight: 500; color: #E86A17; opacity: .8; white-space: nowrap; }
-.qc-smart-option-badge--fuel { background: #E86A17; }
-.qc-smart-divider { height: 1px; background: #eadfc8; margin: 2px 8px; }
 /* رسالة تأكيد الوقود */
 .qc-smart-confirm { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 8px; background: rgba(232,106,23,.12); color: #c76a15; font-size: calc(12px * var(--fleet-font-scale,1)); font-weight: 700; border: 1px solid rgba(232,106,23,.25); }
 
@@ -1195,6 +1198,8 @@ html, body, #root {
 .qc-strip-input:focus { border-color: #E86A17; outline: 2px solid rgba(232,106,23,.18); }
 .qc-strip-input--error { border-color: #d32f2f; background: #fff8f8; }
 .qc-strip-input--error:focus { border-color: #d32f2f; outline: 2px solid rgba(211,47,47,.18); }
+.qc-editor-input--missing { border-color: #d32f2f !important; background: #fff8f8; }
+.qc-editor-input--missing:focus { border-color: #d32f2f; outline: 2px solid rgba(211,47,47,.18); }
 .qc-strip-date-field { position: relative; }
 .qc-strip-date-error { position: absolute; top: calc(100% + 3px); right: 0; left: 0; z-index: 10; background: #fff3f3; border: 1px solid #f5c0c0; border-radius: 7px; color: #b71c1c; font-size: calc(11.5px * var(--fleet-font-scale,1)); font-weight: 700; padding: 5px 8px; white-space: normal; line-height: 1.4; box-shadow: 0 3px 8px rgba(211,47,47,.1); pointer-events: none; }
 .qc-strip-drop { position: absolute; top: calc(100% + 3px); right: 0; left: 0; z-index: 300; border: 1.5px solid #e0d0b8; border-radius: 10px; background: #fff; box-shadow: 0 6px 20px rgba(0,0,0,.1); overflow: hidden; max-height: 200px; overflow-y: auto; }
@@ -1664,6 +1669,8 @@ html, body, #root {
 
 .entry-date-input-wrap { position: relative; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) 40px; align-items: center; gap: 6px; }
 .entry-date-input-wrap > input[type="text"] { width: 100%; min-width: 0; direction: ltr; text-align: left; }
+.entry-date-input-wrap > input[type="text"].entry-date-input--missing { border-color: #d32f2f; background: #fff8f8; }
+.entry-date-input-wrap > input[type="text"].entry-date-input--missing:focus { border-color: #d32f2f; outline: 2px solid rgba(211,47,47,.18); }
 .entry-date-picker-button { width: 40px; min-width: 40px; height: 40px; min-height: 40px !important; display: grid; place-items: center; padding: 0; border: 1px solid var(--field-line, var(--line)); border-radius: 6px; color: var(--field-accent, var(--accent)); background: var(--surface, var(--bg)); cursor: pointer; }
 .entry-date-picker-button:hover { border-color: var(--field-accent, var(--accent)); background: var(--surface-soft, var(--surface)); }
 .entry-date-picker-button svg { width: 18px; height: 18px; }
@@ -3567,10 +3574,11 @@ html, body, #root {
 .qc-smart-fuel-row { display:flex; justify-content:space-between; gap:4px; font-size:12px; color:#2e7d32; font-weight:600; padding:2px 0; border-top:1px solid #c8e6c9; margin-top:3px; }
 
 /* بحث العداد في الشريط الذكي */
-.qc-strip-odo-drop { min-width:340px; max-width:min(90vw,520px); right:0; left:auto; }
+.qc-strip-odo-drop { right:0; left:0; width:100%; min-width:0; max-width:none; max-height:min(60vh,320px); }
 .qc-odo-section-title { font-size:10px; font-weight:700; color:#7a5c2e; padding:4px 10px 2px; background:#f5f0e8; border-bottom:1px solid #e8dcc8; }
 .qc-odo-item { display:grid; grid-template-columns:auto 1fr auto auto; gap:4px 8px; align-items:center; padding:6px 10px; }
 .qc-odo-plate { font-weight:700; font-size:13px; color:#222; white-space:nowrap; }
+.qc-odo-sep { color:#9a8456; font-weight:800; flex:none; margin:0 5px; }
 .qc-odo-name  { font-size:12px; color:#555; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .qc-odo-read  { font-size:13px; font-weight:700; color:#1b5e20; white-space:nowrap; }
 .qc-odo-diff  { font-size:11px; color:#888; white-space:nowrap; }
@@ -3578,7 +3586,7 @@ html, body, #root {
 .qc-odo-badge--green  { background:#c8e6c9; color:#1b5e20; }
 .qc-odo-badge--yellow { background:#fff9c4; color:#827717; }
 @media (max-width:768px) {
-  .qc-strip-odo-drop { min-width:0; width:100vw; right:auto; left:calc(-1 * (100vw - 100%) / 2); }
+  .qc-strip-odo-drop { min-width:0; max-width:none; width:100%; right:0; left:0; }
 }
 
 /* ===== تكبير خط الإدخال الذكي ===== */
@@ -3605,11 +3613,7 @@ input[type="text"].qc-strip-input { height: 48px; font-size: calc(17px * var(--f
 /* 3: قوائم منسدلة */
 .qc-strip-drop-item { font-size: calc(16px * var(--fleet-font-scale,1)); font-weight: 600; }
 .qc-strip-drop-item.is-highlighted { font-weight: 800; background: rgba(232,106,23,.12); }
-.qc-smart-option { font-size: calc(15px * var(--fleet-font-scale,1)); }
-.qc-smart-option-name { font-size: calc(15px * var(--fleet-font-scale,1)); font-weight: 700; }
-.qc-smart-option-short { font-size: calc(13px * var(--fleet-font-scale,1)); font-weight: 700; }
-.qc-smart-option.is-highlighted .qc-smart-option-name,
-.qc-smart-option.is-highlighted .qc-smart-option-short { font-weight: 800; }
+.qc-strip-drop-item.is-selected { background: rgba(232,106,23,.18); font-weight: 800; }
 .qc-odo-plate { font-size: 14px; }
 .qc-odo-name  { font-size: 13px; font-weight: 600; }
 .qc-odo-read  { font-size: 14px; }
@@ -3879,4 +3883,10 @@ input[type="text"].qc-strip-input { height: 48px; font-size: calc(17px * var(--f
   .fleet-entry-page.maintenance-open .maintenance-inline-body {
     padding: 10px 10px 14px;
   }
+}
+
+/* الإدخال الذكي: قائمة نوع المصروف عمودين على التلفون */
+@media (max-width: 768px) {
+  .qc-smart-dropdown { padding: 8px; gap: 6px; max-height: 260px; }
+  .qc-smart-col { gap: 2px; }
 }
