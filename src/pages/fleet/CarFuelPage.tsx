@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { onAuthStateChanged } from 'firebase/auth';
-import { Activity, ArrowRight, Bell, BusFront, CalendarDays, Calculator, Car, CarFront, CarTaxiFront, Check, CheckCheck, ChevronDown, ClipboardList, Disc, Download, Droplet, Droplets, Fuel, Gavel, Gauge, Home, KeyRound, LayoutDashboard, LogOut, MapPin, MapPinned, MoreHorizontal, MoreVertical, Palette, Pencil, Plus, PlusCircle, Receipt, RefreshCw, RotateCcw, Save, Search, Settings, Siren, Sparkles, Trash2, TrendingDown, TrendingUp, Truck, Upload, Users, Utensils, Wrench, X } from 'lucide-react';
+import { Activity, ArrowRight, Bell, BusFront, CalendarDays, Calculator, Car, CarFront, CarTaxiFront, Check, CheckCheck, ChevronDown, ClipboardList, Disc, Download, Droplet, Droplets, Fuel, Gavel, Gauge, GitMerge, Home, KeyRound, LayoutDashboard, LogOut, MapPin, MapPinned, MoreHorizontal, MoreVertical, Palette, Pencil, Plus, PlusCircle, Receipt, RefreshCw, RotateCcw, Save, Search, Settings, Siren, Sparkles, Trash2, TrendingDown, TrendingUp, Truck, Upload, Users, Utensils, Wrench, X } from 'lucide-react';
 import { addGuest, addManager, changeManagerPassword, deleteGuest as deleteGuestFromCloud, deleteManager as deleteManagerFromCloud, readAdmins, setGuestActive, setManagerActive, subscribeToFleetManagers, subscribeToFleetUsers, updateGuest, updateManager } from '../../services/fleetUserStore';
 import type { FleetGuest, FleetManager, FleetUser } from '../../services/fleetUserStore';
 import { firestore, isFirebaseConfigured } from '../../services/firebase';
@@ -898,6 +898,33 @@ const normalizeArabic = (s: string): string =>
 const matchesArabic = (haystack: string, needle: string): boolean =>
   normalizeArabic(haystack).includes(normalizeArabic(needle));
 
+// تطبيع اسم السائق/خط السير (همزات + ة/ه + ي/ى) — نفس منطق قوائم الأسماء
+const normalizeArName = (s: string): string =>
+  s.trim().replace(/[اأإآ]/g, 'ا').replace(/[ةه]/g, 'ه').replace(/[يى]/g, 'ي');
+
+// قائمة اقتراحات موحّدة: اسم واحد لكل مجموعة بعد التطبيع (الصيغة الأكثر استخدامًا) مرتبة الأكثر استخدامًا
+const dedupeSuggestionNames = (list: string[], entries: FuelEntry[], kind: 'driver' | 'route'): string[] => {
+  const rawUsage = new Map<string, number>();
+  entries.forEach((e) => {
+    const v = kind === 'driver' ? e.driver : e.route;
+    if (v && v.trim()) { const t = v.trim(); rawUsage.set(t, (rawUsage.get(t) || 0) + 1); }
+  });
+  const groups = new Map<string, string[]>();
+  list.forEach((s) => {
+    const k = normalizeArName(s);
+    if (!k) return;
+    const g = groups.get(k);
+    if (g) { if (!g.includes(s)) g.push(s); } else groups.set(k, [s]);
+  });
+  const rows = Array.from(groups.values()).map((variants) => {
+    const groupUsage = variants.reduce((sum, v) => sum + (rawUsage.get(v.trim()) || 0), 0);
+    const rep = variants.slice().sort((a, b) => (rawUsage.get(b.trim()) || 0) - (rawUsage.get(a.trim()) || 0) || a.localeCompare(b, 'ar'))[0];
+    return { rep, groupUsage };
+  });
+  rows.sort((a, b) => b.groupUsage - a.groupUsage || a.rep.localeCompare(b.rep, 'ar'));
+  return rows.map((r) => r.rep);
+};
+
 const SEED_ROUTES = ['أسيوط','الفيوم','العجمي','الإسماعيلية','دمياط','الصالحية','الإسكندرية','قنا','مطروح','الغربية','جمصة','العاشر','سوهاج','العبور','الأقصر','كفر الشيخ','بورسعيد','بدر','المنيا','الغردقة','صيانة','الطور','الوادي'];
 const SEED_DRIVERS = ['السيد عبدالله','بشير','مصطفى عبدالحق','مجدي طلبة','مصطفى عبدالناصر','حمادة إسماعيل','وائل سلطان','علاء عبدالعزيز','علي سعد','حسن صبحي','حمادة فرج','محمد جمال','عمرو عبداللطيف','محمد حسن','محمد عبداللاه','أحمد صلاح','أحمد حسن','محمد مصطفى','مصطفى الحضري','شريف محمد علي','محمد شعبان','أحمد الشاذلي','عبدالله عبدالحميد','محمد نصر','جمال السعيد','إكرامي صلاح','السيد عبدالمحسن','أحمد عبدالحي','محمود رشاد','محمد طلبة','صيانة','بدوي محمد','سامح أحمد'];
 
@@ -1325,6 +1352,19 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
   const [suggestShowHidden, setSuggestShowHidden] = useState<'driver'|'route'|null>(null);
   const [suggestAddMode, setSuggestAddMode] = useState<'driver'|'route'|null>(null);
   const [suggestAddDraft, setSuggestAddDraft] = useState('');
+  const [suggestAddNotice, setSuggestAddNotice] = useState('');
+  const [suggestFilter, setSuggestFilter] = useState<'all'|'dup'|'unused'>('all');
+  const [suggestMergePreview, setSuggestMergePreview] = useState<{ kind: 'driver'|'route'; groups: { key: string; variants: string[]; usage: number }[]; keep: Record<string,string> } | null>(null);
+  const [suggestDeletePreview, setSuggestDeletePreview] = useState<{ kind: 'driver'|'route'; names: { name: string; usage: number }[]; unused: boolean } | null>(null);
+
+  // تصفير فلاتر ومعاينات إدارة الأسماء عند تغيير الكارت المفتوح (يبدأ دائمًا بوضع الاختيار)
+  useEffect(() => {
+    setSuggestManageMode(null);
+    setSuggestFilter('all');
+    setSuggestAddNotice('');
+    setSuggestMergePreview(null);
+    setSuggestDeletePreview(null);
+  }, [quickActiveCard]);
 
   // تركيز تلقائي على الكمبيوتر بعد رسم المحرر الجديد
   useEffect(() => {
@@ -2009,6 +2049,20 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     }
   }, [entryDialog, editingEntryId]);
 
+  // قفل تمرير الصفحة/الجسم وقت فتح صفحة الإدخال: يمنع مسطرة التمرير الخارجية المكررة (اللي على يمين الشاشة)
+  // ويفضل التمرير الوحيد إما للصفحة نفسها (الأوضاع العادية) أو جوه قائمة البنود في الوضع الذكي
+  useEffect(() => {
+    if (!entryDialog) return;
+    const bodyOverflow = document.body.style.overflow;
+    const htmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = bodyOverflow;
+      document.documentElement.style.overflow = htmlOverflow;
+    };
+  }, [entryDialog]);
+
   // مزامنة المسودات مع entryForm عند تغيير السيارة أو التبديل بين الوضعين
   useEffect(() => {
     // تغيير السيارة يمسح القراءة الحالية، فمسودتها تتمسح
@@ -2650,6 +2704,10 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
 
   const normalizeAr = (s: string) => s.trim().replace(/[اأإآ]/g,'ا').replace(/[ةه]/g,'ه').replace(/[يى]/g,'ي');
 
+  // اقتراحات موحّدة للسائق/خط السير (اسم واحد لكل مجموعة) — تُستخدم في اليدوي والذكي والنموذج الكامل
+  const driverSuggestionNames = useMemo(() => dedupeSuggestionNames(allDrivers, data.entries, 'driver'), [allDrivers, data.entries]);
+  const routeSuggestionNames = useMemo(() => dedupeSuggestionNames(allRoutes, data.entries, 'route'), [allRoutes, data.entries]);
+
   // آخر رقم مستند = رقم مستند آخر حركة عادية (غير صيانة) مدخلة، مش الصيانة ملهاش مستند
   const lastDocumentNumber = useMemo(() => {
     for (const e of data.entries) {
@@ -2700,6 +2758,77 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
       return { ...prev, [hidField]: hidden.filter(s => normalizeAr(s) !== normNew) };
     });
   }, [canEditFleet]);
+
+  // عدّ مرات استخدام الاسم في الحركات (مطبع: همزات/ة-ه/ي-ى/مسافات)
+  const nameUsageCount = useCallback((kind: 'driver'|'route', name: string) => {
+    const key = normalizeAr(name);
+    if (!key) return 0;
+    return data.entries.reduce((count, entry) => {
+      const value = kind === 'driver' ? entry.driver : entry.route;
+      return value && normalizeAr(value) === key ? count + 1 : count;
+    }, 0);
+  }, [data.entries]);
+
+  // حذف/دمج في القائمة فقط: يُخفي الأسماء من قائمة السائقين/خطوط السير بدون أي مساس بالحركات
+  const hideNames = useCallback((kind: 'driver'|'route', names: string[]) => {
+    if (!canEditFleet || !names.length) return;
+    const hidField = kind === 'driver' ? 'hiddenDriverNames' : 'hiddenRouteNames';
+    const cusField = kind === 'driver' ? 'customDriverNames' : 'customRouteNames';
+    const targets = names.map(n => ({ raw: n.trim(), key: normalizeAr(n) })).filter(t => t.key);
+    setData(prev => {
+      const hidden = (prev[hidField] || []).slice();
+      targets.forEach(t => { if (!hidden.some(s => normalizeAr(s) === t.key)) hidden.push(t.raw); });
+      const custom = (prev[cusField] || []).filter(s => !targets.some(t => t.key === normalizeAr(s)));
+      return { ...prev, [hidField]: hidden, [cusField]: custom };
+    });
+  }, [canEditFleet]);
+
+  // استرجاع أسماء أُخفيت سابقًا إلى القائمة
+  const unhideNames = useCallback((kind: 'driver'|'route', names: string[]) => {
+    if (!canEditFleet || !names.length) return;
+    const hidField = kind === 'driver' ? 'hiddenDriverNames' : 'hiddenRouteNames';
+    const keys = names.map(n => normalizeAr(n));
+    setData(prev => ({ ...prev, [hidField]: (prev[hidField] || []).filter(s => !keys.includes(normalizeAr(s))) }));
+  }, [canEditFleet]);
+
+  // فتح معاينة حذف اسم (مع تحذير عدد الحركات لو مستخدم)
+  const openDeleteSuggestion = useCallback((kind: 'driver'|'route', name: string) => {
+    setSuggestDeletePreview({ kind, names: [{ name, usage: nameUsageCount(kind, name) }], unused: false });
+  }, [nameUsageCount]);
+
+  // فتح معاينة حذف كل الأسماء غير المستخدمة
+  const openDeleteUnused = useCallback((kind: 'driver'|'route', names: string[]) => {
+    if (!names.length) return;
+    setSuggestDeletePreview({ kind, names: names.map(name => ({ name, usage: 0 })), unused: true });
+  }, []);
+
+  // تنفيذ الحذف (من القائمة فقط)
+  const confirmDeleteSuggest = useCallback(() => {
+    if (!suggestDeletePreview || !canEditFleet) return;
+    const { kind, names } = suggestDeletePreview;
+    hideNames(kind, names.map(n => n.name));
+    setSuggestDeletePreview(null);
+    setNotice(`تم حذف ${names.length} ${names.length > 1 ? 'أسماء' : 'اسم'} من القائمة`);
+    setNoticeIsError(false);
+  }, [suggestDeletePreview, canEditFleet, hideNames]);
+
+  // تنفيذ دمج المكرر: يبقى اسم واحد من كل مجموعة وتُشال الباقي من القائمة فقط
+  const confirmMergeSuggest = useCallback(() => {
+    if (!suggestMergePreview || !canEditFleet) return;
+    const { kind, groups, keep } = suggestMergePreview;
+    const toKeep: string[] = [];
+    const toHide: string[] = [];
+    groups.forEach(g => {
+      const chosen = keep[g.key] || g.variants[0];
+      toKeep.push(chosen);
+      g.variants.filter(v => v !== chosen).forEach(v => toHide.push(v));
+    });
+    unhideNames(kind, toKeep);
+    hideNames(kind, toHide);
+    setSuggestMergePreview(null);
+    setNotice(`تم دمج ${toHide.length} ${toHide.length > 1 ? 'نسخ مكررة' : 'نسخة مكررة'} في القائمة`);
+    setNoticeIsError(false);
+  }, [suggestMergePreview, canEditFleet, hideNames, unhideNames]);
 
   const openAddManagerDialog = () => {
     if (!canManageUsers) return;
@@ -5602,7 +5731,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
   const qcVehicleMatches = filterVehicles(quickVehicleSearch, data.vehicles);
 
   return (
-    <main className={`fleet-app fleet-font-${fontSizeKey}${themeKey === 'dark-premium' ? ' fleet-theme-dark' : ''}${selectedSummary ? ' fleet-app-detail' : ''}${tab === 'home' ? ' fleet-app-home' : ''}`} dir="rtl" style={{ '--teal': theme.accent, '--theme-heading': theme.heading, '--ink': theme.ink, '--muted': theme.inkMuted, '--line': theme.line, '--surface': theme.surface, '--surface-soft': theme.soft, '--app-background': theme.background, '--accent-dark': theme.accentDark, '--accent-soft': theme.accentSoft, '--font-heading': theme.fontHeading } as React.CSSProperties}>
+    <main className={`fleet-app fleet-font-${fontSizeKey}${themeKey === 'dark-premium' ? ' fleet-theme-dark' : ''}${themeKey === 'warm-luxury' ? ' fleet-theme-warm' : ''}${selectedSummary ? ' fleet-app-detail' : ''}${tab === 'home' ? ' fleet-app-home' : ''}`} dir="rtl" style={{ '--teal': theme.accent, '--theme-heading': theme.heading, '--ink': theme.ink, '--muted': theme.inkMuted, '--line': theme.line, '--surface': theme.surface, '--surface-soft': theme.soft, '--app-background': theme.background, '--accent-dark': theme.accentDark, '--accent-soft': theme.accentSoft, '--font-heading': theme.fontHeading } as React.CSSProperties}>
       {updateAvailable && <div className="fleet-update-banner" role="alert">
         <span className="fleet-update-icon" aria-hidden="true">🔄</span>
         <div className="fleet-update-text">
@@ -6225,7 +6354,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                 </button>
                 {isDeviationSummaryPickerOpen && createPortal(
                   <div
-                    className={`deviation-month-modal-backdrop${themeKey === 'dark-premium' ? ' fleet-theme-dark' : ''}`}
+                    className={`deviation-month-modal-backdrop${themeKey === 'dark-premium' ? ' fleet-theme-dark' : themeKey === 'warm-luxury' ? ' fleet-theme-warm' : ''}`}
                     dir="rtl"
                     style={{ '--ink': theme.ink, '--surface': theme.surface, '--line': theme.line, '--accent': theme.accent, '--fleet-font-scale': fontSizeKey === 'small' ? '.88' : fontSizeKey === 'large' ? '1.12' : '1' } as React.CSSProperties}
                     role="presentation"
@@ -6638,7 +6767,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
               {canEditFleet && lastDocumentNumber
                 ? <button type="button" className="doc-summary-invoke-btn" title="استدعاء آخر سجل للتعديل" onClick={invokeLastEntry}><strong className="doc-summary-value">{lastDocumentNumber}</strong></button>
                 : <strong className="doc-summary-value">{lastDocumentNumber || '—'}</strong>}
-              {canEditFleet && <div className="doc-search-wrap" ref={docSearchSummaryRef}>
+              {canEditFleet && !entryDialog && <div className="doc-search-wrap" ref={docSearchSummaryRef}>
                 <button type="button" className="doc-search-open-btn" title="بحث برقم المستند" aria-label="بحث برقم المستند"
                   onClick={()=>{if(docSearchOpen){setDocSearchOpen(false);setDocSearchQuery('');setDocSearchError('');setDocSearchResults([]);}else{setDocSearchOpen(true);setDocSearchQuery('');setDocSearchError('');setDocSearchResults([]);window.setTimeout(()=>docSearchInputRef.current?.focus(),0);}}}
                 ><Search size={13} aria-hidden="true"/></button>
@@ -6841,12 +6970,8 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
         </form>
       </div>}
 
-      {entryDialog && <section className={['fleet-entry-page', qcCardsCollapsed?'qc-cards-collapsed':'', maintenanceSectionOpen?'maintenance-open':''].filter(Boolean).join(' ')} aria-label="صفحة تسجيل حركة المصروفات">
+      {entryDialog && <section className={['fleet-entry-page', qcCardsCollapsed?'qc-cards-collapsed':'', maintenanceSectionOpen?'maintenance-open':'', (!maintenanceSectionOpen && entryMode === 'quick' && expenseInputMode === 'smart' && smartEntryOpen) ? 'qc-smart-mode' : ''].filter(Boolean).join(' ')} aria-label="صفحة تسجيل حركة المصروفات">
         <form className="fleet-modal fleet-entry-modal" noValidate onSubmit={saveEntry} onChange={() => { entryDraftSuppressedRef.current = false; if (entryFormError) setEntryFormError(''); }}>
-          <header className="entry-form-header">
-            <h2>{editingEntryId ? 'تعديل حركة مسجلة' : 'تسجيل تعبئة جديدة'}</h2>
-            <button type="button" className="entry-page-back" aria-label="رجوع" title="رجوع" onClick={closeEntryPage}><ArrowRight size={20} aria-hidden="true" /></button>
-          </header>
           {editingEntryId && (() => {
             const editedEntry = data.entries.find(e => e.id === editingEntryId);
             const editedVehicle = data.vehicles.find(v => v.id === entryForm.vehicleId);
@@ -6894,6 +7019,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
               setEntryMode('full');
             }}>النموذج الكامل</button>
             {canEditFleet && <button type="button" className="entry-mode-maintenance-btn" onClick={toggleMaintenanceSection} aria-expanded={maintenanceSectionOpen}><Wrench size={15} aria-hidden="true" />صيانة</button>}
+            <button type="button" className="entry-mode-home-btn" onClick={closeEntryPage} title="الرئيسية" aria-label="الرئيسية"><Home size={17} aria-hidden="true" /></button>
             <div className="entry-mode-docnum-group" ref={docSearchToolbarRef}>
               {canEditFleet && <button type="button"
                 className={['entry-mode-docsearch-btn', docSearchOpen ? 'is-open' : ''].filter(Boolean).join(' ')}
@@ -6999,8 +7125,8 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                       <div className="maintenance-inline-field maintenance-inline-field--amount">
                         <span className="maintenance-inline-label">مبلغ الصيانة بالجنيه</span>
                         <div className="maintenance-inline-amount-row">
-                          <div className="entry-amount-total"><span>الإجمالي</span><output aria-live="polite">{numberFormat.format(parseAmountExpression(maintenanceForm.amount) ?? 0)}</output></div>
                           <div className="entry-amount-entry"><input id="maintenance-inline-amount-input" ref={maintenanceAmountInputRef} dir="ltr" type="text" inputMode="decimal" value={maintenanceForm.amountDraft} onChange={(event) => setMaintenanceForm((current) => ({ ...current, amountDraft: event.target.value }))} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); addMaintenanceAmount(); } }} placeholder="أدخل مبلغًا" /><button type="button" className="entry-amount-add" onClick={addMaintenanceAmount}>إضافة</button></div>
+                          <div className="entry-amount-total"><span>الإجمالي</span><output aria-live="polite">{numberFormat.format(parseAmountExpression(maintenanceForm.amount) ?? 0)}</output></div>
                           <button className="fleet-button fleet-button-primary maintenance-inline-save" type="button" disabled={!data.vehicles.length||isSavingMaintenanceInline} onClick={saveMaintenanceInline}>حفظ صيانة</button>
                         </div>
                         {splitAmountExpression(maintenanceForm.amount).length > 0 && <div className="entry-amount-list" aria-label="مبالغ الصيانة المضافة">{splitAmountExpression(maintenanceForm.amount).map((amount, index) => <span className="entry-amount-chip" key={`${amount}-${index}`}><span dir="ltr">{amount}</span><button type="button" aria-label={`حذف مبلغ الصيانة ${amount}`} onClick={() => removeMaintenanceAmount(index)}>×</button></span>)}</div>}
@@ -7159,58 +7285,125 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                 const isManage=suggestManageMode===kind;
                 const isShowHidden=suggestShowHidden===kind;
                 const isAddMode=suggestAddMode===kind;
-                const filtered=isManage?pool:(draft.length>=1?pool.filter((s)=>matchesArabic(s,draft)):pool);
-                const isNew=!isManage&&draft.trim()&&!pool.some(s=>s===draft.trim());
                 const lbl2=kind==='driver'?'السائق':'خط السير';
-                const selectSuggestion=(s:string)=>{if(isManage)return;setQuickEditorDraft(s);setQuickCellError('');if(commitEditorDraft(kind,s)){advanceToNextCard(kind,true);}};
-                const toggleManage=()=>{setSuggestManageMode(isManage?null:kind);setSuggestShowHidden(null);setSuggestAddMode(null);setSuggestAddDraft('');};
-                const toggleAddMode=()=>{setSuggestAddMode(isAddMode?null:kind);setSuggestAddDraft('');setSuggestManageMode(null);setSuggestShowHidden(null);};
-                const commitAdd=()=>{const n=suggestAddDraft.trim();if(!n)return;addSuggestion(kind,n);setSuggestAddMode(null);setSuggestAddDraft('');};
+                const searchPh=kind==='driver'?'ابحث في السائقين...':'ابحث في خطوط السير...';
+                // عدّ الاستخدام مرة واحدة لكل حركة بالاسم المطبع (همزات/ة-ه/ي-ى/مسافات)
+                const usageMap=new Map<string,number>();
+                data.entries.forEach(e=>{const v=kind==='driver'?e.driver:e.route;if(v&&v.trim()){const k=normalizeAr(v);usageMap.set(k,(usageMap.get(k)||0)+1);}});
+                const usageOf=(key:string)=>usageMap.get(key)||0;
+                // تجميع الأسماء المتطابقة بعد التطبيع (الإسماعيلية = الاسماعيليه …)
+                const groupsMap=new Map<string,string[]>();
+                pool.forEach(s=>{const k=normalizeAr(s);if(!k)return;const l=groupsMap.get(k);if(l){if(!l.includes(s))l.push(s);}else groupsMap.set(k,[s]);});
+                const dupGroups=Array.from(groupsMap.entries()).filter(([,v])=>v.length>1);
+                const allRows:{name:string;key:string;groupSize:number;usage:number}[]=[];
+                Array.from(groupsMap.entries()).forEach(([key,variants])=>{
+                  const usage=usageOf(key);
+                  variants.slice().sort((a,b)=>a.localeCompare(b,'ar')).forEach(name=>allRows.push({name,key,groupSize:variants.length,usage}));
+                });
+                // الترتيب الافتراضي: الأكثر استخدامًا ثم أبجدي
+                allRows.sort((a,b)=>b.usage-a.usage||a.name.localeCompare(b.name,'ar'));
+                const counts={all:allRows.length,dup:dupGroups.length,unused:allRows.filter(r=>r.usage===0).length};
+                const filteredRows=allRows.filter(r=>!draft.trim()||normalizeArabic(r.name).includes(normalizeArabic(draft))).filter(r=>suggestFilter==='dup'?r.groupSize>1:suggestFilter==='unused'?r.usage===0:true);
+                const unusedNames=allRows.filter(r=>r.usage===0).map(r=>r.name);
+                // وضع الاختيار: نفس قائمة الاقتراحات الموحّدة (اسم واحد لكل مجموعة، الأكثر استخدامًا) — عرض فقط، مش دمج
+                const baseSuggestionList=kind==='driver'?driverSuggestionNames:routeSuggestionNames;
+                const selectionFiltered=baseSuggestionList.filter(n=>!draft.trim()||normalizeArabic(n).includes(normalizeArabic(draft)));
+                const typed=draft.trim();
+                const typedKey=typed?normalizeAr(typed):'';
+                const existingMatch=typedKey?pool.find(s=>normalizeAr(s)===typedKey):undefined;
+                const isNew=!!typed&&!existingMatch;
+                const selectSuggestion=(s:string)=>{setQuickEditorDraft(s);setQuickCellError('');if(commitEditorDraft(kind,s)){advanceToNextCard(kind,true);}};
+                const toggleAddMode=()=>{setSuggestAddMode(isAddMode?null:kind);setSuggestAddDraft('');setSuggestAddNotice('');setSuggestShowHidden(null);};
+                const openManage=()=>{setSuggestManageMode(kind);setSuggestAddMode(null);setSuggestAddDraft('');setSuggestAddNotice('');setSuggestFilter('all');setSuggestShowHidden(null);};
+                const backToSelect=()=>{setSuggestManageMode(null);setSuggestShowHidden(null);setSuggestFilter('all');};
+                const commitAdd=()=>{
+                  const n=suggestAddDraft.trim();
+                  if(!n)return;
+                  const key=normalizeAr(n);
+                  const existing=pool.find(s=>normalizeAr(s)===key);
+                  setSuggestAddMode(null);
+                  setSuggestAddDraft('');
+                  if(existing){setQuickEditorDraft(existing);setSuggestAddNotice('موجود بالفعل — تم اختياره');return;}
+                  addSuggestion(kind,n);
+                  setSuggestAddNotice('تمت إضافة الاسم للقائمة');
+                };
+                const commitTyped=()=>{
+                  if(!typed)return;
+                  if(existingMatch){selectSuggestion(existingMatch);return;}
+                  addSuggestion(kind,typed);
+                  selectSuggestion(typed);
+                };
+                const openMergePreview=()=>{
+                  if(!dupGroups.length)return;
+                  const rawUsage=(name:string)=>{const t=name.trim();return data.entries.reduce((c,e)=>{const v=kind==='driver'?e.driver:e.route;return v&&v.trim()===t?c+1:c;},0);};
+                  const keep:Record<string,string>={};
+                  dupGroups.forEach(([key,variants])=>{keep[key]=variants.slice().sort((a,b)=>rawUsage(b)-rawUsage(a)||a.localeCompare(b,'ar'))[0];});
+                  setSuggestMergePreview({kind,groups:dupGroups.map(([key,variants])=>({key,variants,usage:usageOf(key)})),keep});
+                };
                 return(
                   <div className="qc-editor qc-suggest-editor" key={quickActiveCard}>
-                    <div className="qc-suggest-right">
-                      <div className="qc-editor-header">
-                        <span className="qc-editor-title">{lbl2}</span>
-                        {canEditFleet&&<>
-                          <button type="button" className="qc-smgr-btn" onClick={toggleAddMode} title="إضافة اسم جديد">+ إضافة</button>
-                          <button type="button" className={['qc-smgr-btn',isManage?'qc-smgr-btn--active':''].join(' ')} onClick={toggleManage} title="إدارة الشرائح">إدارة</button>
-                        </>}
-                      </div>
-                      {quickCellError&&<div className="qc-editor-error">{quickCellError}</div>}
-                      {isAddMode&&<div className="qc-suggest-add-row">
-                        <input type="text" className="qc-suggest-add-input" value={suggestAddDraft} onChange={e=>setSuggestAddDraft(e.target.value)} placeholder={`اسم ${lbl2} الجديد`}
-                          onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();commitAdd();}else if(e.key==='Escape'){e.preventDefault();setSuggestAddMode(null);setSuggestAddDraft('');}}}
-                          autoFocus/>
-                        <button type="button" className="qc-suggest-add-save" onClick={commitAdd} disabled={!suggestAddDraft.trim()}>حفظ</button>
-                        <button type="button" className="qc-smgr-btn" onClick={()=>{setSuggestAddMode(null);setSuggestAddDraft('');}}>إلغاء</button>
-                      </div>}
-                      <div className="qc-editor-row">
-                        <input ref={quickEditorInputRef} type="text" className="qc-editor-input" value={draft} onChange={e=>{setQuickEditorDraft(e.target.value);setQuickCellError('');}} onFocus={e=>e.currentTarget.select()} placeholder={lbl2}
-                          onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();if(commitEditorDraft(quickActiveCard))advanceToNextCard(quickActiveCard);}else if(e.key==='Escape'){e.preventDefault();setQuickActiveCard(null);setQuickCellError('');}}}/>
-                        <button type="button" className="qc-editor-commit" onClick={()=>{if(commitEditorDraft(quickActiveCard))advanceToNextCard(quickActiveCard);}}>تثبيت</button>
-                        <button type="button" className="qc-editor-cancel" onClick={()=>{setQuickActiveCard(null);setQuickCellError('');setSuggestManageMode(null);setSuggestShowHidden(null);setSuggestAddMode(null);}}>إلغاء</button>
-                      </div>
+                    <div className="qc-suggest-head">
+                      <span className="qc-editor-title">{lbl2}</span>
+                      {canEditFleet&&<button type="button" className="qc-smgr-btn" onClick={toggleAddMode} title="إضافة اسم جديد">+ إضافة</button>}
+                      <span className="qc-suggest-head-spacer" aria-hidden="true"/>
+                      {canEditFleet&&(isManage
+                        ?<button type="button" className="qc-smgr-btn qc-smgr-btn--active" onClick={backToSelect} title="رجوع لاختيار الاسم">رجوع للاختيار</button>
+                        :<button type="button" className="qc-smgr-btn" onClick={openManage} title="إدارة الأسماء">إدارة</button>)}
+                      {canEditFleet&&isManage&&<button type="button" className="qc-suggest-merge-all" onClick={openMergePreview} disabled={!dupGroups.length} title="دمج الأسماء المكررة"><GitMerge size={14}/> دمج المكرر</button>}
                     </div>
-                    <div className="qc-suggest-left">
-                      {filtered.map((s)=>(
-                        <button type="button" key={s} className={['qc-suggest-chip',!isManage&&s===draft.trim()?'qc-suggest-chip--active':'',isManage?'qc-suggest-chip--manage':''].join(' ')}
-                          onMouseDown={(e)=>e.preventDefault()}
-                          onClick={()=>isManage?undefined:selectSuggestion(s)}>
-                          {s}
-                          {isManage&&<span className="qc-suggest-chip-x" onMouseDown={e=>e.preventDefault()} onClick={e=>{e.stopPropagation();hideSuggestion(kind,s);}}>×</span>}
-                        </button>
-                      ))}
-                      {isManage&&hiddenPool.length>0&&<button type="button" className="qc-smgr-hidden-btn" onClick={()=>setSuggestShowHidden(isShowHidden?null:kind)}>
-                        {isShowHidden?'إخفاء المخفية':'المخفية'} ({hiddenPool.length})
-                      </button>}
-                      {isManage&&isShowHidden&&hiddenPool.map(s=>(
-                        <button type="button" key={'h-'+s} className="qc-suggest-chip qc-suggest-chip--hidden" onMouseDown={e=>e.preventDefault()} onClick={()=>restoreSuggestion(kind,s)} title="اضغط لاسترجاعها">
-                          {s}
-                        </button>
-                      ))}
-                      {!isManage&&isNew&&<span className="qc-suggest-new">اسم جديد — سيُثبَّت كما كتبته</span>}
-                      {!isManage&&!filtered.length&&!isNew&&<span className="qc-suggest-new">لا توجد اقتراحات</span>}
+                    {quickCellError&&<div className="qc-editor-error">{quickCellError}</div>}
+                    {isAddMode&&<div className="qc-suggest-add-row">
+                      <input type="text" className="qc-suggest-add-input" value={suggestAddDraft} onChange={e=>{setSuggestAddDraft(e.target.value);if(suggestAddNotice)setSuggestAddNotice('');}} placeholder={`اسم ${lbl2} الجديد`}
+                        onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();commitAdd();}else if(e.key==='Escape'){e.preventDefault();setSuggestAddMode(null);setSuggestAddDraft('');setSuggestAddNotice('');}}}
+                        autoFocus/>
+                      <button type="button" className="qc-suggest-add-save" onClick={commitAdd} disabled={!suggestAddDraft.trim()}>حفظ</button>
+                      <button type="button" className="qc-smgr-btn" onClick={()=>{setSuggestAddMode(null);setSuggestAddDraft('');setSuggestAddNotice('');}}>إلغاء</button>
+                    </div>}
+                    {suggestAddNotice&&<div className="qc-suggest-notice">{suggestAddNotice}</div>}
+                    <div className="qc-editor-row qc-suggest-search-row">
+                      <span className="qc-suggest-search-icon" aria-hidden="true"><Search size={15}/></span>
+                      <input ref={quickEditorInputRef} type="text" className="qc-editor-input qc-suggest-search" value={draft} onChange={e=>{setQuickEditorDraft(e.target.value);setQuickCellError('');}} onFocus={e=>e.currentTarget.select()} placeholder={searchPh}
+                        onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();commitTyped();}else if(e.key==='Escape'){e.preventDefault();setQuickActiveCard(null);setQuickCellError('');}}}/>
+                      {isNew&&<button type="button" className="qc-editor-commit" onClick={commitTyped}>إضافة واختيار</button>}
+                      {!isNew&&existingMatch&&<button type="button" className="qc-editor-commit qc-suggest-exists" onClick={()=>selectSuggestion(existingMatch)}>موجود بالفعل</button>}
+                      <button type="button" className="qc-editor-cancel" onClick={()=>{setQuickActiveCard(null);setQuickCellError('');setSuggestShowHidden(null);setSuggestAddMode(null);setSuggestAddNotice('');}}>إلغاء</button>
                     </div>
+                    {isManage&&<>
+                      <div className="qc-suggest-filters" role="group" aria-label="فلترة الأسماء">
+                        <button type="button" className={['qc-suggest-filter',suggestFilter==='all'?'is-active':''].join(' ')} onClick={()=>setSuggestFilter('all')}>الكل <span className="qc-suggest-filter-count">{counts.all}</span></button>
+                        <button type="button" className={['qc-suggest-filter',suggestFilter==='dup'?'is-active':''].join(' ')} onClick={()=>setSuggestFilter('dup')}>مكرر <span className="qc-suggest-filter-count">{counts.dup}</span></button>
+                        <button type="button" className={['qc-suggest-filter',suggestFilter==='unused'?'is-active':''].join(' ')} onClick={()=>setSuggestFilter('unused')}>غير مستخدم <span className="qc-suggest-filter-count">{counts.unused}</span></button>
+                        {suggestFilter==='unused'&&canEditFleet&&<button type="button" className="qc-suggest-del-unused" onClick={()=>openDeleteUnused(kind,unusedNames)} disabled={!unusedNames.length}>حذف غير المستخدم</button>}
+                        {hiddenPool.length>0&&<button type="button" className="qc-smgr-hidden-btn" onClick={()=>setSuggestShowHidden(isShowHidden?null:kind)}>{isShowHidden?'إخفاء المخفية':'المخفية'} ({hiddenPool.length})</button>}
+                      </div>
+                      {isShowHidden&&<div className="qc-suggest-hidden-list">{hiddenPool.map(s=>(
+                        <button type="button" key={'h-'+s} className="qc-suggest-chip qc-suggest-chip--hidden" onMouseDown={e=>e.preventDefault()} onClick={()=>restoreSuggestion(kind,s)} title="اضغط لاسترجاعها">{s}</button>
+                      ))}</div>}
+                      <div className="qc-name-grid">
+                        {filteredRows.map(r=>(
+                          <div key={r.name} className={['qc-name-row',(r.name===typed)?'is-active':''].filter(Boolean).join(' ')}
+                            onMouseDown={e=>e.preventDefault()}
+                            onClick={()=>selectSuggestion(r.name)}
+                            onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();selectSuggestion(r.name);}}}
+                            role="button" tabIndex={0}>
+                            <span className="qc-name-text" title={r.name}>{r.name}</span>
+                            {r.groupSize>1&&<span className="qc-name-dup">مكرر ×{r.groupSize}</span>}
+                            <span className={['qc-name-usage',r.usage===0?'is-unused':''].join(' ')}>{r.usage===0?'غير مستخدم':`مستخدم ${r.usage} مرة`}</span>
+                            {canEditFleet&&<span className="qc-name-actions">
+                              {r.groupSize>1&&<button type="button" className="qc-name-act qc-name-act--merge" onMouseDown={e=>e.preventDefault()} onClick={e=>{e.stopPropagation();openMergePreview();}}>دمج</button>}
+                              <button type="button" className="qc-name-act qc-name-act--del" onMouseDown={e=>e.preventDefault()} onClick={e=>{e.stopPropagation();openDeleteSuggestion(kind,r.name);}}>حذف</button>
+                            </span>}
+                          </div>
+                        ))}
+                        {!filteredRows.length&&<span className="qc-suggest-new">{suggestFilter==='unused'?'لا توجد أسماء غير مستخدمة':draft.trim()?'لا نتائج مطابقة':'لا توجد أسماء'}</span>}
+                        {isNew&&<span className="qc-suggest-new">اسم جديد — اضغط «إضافة واختيار»</span>}
+                      </div>
+                    </>}
+                    {!isManage&&<div className="qc-simple-grid">
+                      {selectionFiltered.map(n=>(<button type="button" key={n} className={['qc-simple-row',n===typed?'is-active':''].join(' ')} onMouseDown={e=>e.preventDefault()} onClick={()=>selectSuggestion(n)} title={n}>{n}</button>))}
+                      {!selectionFiltered.length&&<span className="qc-suggest-new">{draft.trim()?'لا نتائج مطابقة':'لا توجد أسماء'}</span>}
+                      {isNew&&<span className="qc-suggest-new">اسم جديد — اضغط «إضافة واختيار»</span>}
+                    </div>}
                   </div>
                 );
               })()}
@@ -7371,8 +7564,8 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                         const sbVehicleMatches=filterVehicles(sbVehicleDraft,data.vehicles);
                         const sbNorm=(s:string)=>s.trim().replace(/[أإآا]/g,'ا').replace(/[ةه]/g,'ه').replace(/[يى]/g,'ي').replace(/\s+/g,' ').toLowerCase();
                         const sbSorted=(arr:string[],q:string)=>{if(!q)return arr;const nq=sbNorm(q);const m=arr.filter(s=>sbNorm(s).includes(nq));const st=m.filter(s=>sbNorm(s).startsWith(nq));return[...st,...m.filter(s=>!st.includes(s))];}
-                        const sbDriverList=sbDriverDraft.length>=1?sbSorted(allDrivers,sbDriverDraft):allDrivers;
-                        const sbRouteList=sbRouteDraft.length>=1?sbSorted(allRoutes,sbRouteDraft):allRoutes;
+                        const sbDriverList=sbDriverDraft.length>=1?sbSorted(driverSuggestionNames,sbDriverDraft):driverSuggestionNames;
+                        const sbRouteList=sbRouteDraft.length>=1?sbSorted(routeSuggestionNames,sbRouteDraft):routeSuggestionNames;
                         const commitSbDate=()=>{
                           if(sbDateDraft===null){setSbDateError(false);return true;}
                           const raw=sbDateDraft.trim();
@@ -7726,11 +7919,11 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                         );
                       })()}
                       {/* قائمة البنود + إجمالي + تم */}
-                      <div className="qc-smart-list-area">
+                      <div className={['qc-smart-list-area',amountRows.length===0?'is-empty':(amountRows.length>=9?'is-density-high':(amountRows.length>=5?'is-density-mid':''))].filter(Boolean).join(' ')}>
                         <div className="qc-smart-list">
                           <div className="qc-smart-list-title"><span>البنود المضافة</span></div>
                           <div className="qc-smart-rows">
-                            {amountRows.length===0&&<div className="qc-expense-empty">لا توجد مصاريف</div>}
+                            {amountRows.length===0&&<div className="qc-expense-empty"><Receipt size={42} strokeWidth={1.4} aria-hidden="true"/><span>لا توجد مصاريف</span></div>}
                             {amountRows.map(({field,amt,idx})=>{
                               const Icon=qcExpenseIcons[field.key];
                               return(
@@ -7752,7 +7945,6 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                           </div>
                           <div className="qc-smart-count-label">عدد بنود المصاريف</div>
                           <div className="qc-smart-count-value">{amountRows.length}</div>
-                          <button type="button" className="qc-smart-done-btn" onClick={()=>{quickExpenseSnapshotRef.current=null;setQuickActiveCard(null);setQcCardsCollapsed(false);setSmartEntryOpen(false);advanceToNextCard('expenses');}}>تم</button>
                         </div>
                       </div>
                     </div>
@@ -7766,7 +7958,6 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                   <span className="qc-total-badge-label">إجمالي الحركة</span>
                   <strong className="qc-total-badge-value">{(()=>{const ft=parseAmountExpression(entryForm.fuelActualValue)??0;const et=Object.values(entryForm.expenses).reduce((s,v)=>s+(parseAmountExpression(v)??0),0);const g=Math.round(ft+et);return g>0?numberFormat.format(g):'—';})()}</strong>
                 </div>
-                <button type="button" className="entry-cancel-button" onClick={closeEntryPage}>العودة ←</button>
                 {!editingEntryId && hasEnteredEntryData && <button type="button" className="entry-clear-button" onClick={()=>clearEntryForm(true)}><RotateCcw size={15} aria-hidden="true" />مسح البيانات</button>}
                 <button type="button" className="qc-save-btn" onClick={e=>saveFromQuickTable(e as unknown as React.KeyboardEvent<HTMLDivElement>)}><Save size={22} aria-hidden="true" />{editingEntryId ? 'حفظ التعديل' : 'حفظ الحركة'}</button>
               </div>
@@ -8245,8 +8436,10 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                   </div>
                   <small className="entry-field-help">أدخل يوم/شهر، وسيُكمل التطبيق السنة الحالية تلقائيًا، أو أدخل السنة كاملة</small>
                 </label>
-                <label className="entry-field entry-compact-field entry-editable-field"><span>اسم السائق</span><input value={entryForm.driver} onChange={(event) => setEntryForm({ ...entryForm, driver: event.target.value })} /></label>
-                <label className="entry-field entry-compact-field entry-editable-field"><span>خط السير</span><input value={entryForm.route} onChange={(event) => setEntryForm({ ...entryForm, route: event.target.value })} placeholder="نقطة الانطلاق والوجهة" /></label>
+                <label className="entry-field entry-compact-field entry-editable-field"><span>اسم السائق</span><input list="full-driver-options" value={entryForm.driver} onChange={(event) => setEntryForm({ ...entryForm, driver: event.target.value })} autoComplete="off" /></label>
+                <datalist id="full-driver-options">{driverSuggestionNames.map((name) => <option key={name} value={name} />)}</datalist>
+                <label className="entry-field entry-compact-field entry-editable-field"><span>خط السير</span><input list="full-route-options" value={entryForm.route} onChange={(event) => setEntryForm({ ...entryForm, route: event.target.value })} placeholder="نقطة الانطلاق والوجهة" autoComplete="off" /></label>
+                <datalist id="full-route-options">{routeSuggestionNames.map((name) => <option key={name} value={name} />)}</datalist>
               </div>
             </section>
 
@@ -8436,7 +8629,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
             </section>
           </div>
           {entryFormError && <p className="entry-form-error" role="alert" aria-live="assertive">{entryFormError}</p>}
-          <footer className="entry-form-actions" style={entryMode==='quick'?{display:'none'}:undefined}><div><span>إجمالي الحركة</span><strong>{hasInvalidAmount ? 'راجع المبالغ' : hasUnaddedAmounts ? 'اضغط إضافة أولًا' : currencyFormat.format(entryCostPreview)}</strong></div><button type="button" className="entry-cancel-button" onClick={closeEntryPage}>العودة</button>{!editingEntryId && hasEnteredEntryData && <button type="button" className="entry-clear-button" onClick={()=>clearEntryForm()}><RotateCcw size={15} aria-hidden="true" />مسح البيانات</button>}<button className="fleet-button fleet-button-primary entry-save-button" type="submit">{editingEntryId ? 'حفظ التعديل' : 'حفظ الحركة'}</button></footer>
+          <footer className="entry-form-actions" style={entryMode==='quick'?{display:'none'}:undefined}><div><span>إجمالي الحركة</span><strong>{hasInvalidAmount ? 'راجع المبالغ' : hasUnaddedAmounts ? 'اضغط إضافة أولًا' : currencyFormat.format(entryCostPreview)}</strong></div>{!editingEntryId && hasEnteredEntryData && <button type="button" className="entry-clear-button" onClick={()=>clearEntryForm()}><RotateCcw size={15} aria-hidden="true" />مسح البيانات</button>}<button className="fleet-button fleet-button-primary entry-save-button" type="submit">{editingEntryId ? 'حفظ التعديل' : 'حفظ الحركة'}</button></footer>
         </form>
       </section>}
       {pendingDeleteEntry && <div className="fleet-confirm-backdrop" role="presentation"><div className="fleet-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="delete-entry-title"><span className="fleet-confirm-icon">!</span><h2 id="delete-entry-title">تأكيد حذف السجل</h2><p>لحذف حركة التعبئة بتاريخ <strong>{formatDateArabic(pendingDeleteEntry.date)}</strong> اكتب كلمة <strong>موافق</strong> ثم اضغط تأكيد.</p><input className="fleet-confirm-input" aria-label="اكتب موافق للتأكيد" value={deleteConfirmationText} onChange={(event) => setDeleteConfirmationText(event.target.value)} autoFocus placeholder="اكتب: موافق" /><div><button type="button" className="fleet-confirm-cancel" onClick={cancelDeleteConfirmation}>إلغاء</button><button type="button" className="fleet-confirm-ok" disabled={deleteConfirmationText.trim() !== 'موافق'} onClick={confirmDeleteEntry}>تأكيد الحذف</button></div></div></div>}
@@ -8478,6 +8671,72 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
           setIsClearEntriesMonthPickerOpen(false);
         }}>إلغاء</button><button type="button" className="fleet-confirm-ok" disabled={isClearingAllEntries || !isClearEntriesPasswordValid || !cloudLoaded || (clearEntriesMode === 'month' && !data.entries.some((entry) => entry.date.slice(0, 7) === clearEntriesMonth))} onClick={() => void clearAllEntries()}>{isClearingAllEntries ? 'جارٍ المسح...' : 'تأكيد المسح'}</button></div>
       </div></div>}
+      {suggestMergePreview && canEditFleet && (() => {
+        const { kind, groups, keep } = suggestMergePreview;
+        const nameLbl = kind === 'driver' ? 'السائقين' : 'خطوط السير';
+        const totalRemoved = groups.reduce((sum, g) => sum + g.variants.length - 1, 0);
+        return (
+          <div className="fleet-confirm-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && setSuggestMergePreview(null)}>
+            <div className="fleet-confirm-dialog suggest-merge-dialog" role="alertdialog" aria-modal="true" aria-labelledby="suggest-merge-title">
+              <span className="fleet-confirm-icon">!</span>
+              <h2 id="suggest-merge-title">دمج المكرر في {nameLbl}</h2>
+              <p className="suggest-merge-note">الدمج في القائمة فقط: النسخ المكررة تُشال من قائمة {nameLbl}، والحركات القديمة وتقاريرها تفضل زي ما هي من غير أي تعديل.</p>
+              <div className="suggest-merge-list">
+                {groups.map((g) => {
+                  const chosen = keep[g.key] || g.variants[0];
+                  return (
+                    <div className="suggest-merge-group" key={g.key}>
+                      <div className="suggest-merge-group-head">
+                        <span className="suggest-merge-group-title">{g.variants.join('  ·  ')}</span>
+                        <span className="suggest-merge-group-count">تُشال {g.variants.length - 1} نسخة</span>
+                      </div>
+                      <div className="suggest-merge-variants" role="radiogroup" aria-label="اختر الاسم الذي سيبقى">
+                        {g.variants.map((v) => (
+                          <label key={v} className={chosen === v ? 'is-selected' : ''}>
+                            <input type="radio" name={`merge-${kind}-${g.key}`} checked={chosen === v} onChange={() => setSuggestMergePreview((p) => p ? { ...p, keep: { ...p.keep, [g.key]: v } } : p)} />
+                            <span>{v}</span>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+              <div>
+                <button type="button" className="fleet-confirm-cancel" onClick={() => setSuggestMergePreview(null)}>إلغاء</button>
+                <button type="button" className="fleet-confirm-ok" onClick={confirmMergeSuggest}>تأكيد الدمج ({totalRemoved})</button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+      {suggestDeletePreview && canEditFleet && (() => {
+        const { kind, names, unused } = suggestDeletePreview;
+        const nameLbl = kind === 'driver' ? 'السائقين' : 'خطوط السير';
+        return (
+          <div className="fleet-confirm-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && setSuggestDeletePreview(null)}>
+            <div className="fleet-confirm-dialog suggest-delete-dialog" role="alertdialog" aria-modal="true" aria-labelledby="suggest-delete-title">
+              <span className="fleet-confirm-icon">!</span>
+              <h2 id="suggest-delete-title">{unused ? `حذف الأسماء غير المستخدمة من ${nameLbl}` : `تأكيد حذف الاسم من ${nameLbl}`}</h2>
+              {unused ? (
+                <p>هيتم حذف <strong>{names.length}</strong> اسم غير مستخدم من القائمة فقط، ومش هيتم أي تعديل على الحركات القديمة.</p>
+              ) : names[0].usage > 0 ? (
+                <>
+                  <p>حذف الاسم <strong>«{names[0].name}»</strong> هيشيله من قائمة {nameLbl} بس ومش هيحذف الحركات.</p>
+                  <p className="suggest-delete-warn">مستخدم في {names[0].usage} حركة</p>
+                </>
+              ) : (
+                <p>الاسم <strong>«{names[0].name}»</strong> غير مستخدم في أي حركة. حذفه هيشيله من القائمة.</p>
+              )}
+              {unused && <div className="suggest-delete-chips">{names.map((n) => <span key={n.name} className="suggest-delete-chip">{n.name}</span>)}</div>}
+              <div>
+                <button type="button" className="fleet-confirm-cancel" onClick={() => setSuggestDeletePreview(null)}>إلغاء</button>
+                <button type="button" className="fleet-confirm-ok" onClick={confirmDeleteSuggest}>{unused ? `تأكيد حذف ${names.length}` : 'تأكيد الحذف'}</button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
       {isAllTemplateDownloadOpen && canEditFleet && <div className="fleet-confirm-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && setIsAllTemplateDownloadOpen(false)}>
         <div className="fleet-confirm-dialog all-template-download-dialog" role="dialog" aria-modal="true" aria-labelledby="all-template-download-title">
           <h2 id="all-template-download-title">تنزيل قالب جميع السيارات</h2>

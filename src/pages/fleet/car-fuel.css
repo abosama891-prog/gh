@@ -180,10 +180,10 @@ html, body, #root {
 .fleet-update-later { background: rgba(255, 255, 255, 0.2); color: #fff; }
 .fleet-update-btn:hover { transform: translateY(-1px); opacity: 0.9; }
 .fleet-app.fleet-theme-dark { color-scheme: dark; }
-.fleet-app.fleet-theme-dark :is(.fleet-theme-button, .fleet-theme-picker, .fleet-font-options, .fleet-intro, .fleet-button-light, .fleet-section-bar, .fleet-section-bar button, .fleet-tabs button, .fleet-metric, .fleet-section, .fleet-user-permission-note, .fleet-user-form input, .fleet-user-form select, .fleet-table td, .fleet-vehicle, .fleet-global-rate, .fleet-global-rate input, .fleet-rate-value, .fleet-rate-editor input, .fleet-rate-editor .fleet-rate-cancel, .ledger-filters, .ledger-period-controls button, .ledger-filter-grid input, .ledger-filter-grid select, .fleet-detail-table-wrap, .fleet-detail-ledger tbody td, .fleet-search, .fleet-search input, .fleet-confirm-dialog, .fleet-confirm-input, .fleet-confirm-cancel, .fleet-modal, .fleet-entry-modal, .entry-form-header, .entry-form-header button, .entry-form-section, .entry-field input, .entry-field select, .entry-amount-total, .entry-amount-add, .entry-amount-chip, .entry-distance) { border-color: var(--line); color: var(--ink); background: var(--surface); }
+.fleet-app.fleet-theme-dark :is(.fleet-theme-button, .fleet-theme-picker, .fleet-font-options, .fleet-intro, .fleet-button-light, .fleet-section-bar, .fleet-section-bar button, .fleet-tabs button, .fleet-metric, .fleet-section, .fleet-user-permission-note, .fleet-user-form input, .fleet-user-form select, .fleet-table td, .fleet-vehicle, .fleet-global-rate, .fleet-global-rate input, .fleet-rate-value, .fleet-rate-editor input, .fleet-rate-editor .fleet-rate-cancel, .ledger-filters, .ledger-period-controls button, .ledger-filter-grid input, .ledger-filter-grid select, .fleet-detail-table-wrap, .fleet-detail-ledger tbody td, .fleet-search, .fleet-search input, .fleet-confirm-dialog, .fleet-confirm-input, .fleet-confirm-cancel, .fleet-modal, .fleet-entry-modal, .entry-form-section, .entry-field input, .entry-field select, .entry-amount-total, .entry-amount-add, .entry-amount-chip, .entry-distance) { border-color: var(--line); color: var(--ink); background: var(--surface); }
 .fleet-app.fleet-theme-dark .fleet-intro { background: linear-gradient(120deg, var(--surface), var(--surface-soft) 60%, var(--surface)); }
 .fleet-app.fleet-theme-dark :is(.fleet-kicker, .fleet-overline, .fleet-subtitle, .fleet-live, .fleet-tab-copy small, .fleet-metric > span, .fleet-metric strong small, .fleet-metric p, .fleet-user-permission-note, .fleet-user-storage-note, .fleet-table td, .fleet-table td small, .fleet-vehicle-data span, .fleet-global-rate > div span, .fleet-global-rate label, .fleet-rate-value small, .ledger-filters-heading > span, .ledger-filter-grid label, .fleet-empty-state, .fleet-confirm-dialog p, .entry-field, .entry-field-help, .entry-section-title p, .fleet-footer) { color: var(--ink-muted); }
-.fleet-app.fleet-theme-dark :is(.fleet-intro h1, .fleet-tabs button.is-active, .fleet-tab-copy strong, .fleet-table td strong, .fleet-vehicle-data strong, .fleet-global-rate > div strong, .ledger-filters-heading h2, .fleet-confirm-dialog h2, .entry-section-title h3, .entry-form-header h2) { color: var(--ink); }
+.fleet-app.fleet-theme-dark :is(.fleet-intro h1, .fleet-tabs button.is-active, .fleet-tab-copy strong, .fleet-table td strong, .fleet-vehicle-data strong, .fleet-global-rate > div strong, .ledger-filters-heading h2, .fleet-confirm-dialog h2, .entry-section-title h3) { color: var(--ink); }
 .ledger-card-summary { display: none; }
 .fleet-app.fleet-theme-dark .fleet-tabs button.is-active { background: var(--surface-soft); }
 .fleet-app.fleet-theme-dark .fleet-vehicle-card.fleet-vehicle-tone { background: linear-gradient(155deg, var(--surface), var(--surface-soft)); }
@@ -994,38 +994,33 @@ html, body, #root {
 /* qc-cards-collapsed: lock height chain so panel fills exactly the available space */
 .fleet-entry-page.qc-cards-collapsed { overflow: hidden; }
 .fleet-entry-page.qc-cards-collapsed .fleet-entry-modal { overflow: hidden; display: flex; flex-direction: column; height: 100dvh; min-height: 0; max-height: 100dvh; }
-.entry-form-header { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 22px; border-bottom: none; color: #fff; background: #123B4F; }
-.entry-form-header h2 { margin: 0; color: #fff; font-size: calc(24px * var(--fleet-font-scale, 1)); font-weight: 800; line-height: 1.3; }
-.entry-form-header button { width: 42px; height: 42px; display: grid; place-items: center; border: 1.5px solid rgba(255,255,255,.35); border-radius: 50%; color: #fff; background: rgba(255,255,255,.12); cursor: pointer; transition: background-color 160ms ease, transform 160ms ease; }
-.entry-form-header button:hover { background: rgba(255,255,255,.22); transform: translateX(2px); }
-.entry-form-header button:focus-visible { outline: 2px solid #E86A17; outline-offset: 2px; }
-.entry-form-header .entry-page-back { flex: 0 0 42px; min-width: 42px; padding: 0; }
-
-/* --- زر التبديل --- */
-.entry-mode-toggle { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 10px 22px; border-bottom: 3px solid #0e2d3f; background: #1a4d66; }
-.entry-mode-toggle button { flex: none; min-width: 100px; height: 38px; padding: 0 20px; border: 1.5px solid rgba(255,255,255,.25); border-radius: 20px; font: inherit; font-size: calc(13px * var(--fleet-font-scale, 1)); font-weight: 700; color: rgba(255,255,255,.8); background: transparent; cursor: pointer; transition: all 0.15s ease; }
-.entry-mode-toggle button:hover { border-color: rgba(255,255,255,.55); color: #fff; }
-.entry-mode-toggle button.is-active { border-color: #E86A17; color: #fff; background: #E86A17; box-shadow: 0 2px 10px rgba(232,106,23,.45); }
+.entry-mode-toggle { flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 20px; border-bottom: 2px solid #d9912b; background: linear-gradient(180deg, #123B4F 0%, #0e3244 100%); }
+.entry-mode-toggle button { flex: none; min-width: 0; height: 34px; padding: 0 13px; border: 1px solid rgba(255,255,255,.3); border-radius: 999px; font: inherit; font-size: calc(14px * var(--fleet-font-scale, 1)); font-weight: 800; color: #fff; background: rgba(255,255,255,.1); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); cursor: pointer; transition: all 0.15s ease; }
+.entry-mode-toggle button:hover { border-color: rgba(255,255,255,.65); color: #fff; background: rgba(255,255,255,.2); }
+.entry-mode-toggle button.is-active { border-color: #f2c886; color: #3b2404; background: linear-gradient(180deg, #f7cd7d 0%, #e39a2a 55%, #cb7a11 100%); box-shadow: 0 3px 10px rgba(217,145,43,.45), inset 0 1px 0 rgba(255,255,255,.6); }
 /* زر الإدخال الذكي في الشريط العلوي */
 .entry-mode-smart-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .entry-mode-smart-btn svg { flex: none; }
 /* شارة آخر رقم مستند */
-.entry-mode-docnum-badge { flex: none; display: inline-flex; align-items: center; gap: 7px; height: 42px; padding: 0 16px; margin-inline-start: auto; border: 2px solid rgba(255,255,255,.35); border-radius: 999px; background: rgba(255,255,255,.12); cursor: pointer; font: inherit; transition: border-color .15s, background .15s; }
-.entry-mode-docnum-badge:hover { border-color: #E86A17; background: rgba(255,255,255,.2); }
+.entry-mode-docnum-badge { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 13px; margin-inline-start: auto; border: 1px solid rgba(255,255,255,.3); border-radius: 999px; background: rgba(255,255,255,.1); cursor: pointer; font: inherit; transition: border-color .15s, background .15s; }
+.entry-mode-docnum-badge:hover { border-color: #f2c886; background: rgba(255,255,255,.2); }
 .entry-mode-docnum-label { font-size: calc(11px * var(--fleet-font-scale,1)); font-weight: 500; color: rgba(255,255,255,.75); white-space: nowrap; }
 .entry-mode-docnum-value { font-size: calc(18px * var(--fleet-font-scale,1)); font-weight: 900; color: #fff; white-space: nowrap; letter-spacing: .01em; }
 /* مجموعة الشارة + أيقونة بحث المستند في شريط الإدخال (على نفس الصف ومحاذاة نص الشريط) */
 .entry-mode-docnum-group { position: relative; display: inline-flex; align-items: center; gap: 8px; margin-inline-start: auto; flex: 0 0 auto; }
 /* أيقونة البحث: نفس ارتفاع الشارة وشكلها الدائري — أولوية أعلى من قاعدة .entry-mode-toggle button */
-.entry-mode-toggle .entry-mode-docsearch-btn { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 0; width: 38px; height: 38px; padding: 0; border: 2px solid rgba(255,255,255,.35); border-radius: 50%; background: rgba(255,255,255,.12); color: #fff; cursor: pointer; transition: border-color .15s, background .15s; }
-.entry-mode-toggle .entry-mode-docsearch-btn:hover { border-color: #E86A17; background: rgba(255,255,255,.2); }
-.entry-mode-toggle .entry-mode-docsearch-btn.is-open { border-color: #E86A17; background: #E86A17; color: #fff; }
+.entry-mode-toggle .entry-mode-docsearch-btn { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 0; width: 34px; height: 34px; padding: 0; border: 1px solid rgba(255,255,255,.3); border-radius: 50%; background: rgba(255,255,255,.1); color: #fff; cursor: pointer; transition: border-color .15s, background .15s; }
+.entry-mode-toggle .entry-mode-docsearch-btn:hover { border-color: #f2c886; background: rgba(255,255,255,.2); }
+.entry-mode-toggle .entry-mode-docsearch-btn.is-open { border-color: #f2c886; background: linear-gradient(180deg, #f7cd7d 0%, #e39a2a 55%, #cb7a11 100%); color: #3b2404; }
+/* زر الرئيسية في شريط الأوضاع: دائري متناسق مع هوية الشريط — بين زراير الأوضاع وشارة آخر رقم مستند والبحث */
+.entry-mode-toggle .entry-mode-home-btn { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; margin-inline-start: auto; border: 1px solid rgba(255,255,255,.3); border-radius: 50%; background: rgba(255,255,255,.1); color: #fff; cursor: pointer; transition: border-color .15s, background .15s; }
+.entry-mode-toggle .entry-mode-home-btn:hover { border-color: var(--teal, #f2c886); background: rgba(255,255,255,.2); }
 /* خانة البحث المنبثقة تحت الشارة والأيقونة — منبثقة ولا تزق تخطيط الصفحة */
 .entry-mode-docnum-group .entry-mode-docsearch-box { right: auto; left: 0; transform: none; width: min(300px, calc(100vw - 28px)); }
 /* زر الصيانة في شريط الإدخال السريع */
-.entry-mode-maintenance-btn { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 16px; border: 1.5px solid rgba(255,255,255,.25); border-radius: 20px; font: inherit; font-size: calc(13px * var(--fleet-font-scale, 1)); font-weight: 700; color: rgba(255,255,255,.8); background: transparent; cursor: pointer; transition: all 0.15s ease; }
-.entry-mode-maintenance-btn:hover { border-color: rgba(255,255,255,.55); color: #fff; }
-.entry-mode-maintenance-btn[aria-expanded="true"] { border-color: #E86A17; color: #fff; background: #E86A17; box-shadow: 0 2px 10px rgba(232,106,23,.45); }
+.entry-mode-maintenance-btn { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 13px; border: 1px solid rgba(255,255,255,.3); border-radius: 999px; font: inherit; font-size: calc(14px * var(--fleet-font-scale, 1)); font-weight: 800; color: #fff; background: rgba(255,255,255,.1); cursor: pointer; transition: all 0.15s ease; }
+.entry-mode-maintenance-btn:hover { border-color: rgba(255,255,255,.65); color: #fff; background: rgba(255,255,255,.2); }
+.entry-mode-maintenance-btn[aria-expanded="true"] { border-color: #f2c886; color: #3b2404; background: linear-gradient(180deg, #f7cd7d 0%, #e39a2a 55%, #cb7a11 100%); box-shadow: 0 3px 10px rgba(217,145,43,.45), inset 0 1px 0 rgba(255,255,255,.6); }
 /* زر مسح المسودة في نافذة الصيانة: بجانب زر الإغلاق من غير تراكب ولا قص */
 .maintenance-title-actions { display: inline-flex; align-items: center; flex: 0 0 auto; gap: 8px; }
 .maintenance-title-actions .maintenance-clear-draft-btn { width: auto; min-width: 72px; flex: 0 0 auto; }
@@ -1173,7 +1168,7 @@ html, body, #root {
 .qc-smart-total-label, .qc-smart-count-label { font-size: calc(10px * var(--fleet-font-scale,1)); font-weight: 600; color: #9b8060; }
 .qc-smart-total-value { font-size: calc(20px * var(--fleet-font-scale,1)); font-weight: 900; color: #123B4F; direction: ltr; text-align: center; }
 .qc-smart-count-value { font-size: calc(16px * var(--fleet-font-scale,1)); font-weight: 800; color: #7c4c12; text-align: center; }
-.qc-smart-done-btn { flex: 0 0 auto; margin-top: 6px; height: 38px; border: none; border-radius: 10px; background: #E86A17; color: #fff; font: inherit; font-size: calc(14px * var(--fleet-font-scale,1)); font-weight: 800; cursor: pointer; }
+/* كارت الإجمالي في الذكي: مضغوط على قد محتواه (مفيش زرار تم) */
 
 /* رسالة تأكيد الوقود */
 .qc-smart-confirm { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 8px; background: rgba(232,106,23,.12); color: #c76a15; font-size: calc(12px * var(--fleet-font-scale,1)); font-weight: 700; border: 1px solid rgba(232,106,23,.25); }
@@ -1184,8 +1179,8 @@ html, body, #root {
 .qc-strip-opt { font-size: calc(11px * var(--fleet-font-scale,1)); font-weight: 600; color: #7c4c12; opacity: .7; }
 /* ===== عناوين أقسام الإدخال (ذكي/يدوي) بنفس أسلوب النموذج الكامل ===== */
 /* المربع المرقّم والألوان مطابقة لأسلوب .entry-section-title في النموذج الكامل */
-.qc-section-title { --section-accent: #3974a5; --section-line: #cbdce9; }
-.qc-section-title--2 { --section-accent: #168071; --section-line: #c8e2d9; }
+.qc-section-title { --section-accent: #2563eb; --section-line: #cbdce9; }
+.qc-section-title--2 { --section-accent: #2563eb; --section-line: #cbdce9; }
 .qc-section-title.entry-section-title { border-color: var(--section-line); }
 .qc-section-title.entry-section-title > span { background: var(--section-accent); box-shadow: 0 3px 8px color-mix(in srgb, var(--section-accent) 18%, transparent); }
 .qc-section-title.entry-section-title h3 { color: var(--section-accent); }
@@ -1278,9 +1273,68 @@ html, body, #root {
 }
 .qc-editor-cancel { height: 36px; padding: 0 10px; border: 1.5px solid var(--teal); border-radius: 7px; background: transparent; color: var(--ink-muted); font: inherit; font-size: calc(13px * var(--fleet-font-scale,1)); font-weight: 700; cursor: pointer; }
 .qc-editor-cancel:hover { color: var(--teal); border-color: var(--teal); }
-.qc-suggest-editor { display: flex; flex-direction: row; align-items: stretch; gap: 12px; min-height: 236px; }
-.qc-suggest-right { flex: 0 0 340px; width: 340px; max-width: 360px; min-width: 0; }
-.qc-suggest-left { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 5px 6px; overflow-y: auto; overscroll-behavior: contain; padding: 2px 0; scrollbar-width: thin; }
+/* إدارة اقتراحات السائق / خط السير: بحث + فلاتر بعدّادات + زر دمج + صفوف مضغوطة */
+.qc-suggest-editor { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.qc-suggest-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.qc-suggest-head-spacer { flex: 1 1 auto; }
+.qc-suggest-merge-all { display: inline-flex; align-items: center; gap: 6px; flex: none; height: 30px; padding: 0 14px; border: none; border-radius: 8px; background: #E86A17; color: #fff; font: inherit; font-size: calc(12px * var(--fleet-font-scale,1)); font-weight: 800; cursor: pointer; white-space: nowrap; }
+.qc-suggest-merge-all:hover { filter: brightness(.93); }
+.qc-suggest-merge-all:disabled { opacity: .45; cursor: not-allowed; }
+.qc-suggest-search-row { align-items: center; }
+.qc-suggest-search-icon { display: inline-flex; align-items: center; justify-content: center; flex: none; color: #9a8456; }
+.qc-editor-input.qc-suggest-search { flex: 1 1 auto; width: auto; max-width: none; }
+.qc-editor-commit.qc-suggest-exists { border-color: #b7e2c8; background: #e9f7ef; color: #1c7a4a; }
+.qc-editor-commit.qc-suggest-exists:hover { filter: brightness(.97); }
+.qc-suggest-notice { font-size: calc(12px * var(--fleet-font-scale,1)); font-weight: 700; color: #1c7a4a; background: #e9f7ef; border: 1px solid #b7e2c8; border-radius: 7px; padding: 6px 10px; }
+.qc-suggest-filters { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.qc-suggest-filter { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border: 1px solid color-mix(in srgb, #c76a15 30%, var(--line)); border-radius: 8px; background: #f6efe3; color: #6b5327; font: inherit; font-size: calc(12px * var(--fleet-font-scale,1)); font-weight: 700; cursor: pointer; white-space: nowrap; }
+.qc-suggest-filter:hover { border-color: #c76a15; }
+.qc-suggest-filter.is-active { background: #123B4F; border-color: #123B4F; color: #fff; }
+.qc-suggest-filter-count { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 18px; padding: 0 5px; border-radius: 999px; background: rgba(0,0,0,.1); font-size: calc(11px * var(--fleet-font-scale,1)); font-weight: 800; }
+.qc-suggest-filter.is-active .qc-suggest-filter-count { background: rgba(255,255,255,.25); }
+.qc-suggest-del-unused { height: 30px; padding: 0 12px; border: 1px solid #d9534f; border-radius: 8px; background: #fff; color: #b5342f; font: inherit; font-size: calc(12px * var(--fleet-font-scale,1)); font-weight: 800; cursor: pointer; white-space: nowrap; }
+.qc-suggest-del-unused:hover { background: #fdeceb; }
+.qc-suggest-del-unused:disabled { opacity: .5; cursor: not-allowed; }
+.qc-suggest-hidden-list { display: flex; flex-wrap: wrap; gap: 5px; padding: 4px 0; }
+/* وضع الاختيار: صفوف أسماء بسيطة (اسم واحد لكل مجموعة) — 3 أعمدة بدون شارات أو أزرار */
+.qc-simple-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 6px; max-height: 320px; overflow-y: auto; overscroll-behavior: contain; align-content: start; padding: 2px 0; scrollbar-width: thin; }
+.qc-simple-row { display: block; min-width: 0; min-height: 38px; padding: 0 10px; line-height: 38px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--ink); font: inherit; font-size: calc(13px * var(--fleet-font-scale,1)); font-weight: 700; text-align: start; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qc-simple-row:hover { border-color: #c76a15; background: color-mix(in srgb, #c76a15 6%, var(--surface)); }
+.qc-simple-row.is-active { border-color: #9a4d0a; background: color-mix(in srgb, #c76a15 14%, var(--surface)); }
+.qc-name-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 6px; max-height: 320px; overflow-y: auto; overscroll-behavior: contain; padding: 2px 0; scrollbar-width: thin; align-content: start; }
+.qc-name-row { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 40px; padding: 5px 8px 5px 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); cursor: pointer; }
+.qc-name-row:hover { border-color: #c76a15; background: color-mix(in srgb, #c76a15 6%, var(--surface)); }
+.qc-name-row.is-active { border-color: #9a4d0a; background: color-mix(in srgb, #c76a15 14%, var(--surface)); }
+.qc-name-text { flex: 1 1 auto; min-width: 0; font-size: calc(13px * var(--fleet-font-scale,1)); font-weight: 800; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qc-name-dup { flex: none; display: inline-flex; align-items: center; gap: 3px; height: 20px; padding: 0 7px; border-radius: 999px; background: #fde8d0; color: #b5560a; font-size: calc(10px * var(--fleet-font-scale,1)); font-weight: 800; white-space: nowrap; }
+.qc-name-usage { flex: none; font-size: calc(10px * var(--fleet-font-scale,1)); font-weight: 700; color: #8a8a8a; white-space: nowrap; }
+.qc-name-usage.is-unused { color: #b5342f; }
+.qc-name-actions { flex: none; display: inline-flex; align-items: center; gap: 4px; }
+.qc-name-act { height: 26px; padding: 0 9px; border-radius: 6px; font: inherit; font-size: calc(11px * var(--fleet-font-scale,1)); font-weight: 800; cursor: pointer; white-space: nowrap; }
+.qc-name-act--merge { border: 1px solid #c76a15; background: #fff; color: #c76a15; }
+.qc-name-act--merge:hover { background: #c76a15; color: #fff; }
+.qc-name-act--del { border: 1px solid #d5d5d5; background: #fff; color: #6b6b6b; }
+.qc-name-act--del:hover { border-color: #d9534f; color: #b5342f; background: #fff6f5; }
+@media (max-width: 1100px) {
+  .qc-name-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .qc-simple-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+/* معاينة دمج المكرر ومعاينة الحذف */
+.fleet-confirm-dialog.suggest-merge-dialog { width: min(100%, 560px); text-align: start; }
+.suggest-merge-dialog .suggest-merge-note { margin: 8px 0 14px; }
+.suggest-merge-dialog > .suggest-merge-list { display: flex; flex-direction: column; justify-content: flex-start; gap: 8px; max-height: min(50vh, 340px); overflow-y: auto; margin-bottom: 16px; padding-inline-end: 2px; scrollbar-width: thin; }
+.suggest-merge-group { border: 1px solid #eadbd7; border-radius: 8px; padding: 8px 10px; background: #fffdfa; }
+.suggest-merge-group-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.suggest-merge-group-title { font-size: calc(12px * var(--fleet-font-scale,1)); font-weight: 800; color: #7c4c12; }
+.suggest-merge-group-count { flex: none; font-size: calc(11px * var(--fleet-font-scale,1)); font-weight: 700; color: #b5560a; }
+.suggest-merge-variants { display: flex; flex-wrap: wrap; gap: 6px; }
+.suggest-merge-variants label { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border: 1px solid #e2d5c4; border-radius: 8px; background: #fff; color: #4a3a1e; font-size: calc(12px * var(--fleet-font-scale,1)); font-weight: 700; cursor: pointer; }
+.suggest-merge-variants label.is-selected { border-color: #c76a15; background: #fde8d0; color: #9a4d0a; }
+.suggest-merge-variants input { accent-color: #c76a15; }
+.fleet-confirm-dialog.suggest-delete-dialog { width: min(100%, 470px); }
+.suggest-delete-warn { margin: -8px 0 16px; padding: 7px 10px; border-radius: 7px; background: #fff0ec; color: #b5342f; font-size: calc(12px * var(--fleet-font-scale,1)); font-weight: 800; }
+.suggest-delete-chips { display: flex; flex-wrap: wrap; gap: 5px; max-height: 180px; overflow-y: auto; margin-bottom: 16px; }
+.suggest-delete-chip { height: 24px; padding: 0 9px; border-radius: 999px; background: #f6efe3; color: #6b5327; font-size: calc(11px * var(--fleet-font-scale,1)); font-weight: 700; line-height: 24px; }
 .qc-suggest-chip { flex: none; height: 26px; padding: 0 10px; border: 1px solid color-mix(in srgb, #c76a15 35%, var(--line)); border-radius: 999px; background: #fdf8ee; color: #7c4c12; font: inherit; font-size: calc(12px * var(--fleet-font-scale,1)); font-weight: 700; cursor: pointer; white-space: nowrap; }
 .qc-suggest-chip:hover { background: color-mix(in srgb, #c76a15 14%, #fff); border-color: #c76a15; }
 .qc-suggest-chip--active { background: #9a4d0a; border-color: #9a4d0a; color: #fff; }
@@ -1301,9 +1355,10 @@ html, body, #root {
 .qc-smgr-hidden-btn:hover { background: color-mix(in srgb, #c76a15 8%, var(--surface)); }
 .qc-suggest-chip--hidden { opacity: .55; border-style: dashed; }
 @media (max-width: 600px) {
-  .qc-suggest-editor { flex-direction: column; min-height: 0; gap: 8px; }
-  .qc-suggest-right { flex: none; width: 100%; max-width: 100%; }
-  .qc-suggest-left { max-height: 180px; }
+  .qc-suggest-editor { min-height: 0; gap: 8px; }
+  .qc-name-grid { grid-template-columns: 1fr; max-height: 260px; }
+  .qc-simple-grid { grid-template-columns: 1fr; max-height: 260px; }
+  .qc-suggest-filters { justify-content: flex-start; }
 }
 .qc-date-editor { min-width: 0; }
 .qc-date-body { display: flex; flex-direction: row; align-items: flex-start; gap: 14px; }
@@ -1394,14 +1449,16 @@ html, body, #root {
   .qc-numpad { display: none !important; }
 
   /* الشريط العلوي مضغوط: صف واحد بأحجام أصغر */
-  .entry-mode-toggle { padding: 6px 8px; gap: 4px; flex-wrap: wrap; }
-  .entry-mode-toggle button { min-width: auto; height: 32px; padding: 0 10px; font-size: calc(11px * var(--fleet-font-scale, 1)); }
-  .entry-mode-maintenance-btn { height: 32px; padding: 0 10px; font-size: calc(11px * var(--fleet-font-scale, 1)); }
-  .entry-mode-docnum-badge { height: 32px; padding: 0 10px; flex: 0 0 auto; }
+  .entry-mode-toggle { padding: 5px 10px; gap: 6px; flex-wrap: wrap; }
+  .entry-mode-toggle button { min-width: 0; height: 32px; padding: 0 11px; font-size: calc(13px * var(--fleet-font-scale, 1)); }
+  .entry-mode-maintenance-btn { height: 32px; padding: 0 11px; font-size: calc(13px * var(--fleet-font-scale, 1)); }
+  .entry-mode-docnum-badge { height: 32px; padding: 0 11px; flex: 0 0 auto; }
   .entry-mode-docnum-label { font-size: calc(9px * var(--fleet-font-scale,1)); }
   .entry-mode-docnum-value { font-size: calc(14px * var(--fleet-font-scale,1)); }
   .entry-mode-docnum-group { gap: 6px; }
   .entry-mode-toggle .entry-mode-docsearch-btn { width: 32px; height: 32px; }
+  .entry-mode-toggle .entry-mode-home-btn { width: 30px; height: 30px; }
+  .entry-mode-toggle .entry-mode-home-btn svg { width: 15px; height: 15px; }
 
   /* لوحة المصاريف كاملة باينة - ترتيب عمودي مضغوط */
   .qc-expense-body3 { flex-direction: column; gap: 4px; }
@@ -1424,17 +1481,19 @@ html, body, #root {
   .qc-expense-panel { padding: 3px 5px 5px; max-height: none; }
   .qc-wrapper.qc-cards-collapsed .qc-expense-panel { max-height: none; }
 
-  /* اقتراحات السائق وخط السير: شرائح صغيرة */
+  /* إدارة السائق وخط السير على التلفون: عمود واحد */
   .qc-suggest-chip { height: 24px; padding: 0 6px; font-size: calc(11px * var(--fleet-font-scale,1)); border-radius: 6px; }
-  .qc-suggest-editor { flex-direction: column; min-height: 0; gap: 4px; }
-  .qc-suggest-right { flex: none; width: 100%; max-width: 100%; order: 0; }
-  .qc-suggest-left { max-height: 120px; order: 1; overflow-y: auto; }
-  .qc-suggest-right .qc-editor-row { flex-direction: column; gap: 4px; }
-  .qc-suggest-right .qc-editor-input { width: 100%; }
-  .qc-suggest-right .qc-editor-commit { width: 100%; height: 38px; font-size: calc(13px * var(--fleet-font-scale,1)); }
-  .qc-suggest-right .qc-editor-cancel { width: 100%; height: 34px; font-size: calc(11px * var(--fleet-font-scale,1)); }
-  .qc-suggest-right .qc-editor-header { flex-wrap: wrap; gap: 4px; }
-  .qc-suggest-right .qc-smgr-btn { height: 28px; padding: 0 8px; font-size: calc(10px * var(--fleet-font-scale,1)); }
+  .qc-suggest-editor { min-height: 0; gap: 6px; }
+  .qc-suggest-merge-all { height: 34px; font-size: calc(12px * var(--fleet-font-scale,1)); }
+  .qc-suggest-search-row { flex-wrap: wrap; }
+  .qc-suggest-search-row .qc-suggest-search { flex: 1 1 140px; }
+  .qc-suggest-search-row .qc-editor-commit { height: 36px; }
+  .qc-suggest-filter { height: 28px; padding: 0 9px; font-size: calc(11px * var(--fleet-font-scale,1)); }
+  .qc-suggest-del-unused { height: 28px; padding: 0 9px; font-size: calc(11px * var(--fleet-font-scale,1)); }
+  .qc-name-grid { grid-template-columns: 1fr; }
+  .qc-name-row { flex-wrap: wrap; row-gap: 4px; }
+  .qc-name-act { height: 28px; }
+  .qc-simple-row { min-height: 34px; line-height: 34px; }
   .qc-suggest-add-row { flex-wrap: wrap; }
   .qc-suggest-add-input { flex: 1; min-width: 0; }
 
@@ -1804,7 +1863,7 @@ html, body, #root {
 .fleet-app.fleet-theme-dark .entry-form-section .entry-field { --field-accent: var(--accent); --field-tint: var(--surface-soft); --field-line: var(--line); }
 .fleet-app.fleet-theme-dark .entry-form-section .entry-field:has(input[readonly]) { --field-accent: var(--ink-muted); --field-tint: var(--surface-soft); --field-line: var(--line); border-top-color: var(--line); color: var(--ink-muted); background: var(--surface-soft); }
 .fleet-app.fleet-theme-dark .entry-form-section .entry-field:has(input[readonly]) input[readonly] { border-color: var(--line); color: var(--ink); background: var(--surface); }
-.fleet-app.fleet-theme-dark .entry-section-title > span { border: 1px solid rgba(214,176,106,0.48); color: #1b1817; background: linear-gradient(145deg, #f3d49a, #d6b06a); }
+.fleet-app.fleet-theme-dark .entry-section-title > span { border: none; color: #fff; background: var(--section-accent, #3974a5); }
 .fleet-app.fleet-theme-dark .entry-cancel-button { border-color: var(--line); color: var(--ink); background: var(--surface); }
 .fleet-app.fleet-theme-dark .entry-clear-button { border-color: #84413d; color: #ffaaa3; background: #3b211f; }
 .fleet-app.fleet-theme-dark .entry-clear-button:hover { border-color: #bd5d55; color: #ffd0cc; background: #502522; }
@@ -1835,20 +1894,21 @@ html, body, #root {
 
 .fleet-entry-page .fleet-entry-modal { width: min(100%, 960px); }
 .fleet-entry-page.qc-cards-collapsed .fleet-entry-modal { overflow: hidden; display: flex; flex-direction: column; }
-.fleet-entry-page.qc-cards-collapsed .entry-form-header { flex: 0 0 auto; }
 .fleet-entry-page.qc-cards-collapsed .entry-form-body { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
 .fleet-entry-page.qc-cards-collapsed .entry-form-body > * { flex: 0 0 auto; }
 .fleet-entry-page.qc-cards-collapsed .entry-form-body > .qc-wrapper { flex: 1; min-height: 0; overflow: hidden; }
 .fleet-entry-page.qc-cards-collapsed .qc-wrapper { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .fleet-entry-page.qc-cards-collapsed .qc-footer { flex: 0 0 auto; }
-.fleet-entry-page .entry-form-header { min-height: 62px; padding: 8px 16px; }
-.fleet-entry-page .entry-form-header h2 { font-size: calc(18px * var(--fleet-font-scale, 1)); }
 .fleet-entry-page .entry-form-body { gap: 8px; padding: 10px 14px; }
 .fleet-entry-page .entry-form-section { padding: 10px; }
 .fleet-entry-page .entry-section-title { gap: 8px; padding-bottom: 7px; margin-bottom: 8px; }
 .fleet-entry-page .entry-section-title > span { width: 27px; height: 27px; border-radius: 6px; font-size: calc(10px * var(--fleet-font-scale, 1)); }
 .fleet-entry-page .entry-section-title h3 { font-size: calc(13px * var(--fleet-font-scale, 1)); }
 .fleet-entry-page .entry-section-title p { font-size: calc(9px * var(--fleet-font-scale, 1)); }
+/* عنوانا بيانات العهدة (01) والمصاريف (02) في الذكي/اليدوي: خط أزرق صغير تقيل + شارة زرقاء 22×18 + مساحة أقل */
+.fleet-entry-page .entry-section-title.qc-section-title { gap: 7px; padding-top: 0; padding-bottom: 4px; margin-top: 0; margin-bottom: 5px; border-bottom: 1px solid var(--section-line, #cbdce9); }
+.fleet-entry-page .entry-section-title.qc-section-title > span { width: 22px; height: 18px; flex: 0 0 22px; border-radius: 5px; font-size: calc(11px * var(--fleet-font-scale, 1)); font-weight: 800; }
+.fleet-entry-page .entry-section-title.qc-section-title h3 { font-size: calc(13.5px * var(--fleet-font-scale, 1)); font-weight: 800; }
 .fleet-entry-page .entry-form-grid { gap: 8px; }
 .fleet-entry-page .entry-field { padding: 6px; font-size: calc(10px * var(--fleet-font-scale, 1)); }
 .fleet-entry-page .entry-field-label,
@@ -2163,8 +2223,6 @@ html, body, #root {
   .fleet-entry-fields .fleet-input-row input, .fleet-entry-fields .fleet-input-row select { height: 39px; padding: 0 7px; font-size: calc(12px * var(--fleet-font-scale, 1)); }
   .fleet-entry-save { min-height: 0; height: calc(100% - 7px); margin-top: 7px; }
   .fleet-entry-modal { width: 100%; height: 100dvh; max-height: 100dvh; border: 0; border-radius: 0; }
-  .fleet-entry-page .entry-form-header { min-height: 56px; padding: 7px 11px; }
-  .fleet-entry-page .entry-form-header h2 { font-size: calc(16px * var(--fleet-font-scale, 1)); }
   .fleet-entry-page .entry-form-body { gap: 7px; padding: 8px; }
   .fleet-entry-page .entry-form-section { padding: 8px; }
   .fleet-entry-page .entry-section-title { padding-bottom: 6px; margin-bottom: 7px; }
@@ -2178,9 +2236,6 @@ html, body, #root {
   .entry-cancel-button, .entry-save-button { width: 100%; min-width: 0; }
   .fleet-entry-page { height: 100dvh; overflow: hidden; overscroll-behavior: none; }
   .fleet-entry-page .fleet-entry-modal { width: 100%; height: 100dvh; min-height: 0; }
-  .fleet-entry-page .entry-form-header { flex: 0 0 auto; min-height: 64px; padding: 10px 14px; }
-  .fleet-entry-page .entry-form-header h2 { font-size: calc(18px * var(--fleet-font-scale, 1)); }
-  .fleet-entry-page .entry-form-header .entry-page-back { min-height: 40px; }
   .fleet-entry-page .entry-form-body { flex: 1 1 auto; min-height: 0; gap: 10px; padding: 12px 10px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
   .fleet-entry-page .entry-form-section { padding: 12px; border-radius: 10px; }
   .fleet-entry-page .entry-section-title { gap: 10px; padding-bottom: 10px; margin-bottom: 10px; }
@@ -2849,9 +2904,6 @@ html, body, #root {
     border-radius: 0;
     box-shadow: none;
   }
-  .fleet-entry-page .entry-form-header { min-height: 54px; padding: 7px 16px; }
-  .fleet-entry-page .entry-form-header h2 { font-size: calc(19px * var(--fleet-font-scale, 1)); }
-  .fleet-entry-page .entry-form-header .entry-page-back { width: 38px; min-width: 38px; height: 38px; flex-basis: 38px; }
   .fleet-entry-page .entry-form-body { flex: 1 1 auto; align-content: start; gap: 8px; padding: 12px 18px; }
   .fleet-entry-page.qc-cards-collapsed { overflow: hidden; }
   .fleet-entry-page.qc-cards-collapsed .fleet-entry-modal { height: 100dvh; min-height: 0; max-height: 100dvh; overflow: hidden; display: flex; flex-direction: column; }
@@ -3311,7 +3363,6 @@ html, body, #root {
   /* 2) خانة الإدخال ارتفاع ثابت ~52px على كل المحررات: التاريخ والوقود والقراءة ورقم المستند والبحث */
   .qc-editor-input,
   .qc-date-input-row .qc-editor-input,
-  .qc-suggest-right .qc-editor-input,
   .qc-vehicle-select .qc-editor-input { height: 52px !important; min-height: 52px; flex: 0 0 auto !important; }
   .qc-editor-input--odometer { height: 52px !important; min-height: 52px; }
 
@@ -3357,7 +3408,6 @@ html, body, #root {
 
   /* 7) منع أي عنصر من تمدد الصف: الخانات جوه صفوف المحررات ما تاخدش ارتفاع الحاوية */
   .qc-suggest-editor { min-height: 0; flex: 0 0 auto; }
-  .qc-suggest-left { max-height: 110px; }
 
   /* =====================================================================
      بند 1: زر "تثبيت وانتقل" باين في محرر القراءة الحالية ورقم المستند
@@ -3518,7 +3568,7 @@ html, body, #root {
   .qc-smart-summary { width: 100%; flex: 0 0 auto; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; }
   .qc-smart-total-value { font-size: calc(18px * var(--fleet-font-scale,1)); }
   .qc-smart-count-value { font-size: calc(15px * var(--fleet-font-scale,1)); }
-  .qc-smart-done-btn { flex: 1 1 100%; width: 100%; margin-top: 0; height: 44px; }
+  .qc-smart-summary { padding: 6px 10px; gap: 4px; }
 
   /* شريط بيانات الحركة على التلفون: صفين 3 خانات */
   .qc-smart-strip { padding: 6px 8px; }
@@ -3890,3 +3940,1393 @@ input[type="text"].qc-strip-input { height: 48px; font-size: calc(17px * var(--f
   .qc-smart-dropdown { padding: 8px; gap: 6px; max-height: 260px; }
   .qc-smart-col { gap: 2px; }
 }
+
+/* ==========================================================================
+   شكل صفحة الإدخال الذكي (الوضع الذكي فقط) — كل القواعد محصورة في .qc-smart-mode
+   لا تمس الإدخال اليدوي ولا النموذج الكامل ولا الصيانة.
+   الهوية: بترولي ليلي #123B4F + دهبي #E8A33D + عاجي دافي #FDF9F0
+   ========================================================================== */
+
+/* 1) جسم الصفحة: شمبين دافي متدرج */
+.fleet-entry-page.qc-smart-mode {
+  background: linear-gradient(168deg, #f9f0de 0%, #f1e2c7 46%, #f7ecd9 100%);
+}
+.fleet-entry-page.qc-smart-mode .qc-wrapper {
+  padding: 6px 16px 4px;
+  gap: 6px;
+  background: transparent;
+}
+
+/* 1) شريط الأوضاع = هيدر الصفحة (موحّد في كل الأوضاع من القواعد الأساسية) */
+
+/* 2) عناوين الأقسام 01 / 02: أزرق ثابت في كل الثيمات + خط رفيع + شارة زرقاء 22×18 */
+.fleet-entry-page.qc-smart-mode .entry-section-title.qc-section-title {
+  position: relative;
+  --section-accent: #2563eb;
+  --section-line: #cbdce9;
+  gap: 7px;
+  padding-top: 0;
+  padding-bottom: 4px;
+  margin-top: 0;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--section-line, #cbdce9);
+}
+.fleet-entry-page.qc-smart-mode .entry-section-title.qc-section-title::after { content: none; }
+.fleet-entry-page.qc-smart-mode .entry-section-title.qc-section-title > span {
+  width: 22px;
+  height: 18px;
+  flex: 0 0 22px;
+  border: none;
+  border-radius: 5px;
+  background: var(--section-accent, #3974a5);
+  color: #fff;
+  font-size: calc(11px * var(--fleet-font-scale, 1));
+  font-weight: 500;
+  box-shadow: none;
+}
+.fleet-entry-page.qc-smart-mode .entry-section-title.qc-section-title h3 {
+  font-size: calc(13.5px * var(--fleet-font-scale, 1));
+  font-weight: 500;
+  color: var(--section-accent, #2563eb);
+  letter-spacing: 0;
+}
+
+/* 3) الست خانات: كروت عاجية فاتحة بحواف كبيرة وحد شمبين وظل ناعم */
+.fleet-entry-page.qc-smart-mode .qc-smart-strip {
+  padding: 8px;
+  margin-bottom: 2px;
+  border: 1px solid #e8d9bc;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #fdf9f0 0%, #f8efdd 100%);
+  box-shadow: 0 6px 18px rgba(122, 86, 36, .08);
+}
+.fleet-entry-page.qc-smart-mode .qc-strip-fields { gap: 8px; }
+.fleet-entry-page.qc-smart-mode .qc-strip-field {
+  gap: 4px;
+  padding: 6px 9px 6px;
+  border: 1.5px solid #e8d9bc;
+  border-radius: 18px;
+  background: #fffdf7;
+  box-shadow: 0 3px 10px rgba(122, 86, 36, .07);
+  transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+}
+/* الخانة اللي واقف عليها: حد دهبي ولمعة خفيفة */
+.fleet-entry-page.qc-smart-mode .qc-strip-field:focus-within {
+  border-color: #d9912b;
+  box-shadow: 0 0 0 3px rgba(232, 163, 61, .22), 0 6px 18px rgba(217, 145, 43, .18);
+}
+.fleet-entry-page.qc-smart-mode .qc-strip-field-label {
+  gap: 8px;
+  font-size: calc(19px * var(--fleet-font-scale, 1));
+  font-weight: 800;
+  color: #7d5714;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fleet-entry-page.qc-smart-mode .qc-strip-field-label svg {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  padding: 5px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: linear-gradient(160deg, #f8e6c6 0%, #eed3a5 100%);
+  color: #a8681a;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8);
+}
+.fleet-entry-page.qc-smart-mode .qc-strip-input,
+.fleet-entry-page.qc-smart-mode input.qc-strip-input,
+.fleet-entry-page.qc-smart-mode input[type="search"].qc-strip-input,
+.fleet-entry-page.qc-smart-mode input[type="text"].qc-strip-input {
+  height: 44px;
+  padding: 0 10px;
+  border: 1px solid #f3ebdb;
+  border-radius: 13px;
+  background: #fff;
+  font-size: calc(20px * var(--fleet-font-scale, 1)) !important;
+  font-weight: 800 !important;
+  color: #0e3244;
+}
+/* القيمة المكتوبة: كبيرة وواضحة (النص الباهت للفاضي) */
+.fleet-entry-page.qc-smart-mode input.qc-strip-input:not(:placeholder-shown) {
+  font-size: calc(27px * var(--fleet-font-scale, 1)) !important;
+}
+.fleet-entry-page.qc-smart-mode .qc-strip-input:focus {
+  border-color: #d9912b;
+  outline: 2px solid rgba(232, 163, 61, .25);
+}
+.fleet-entry-page.qc-smart-mode .qc-strip-input::placeholder {
+  font-size: calc(20px * var(--fleet-font-scale, 1));
+  font-weight: 800;
+  color: #bda98a;
+  opacity: 1;
+}
+/* خانة السيارة: النص كامل من غير قص */
+.fleet-entry-page.qc-smart-mode .qc-strip-field.qc-strip-vehicle-field input.qc-strip-input,
+.fleet-entry-page.qc-smart-mode .qc-strip-field.qc-strip-vehicle-field input[type="search"].qc-strip-input {
+  font-size: calc(17px * var(--fleet-font-scale, 1)) !important;
+  text-align: start;
+  text-overflow: clip;
+}
+.fleet-entry-page.qc-smart-mode .qc-strip-field.qc-strip-vehicle-field input.qc-strip-input::placeholder {
+  font-size: calc(15px * var(--fleet-font-scale, 1));
+  font-weight: 700;
+}
+/* أخطاء التاريخ تفضل باينة */
+.fleet-entry-page.qc-smart-mode .qc-strip-input--error,
+.fleet-entry-page.qc-smart-mode input.qc-strip-input--error {
+  border-color: #d32f2f;
+  background: #fff8f8;
+}
+.fleet-entry-page.qc-smart-mode .qc-strip-input--error:focus {
+  border-color: #d32f2f;
+  outline: 2px solid rgba(211, 47, 47, .2);
+}
+
+/* 4) قسم المصاريف: لوحة عاجية كبيرة بحواف وحد شمبين وظل ناعم */
+.fleet-entry-page.qc-smart-mode .qc-expense-panel {
+  padding: 4px 14px 8px;
+  border: 1px solid #e8d9bc;
+  border-radius: 26px;
+  background: linear-gradient(180deg, #fdf9f1 0%, #f7eedd 100%);
+  box-shadow: 0 10px 26px rgba(122, 86, 36, .1);
+}
+.fleet-entry-page.qc-smart-mode .qc-smart-body { gap: 4px; flex: 1 1 auto; min-height: 0; overflow: visible; }
+
+/* ===== الصفحة مقفولة على قد الشاشة: مفيش تمرير خارجي ظاهر (يمين/شمال) =====
+   الأساس (تلفون/شاشات قصيرة): تمرير واحد بس للصفحة + تمرير داخلي لقائمة البنود.
+   الكمبيوتر: السلسلة بتتقفل على 100dvh والتمرير الوحيد جوه قائمة البنود (القواعد تحت في @media min-width). */
+.fleet-entry-page.qc-smart-mode {
+  align-items: flex-start;
+  height: auto;
+  min-height: 100dvh;
+  max-height: none;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.fleet-entry-page.qc-smart-mode .fleet-entry-modal {
+  display: flex;
+  flex-direction: column;
+  height: auto;
+  min-height: 100dvh;
+  max-height: none;
+  overflow: visible;
+}
+.fleet-entry-page.qc-smart-mode .entry-form-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: visible;
+}
+.fleet-entry-page.qc-smart-mode .entry-form-body > .qc-wrapper {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: visible;
+}
+.fleet-entry-page.qc-smart-mode .qc-wrapper.qc-cards-collapsed,
+.fleet-entry-page.qc-smart-mode .qc-wrapper {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: visible;
+}
+.fleet-entry-page.qc-smart-mode .qc-expense-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: visible;
+}
+/* قائمة البنود: هي التمرير الوحيد، وبارتفاع أقصى مضغوط عشان ما تطولش الصفحة */
+.fleet-entry-page.qc-smart-mode .qc-smart-list-area { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+.fleet-entry-page.qc-smart-mode .qc-smart-list { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+.fleet-entry-page.qc-smart-mode .qc-smart-rows { flex: 1 1 auto; min-height: 0; max-height: min(38vh, 320px); overflow-y: auto; overscroll-behavior: contain; }
+.fleet-entry-page.qc-smart-mode .qc-smart-summary { flex: 0 0 auto; overflow: visible; }
+/* على الكمبيوتر: البنود تاخد كل باقي العرض والملخص عرض ثابت على جنب الشمال */
+@media (min-width: 769px) {
+  .fleet-entry-page.qc-smart-mode .qc-smart-list-area { flex-direction: row; align-items: flex-start; width: 100%; }
+  .fleet-entry-page.qc-smart-mode .qc-smart-list-area > .qc-smart-list { flex: 1 1 auto; }
+  .fleet-entry-page.qc-smart-mode .qc-smart-summary { flex: 0 0 190px; align-self: flex-start; }
+}
+
+/* 4) صف الإدخال: المبلغ 32 تقيل + بحث نوع كبير + زرار إضافة دهبي متدرج */
+.fleet-entry-page.qc-smart-mode .qc-smart-input-row { gap: 12px; }
+.fleet-entry-page.qc-smart-mode .qc-smart-amount-wrap { flex: 0 0 260px; }
+.fleet-entry-page.qc-smart-mode .qc-smart-amount {
+  height: 44px;
+  border: 1px solid #e8d9bc;
+  border-radius: 12px;
+  background: #fff;
+  font-size: calc(24px * var(--fleet-font-scale, 1)) !important;
+  font-weight: 800 !important;
+  color: #0e3244;
+}
+.fleet-entry-page.qc-smart-mode .qc-smart-amount::placeholder {
+  font-size: calc(17px * var(--fleet-font-scale, 1));
+  font-weight: 700;
+  color: #bda98a;
+}
+.fleet-entry-page.qc-smart-mode .qc-smart-amount:focus {
+  border-color: #d9912b;
+  outline: 2px solid rgba(232, 163, 61, .25);
+}
+.fleet-entry-page.qc-smart-mode .qc-smart-amount.has-error {
+  border-color: #c0392b;
+  outline: 2px solid rgba(192, 57, 43, .22);
+}
+.fleet-entry-page.qc-smart-mode .qc-smart-type-box {
+  height: 44px;
+  gap: 8px;
+  padding: 0 10px;
+  border: 1px solid #f0e6d4;
+  border-radius: 12px;
+  background: #fff;
+}
+.fleet-entry-page.qc-smart-mode .qc-smart-type-box:focus-within,
+.fleet-entry-page.qc-smart-mode .qc-smart-type-box.is-open {
+  border-color: #d9912b;
+  outline: 2px solid rgba(232, 163, 61, .22);
+}
+.fleet-entry-page.qc-smart-mode .qc-smart-type-box.has-error {
+  border-color: #c0392b;
+  outline: 2px solid rgba(192, 57, 43, .22);
+}
+.fleet-entry-page.qc-smart-mode .qc-smart-search-icon {
+  width: 26px;
+  height: 26px;
+  padding: 5px;
+  background: linear-gradient(160deg, #f8e6c6 0%, #eed3a5 100%);
+  color: #a8681a;
+}
+.fleet-entry-page.qc-smart-mode .qc-smart-type-input {
+  border: 0;
+  box-shadow: none;
+  font-size: calc(15px * var(--fleet-font-scale, 1)) !important;
+  font-weight: 700 !important;
+  color: #0e3244;
+}
+.fleet-entry-page.qc-smart-mode .qc-smart-type-input::placeholder {
+  font-size: calc(15px * var(--fleet-font-scale, 1));
+  font-weight: 600;
+  color: #bda98a;
+  opacity: 1;
+}
+.fleet-entry-page.qc-smart-mode .qc-smart-type-arrow { width: 26px; height: 26px; }
+.fleet-entry-page.qc-smart-mode .qc-smart-add-btn {
+  flex: 0 0 150px;
+  height: 44px;
+  align-self: center;
+  border: 1px solid #f2c886;
+  border-radius: 12px;
+  color: #3b2404;
+  background: linear-gradient(180deg, #f7cd7d 0%, #e39a2a 55%, #cb7a11 100%);
+  font-size: calc(16px * var(--fleet-font-scale, 1));
+  font-weight: 800;
+  box-shadow: 0 5px 14px rgba(217, 145, 43, .38), inset 0 1px 0 rgba(255, 255, 255, .6);
+}
+.fleet-entry-page.qc-smart-mode .qc-smart-add-btn:hover:not(:disabled) { filter: brightness(1.04); }
+/* مقفول: شمبين باهت */
+.fleet-entry-page.qc-smart-mode .qc-smart-add-btn:disabled {
+  opacity: 1;
+  border-color: #e6d8bf;
+  color: #a8977b;
+  background: linear-gradient(180deg, #f3ead9 0%, #e8dcc6 100%);
+  box-shadow: none;
+}
+
+/* 4) حالة «لا توجد مصاريف»: أيقونة ونص هادي */
+.fleet-entry-page.qc-smart-mode .qc-expense-empty {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border: 1px dashed #e2d3b6;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #fdf9f0 0%, #f7eedd 100%);
+  color: #a8977b;
+  font-size: calc(18px * var(--fleet-font-scale, 1));
+  font-weight: 800;
+}
+.fleet-entry-page.qc-smart-mode .qc-expense-empty svg { width: 26px; height: 26px; color: #cbb68f; }
+
+/* 5) قائمة البنود */
+.fleet-entry-page.qc-smart-mode .qc-smart-list-area { gap: 12px; }
+/* فاضية: تبقى قصيرة على قد المحتوى، وتكبر لما يبقى فيه بنود */
+.fleet-entry-page.qc-smart-mode .qc-smart-list-area.is-empty { flex: 0 0 auto; }
+.fleet-entry-page.qc-smart-mode .qc-smart-list-area.is-empty > .qc-smart-list { flex: 0 0 auto; }
+.fleet-entry-page.qc-smart-mode .qc-smart-list-area.is-empty .qc-smart-rows { overflow: visible; }
+/* على الكمبيوتر: حالة «لا توجد مصاريف» تتمدد مع كارت البنود وتاخد باقي العرض */
+@media (min-width: 769px) {
+  .fleet-entry-page.qc-smart-mode .qc-smart-list-area.is-empty { flex: 1 1 auto; }
+  .fleet-entry-page.qc-smart-mode .qc-smart-list-area.is-empty > .qc-smart-list { flex: 1 1 auto; }
+}
+.fleet-entry-page.qc-smart-mode .qc-smart-list {
+  padding: 10px;
+  border: 1px solid #efe3cc;
+  border-radius: 20px;
+  background: #fffdf7;
+  box-shadow: 0 4px 14px rgba(122, 86, 36, .06);
+}
+.fleet-entry-page.qc-smart-mode .qc-smart-list-title {
+  padding-bottom: 6px;
+  border-bottom: 1.5px solid #eadfc8;
+  font-size: calc(18px * var(--fleet-font-scale, 1));
+  font-weight: 900;
+  color: #7d5714;
+}
+.fleet-entry-page.qc-smart-mode .qc-smart-rows { gap: 6px; padding-top: 8px; }
+.fleet-entry-page.qc-smart-mode .qc-smart-row { padding: 10px 12px; border-radius: 14px; }
+.fleet-entry-page.qc-smart-mode .qc-smart-row-icon { width: 30px; height: 30px; }
+.fleet-entry-page.qc-smart-mode .qc-smart-row-label { font-size: calc(18px * var(--fleet-font-scale, 1)); font-weight: 800; }
+.fleet-entry-page.qc-smart-mode .qc-smart-row-amt { font-size: calc(20px * var(--fleet-font-scale, 1)); font-weight: 900; color: #0e3244; }
+.fleet-entry-page.qc-smart-mode .qc-smart-row-del { width: 32px; height: 32px; }
+/* كثافة البنود: 5–8 صفوف تصغر سنة (ارتفاع/خط/حشو) من غير ما الصفحة تطول */
+.fleet-entry-page.qc-smart-mode .qc-smart-list-area.is-density-mid .qc-smart-rows { gap: 4px; padding-top: 6px; }
+.fleet-entry-page.qc-smart-mode .qc-smart-list-area.is-density-mid .qc-smart-row { padding: 7px 10px; border-radius: 12px; }
+.fleet-entry-page.qc-smart-mode .qc-smart-list-area.is-density-mid .qc-smart-row-icon { width: 26px; height: 26px; }
+.fleet-entry-page.qc-smart-mode .qc-smart-list-area.is-density-mid .qc-smart-row-label { font-size: calc(15px * var(--fleet-font-scale, 1)); font-weight: 800; }
+.fleet-entry-page.qc-smart-mode .qc-smart-list-area.is-density-mid .qc-smart-row-amt { font-size: calc(16px * var(--fleet-font-scale, 1)); font-weight: 900; }
+.fleet-entry-page.qc-smart-mode .qc-smart-list-area.is-density-mid .qc-smart-row-del { width: 28px; height: 28px; }
+/* 9 صفوف وطالع: تصغير أكبر (صف ≈28 وخط 13) + أيقونة صغيرة + ارتفاع أقصى مضغوط مع تمرير داخلي لمنطقة البنود */
+.fleet-entry-page.qc-smart-mode .qc-smart-list-area.is-density-high .qc-smart-list { min-height: 0; }
+.fleet-entry-page.qc-smart-mode .qc-smart-list-area.is-density-high .qc-smart-rows { gap: 3px; padding-top: 4px; padding-bottom: 2px; max-height: min(32vh, 280px); overflow-y: auto; }
+.fleet-entry-page.qc-smart-mode .qc-smart-list-area.is-density-high .qc-smart-row { min-height: 28px; padding: 3px 8px; border-radius: 10px; }
+.fleet-entry-page.qc-smart-mode .qc-smart-list-area.is-density-high .qc-smart-row-icon { width: 20px; height: 20px; }
+.fleet-entry-page.qc-smart-mode .qc-smart-list-area.is-density-high .qc-smart-row-icon svg { width: 11px; height: 11px; }
+.fleet-entry-page.qc-smart-mode .qc-smart-list-area.is-density-high .qc-smart-row-label { font-size: calc(13px * var(--fleet-font-scale, 1)); font-weight: 800; }
+.fleet-entry-page.qc-smart-mode .qc-smart-list-area.is-density-high .qc-smart-row-amt { font-size: calc(13px * var(--fleet-font-scale, 1)); font-weight: 900; }
+.fleet-entry-page.qc-smart-mode .qc-smart-list-area.is-density-high .qc-smart-row-del { width: 22px; height: 22px; }
+.fleet-entry-page.qc-smart-mode .qc-smart-list-area.is-density-high .qc-smart-row-del svg { width: 11px; height: 11px; }
+
+/* 5) ملخص المصاريف: لوحة شمبين متدرجة مضغوطة (إجمالي بترولي ودهبي) */
+.fleet-entry-page.qc-smart-mode .qc-smart-summary {
+  width: 178px;
+  gap: 3px;
+  padding: 8px 10px 7px;
+  border: 1px solid #e8d9bc;
+  border-radius: 14px;
+  background: linear-gradient(165deg, #fbeed3 0%, #f2ddb4 100%);
+  box-shadow: 0 6px 16px rgba(122, 86, 36, .12);
+}
+.fleet-entry-page.qc-smart-mode .qc-smart-total-label,
+.fleet-entry-page.qc-smart-mode .qc-smart-count-label {
+  font-size: calc(13px * var(--fleet-font-scale, 1));
+  font-weight: 800;
+  color: #8a6a20;
+}
+.fleet-entry-page.qc-smart-mode .qc-smart-total-value {
+  font-size: calc(30px * var(--fleet-font-scale, 1));
+  font-weight: 900;
+  line-height: 1.05;
+  background: linear-gradient(135deg, #0e3244 0%, #1b5a72 45%, #c98a20 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.fleet-entry-page.qc-smart-mode .qc-smart-count-value { font-size: calc(18px * var(--fleet-font-scale, 1)); font-weight: 900; color: #a8681a; }
+.fleet-entry-page.qc-smart-mode .qc-smart-fuel-row { padding-top: 3px; font-size: calc(13px * var(--fleet-font-scale, 1)); font-weight: 800; }
+
+/* 6) الشريط اللي تحت: عاجي زجاجي عائم بحواف كبيرة وظل */
+.fleet-entry-page.qc-smart-mode .qc-footer {
+  margin: 4px 14px 8px;
+  padding: 8px 14px;
+  gap: 8px;
+  border: 1px solid rgba(232, 217, 188, .9);
+  border-radius: 20px;
+  background: rgba(253, 249, 240, .86);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 10px 26px rgba(122, 86, 36, .16);
+}
+.fleet-entry-page.qc-smart-mode .qc-total-badge {
+  height: 48px;
+  gap: 10px;
+  padding: 0 18px;
+  border: 1px solid #d9912b;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #123B4F 0%, #0b2b3c 100%);
+  box-shadow: 0 6px 16px rgba(11, 43, 60, .32);
+}
+.fleet-entry-page.qc-smart-mode .qc-total-badge-label {
+  font-size: calc(16px * var(--fleet-font-scale, 1));
+  font-weight: 800;
+  color: rgba(255, 255, 255, .8);
+}
+.fleet-entry-page.qc-smart-mode .qc-total-badge-value {
+  min-width: 2ch;
+  font-size: calc(30px * var(--fleet-font-scale, 1));
+  font-weight: 900;
+  color: #f7d79b;
+  text-align: center;
+}
+.fleet-entry-page.qc-smart-mode .qc-footer .entry-cancel-button {
+  height: 48px;
+  padding: 0 18px;
+  border: 1.5px solid #e0d0b8;
+  border-radius: 14px;
+  background: #fffdf7;
+  color: #6b5b3e;
+  font-size: calc(16px * var(--fleet-font-scale, 1));
+  font-weight: 800;
+}
+.fleet-entry-page.qc-smart-mode .qc-footer .entry-clear-button {
+  height: 48px;
+  min-height: 48px;
+  padding: 0 20px;
+  border: 1.5px solid #d9912b;
+  border-radius: 14px;
+  background: #fff8ec;
+  color: #a8681a;
+  font-size: calc(16px * var(--fleet-font-scale, 1));
+  font-weight: 800;
+}
+.fleet-entry-page.qc-smart-mode .qc-footer .entry-clear-button:hover {
+  border-color: #c76a15;
+  background: #fde8d0;
+  color: #8a4a0c;
+}
+.fleet-entry-page.qc-smart-mode .qc-save-btn {
+  height: 50px;
+  padding: 0 34px;
+  border: 1px solid #f2c886;
+  border-radius: 16px;
+  color: #3b2404;
+  background: linear-gradient(180deg, #f7cd7d 0%, #e39a2a 55%, #cb7a11 100%);
+  font-size: calc(18px * var(--fleet-font-scale, 1));
+  font-weight: 900;
+  box-shadow: 0 6px 16px rgba(217, 145, 43, .4), inset 0 1px 0 rgba(255, 255, 255, .6);
+}
+
+/* 8) على التلفون: نفس الشكل من غير قص ولا زحمة، والشريط اللي تحت ما يغطيش آخر الصفحة */
+@media (max-width: 768px) {
+  .fleet-entry-page.qc-smart-mode .qc-wrapper { padding: 10px 10px 6px; }
+  .fleet-entry-page.qc-smart-mode .qc-expense-panel { padding: 6px 10px 10px; border-radius: 20px; }
+  .fleet-entry-page.qc-smart-mode .entry-section-title.qc-section-title { gap: 7px; padding-top: 0; padding-bottom: 3px; margin-top: 0; margin-bottom: 4px; }
+  .fleet-entry-page.qc-smart-mode .entry-section-title.qc-section-title > span { width: 22px; height: 18px; border-radius: 5px; font-size: calc(11px * var(--fleet-font-scale, 1)); }
+  .fleet-entry-page.qc-smart-mode .entry-section-title.qc-section-title h3 { font-size: calc(13px * var(--fleet-font-scale, 1)); }
+  .fleet-entry-page.qc-smart-mode .qc-smart-strip { padding: 8px; border-radius: 18px; }
+  .fleet-entry-page.qc-smart-mode .qc-strip-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .fleet-entry-page.qc-smart-mode .qc-strip-field { padding: 6px; border-radius: 15px; }
+  .fleet-entry-page.qc-smart-mode .qc-strip-field-label { gap: 6px; font-size: calc(15px * var(--fleet-font-scale, 1)); }
+  .fleet-entry-page.qc-smart-mode .qc-strip-field-label svg { width: 22px; height: 22px; padding: 5px; }
+  .fleet-entry-page.qc-smart-mode .qc-strip-input,
+  .fleet-entry-page.qc-smart-mode input.qc-strip-input { height: 42px; font-size: calc(17px * var(--fleet-font-scale, 1)) !important; }
+  .fleet-entry-page.qc-smart-mode input.qc-strip-input:not(:placeholder-shown) { font-size: calc(23px * var(--fleet-font-scale, 1)) !important; }
+  .fleet-entry-page.qc-smart-mode .qc-strip-input::placeholder { font-size: calc(16px * var(--fleet-font-scale, 1)); }
+  .fleet-entry-page.qc-smart-mode .qc-strip-field.qc-strip-vehicle-field input.qc-strip-input,
+  .fleet-entry-page.qc-smart-mode .qc-strip-field.qc-strip-vehicle-field input[type="search"].qc-strip-input { font-size: calc(15px * var(--fleet-font-scale, 1)) !important; }
+  .fleet-entry-page.qc-smart-mode .qc-strip-field.qc-strip-vehicle-field input.qc-strip-input::placeholder { font-size: calc(13px * var(--fleet-font-scale, 1)); }
+  /* صف الإدخال على التلفون: عمودي من غير فراغ زايد */
+  .fleet-entry-page.qc-smart-mode .qc-smart-amount-wrap { flex: 0 0 auto; }
+  .fleet-entry-page.qc-smart-mode .qc-smart-type-wrap { flex: 0 0 auto; }
+  .fleet-entry-page.qc-smart-mode .qc-smart-amount { height: 54px; font-size: calc(28px * var(--fleet-font-scale, 1)) !important; }
+  .fleet-entry-page.qc-smart-mode .qc-smart-type-box { height: 54px; }
+  .fleet-entry-page.qc-smart-mode .qc-smart-type-input,
+  .fleet-entry-page.qc-smart-mode .qc-smart-type-input::placeholder { font-size: calc(18px * var(--fleet-font-scale, 1)) !important; }
+  .fleet-entry-page.qc-smart-mode .qc-smart-add-btn { flex: 1 1 auto; align-self: stretch; height: 54px; font-size: calc(17px * var(--fleet-font-scale, 1)); }
+  .fleet-entry-page.qc-smart-mode .qc-smart-list { padding: 8px; border-radius: 16px; }
+  .fleet-entry-page.qc-smart-mode .qc-smart-row-label { font-size: calc(16px * var(--fleet-font-scale, 1)); }
+  .fleet-entry-page.qc-smart-mode .qc-smart-row-amt { font-size: calc(17px * var(--fleet-font-scale, 1)); }
+  .fleet-entry-page.qc-smart-mode .qc-smart-summary { width: 100%; padding: 8px 10px; border-radius: 16px; }
+  .fleet-entry-page.qc-smart-mode .qc-smart-total-value { font-size: calc(34px * var(--fleet-font-scale, 1)); }
+  .fleet-entry-page.qc-smart-mode .qc-expense-empty { padding: 10px 12px; font-size: calc(16px * var(--fleet-font-scale, 1)); }
+  .fleet-entry-page.qc-smart-mode .qc-footer {
+    margin: 6px 10px 10px;
+    padding: 8px 12px;
+    gap: 8px;
+    border-radius: 18px;
+    flex-wrap: wrap;
+  }
+  .fleet-entry-page.qc-smart-mode .qc-total-badge { height: 48px; padding: 0 14px; }
+  .fleet-entry-page.qc-smart-mode .qc-total-badge-value { font-size: calc(24px * var(--fleet-font-scale, 1)); }
+  .fleet-entry-page.qc-smart-mode .qc-footer .entry-cancel-button,
+  .fleet-entry-page.qc-smart-mode .qc-footer .entry-clear-button { height: 44px; padding: 0 14px; font-size: calc(14px * var(--fleet-font-scale, 1)); }
+  .fleet-entry-page.qc-smart-mode .qc-save-btn { flex: 1 1 auto; height: 48px; padding: 0 22px; font-size: calc(16px * var(--fleet-font-scale, 1)); }
+}
+
+/* ===== على الكمبيوتر (شاشة عادية): الصفحة كلها تظهر في شاشة واحدة =====
+   سلسلة flex مقفولة على 100dvh مع min-height:0 — لا تمرير خارجي (يمين ولا شمال) ولا قص،
+   والتمرير الوحيد جوه قائمة البنود المضافة لما تكتر. على الشاشات القصيرة الأقل من 560px نرجع للتمرير الطبيعي. */
+@media (min-width: 769px) and (min-height: 560px) {
+  .fleet-entry-page.qc-smart-mode {
+    align-items: stretch;
+    height: 100dvh;
+    min-height: 0;
+    max-height: 100dvh;
+    overflow: hidden;
+  }
+  .fleet-entry-page.qc-smart-mode .fleet-entry-modal {
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 auto;
+    height: 100%;
+    min-height: 0;
+    max-height: 100dvh;
+    overflow: hidden;
+  }
+  .fleet-entry-page.qc-smart-mode .qc-wrapper,
+  .fleet-entry-page.qc-smart-mode .qc-wrapper.qc-cards-collapsed {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .fleet-entry-page.qc-smart-mode .qc-collapsible-top { flex: 0 0 auto; }
+  .fleet-entry-page.qc-smart-mode .qc-expense-panel { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+  .fleet-entry-page.qc-smart-mode .qc-smart-body { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+  /* أجزاء الجسم الثابتة (العنوان/الشريط/صف الإدخال/كارت الوقود) ما تنضغطش ولا تتقص */
+  .fleet-entry-page.qc-smart-mode .qc-smart-body > .entry-section-title,
+  .fleet-entry-page.qc-smart-mode .qc-smart-strip,
+  .fleet-entry-page.qc-smart-mode .qc-smart-input-row,
+  .fleet-entry-page.qc-smart-mode .qc-smart-fuel-card { flex: 0 0 auto; }
+  .fleet-entry-page.qc-smart-mode .qc-smart-list-area {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+    flex-direction: row;
+    align-items: flex-start;
+    width: 100%;
+  }
+  .fleet-entry-page.qc-smart-mode .qc-smart-list-area > .qc-smart-list { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+  .fleet-entry-page.qc-smart-mode .qc-smart-rows { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .fleet-entry-page.qc-smart-mode .qc-smart-summary { flex: 0 0 178px; align-self: flex-start; overflow: visible; }
+  .fleet-entry-page.qc-smart-mode .qc-footer { flex: 0 0 auto; }
+}
+
+/* ==========================================================================
+   الوضع الداكن — توحيد أوضاع تسجيل التعبئة الأربعة (ذكي / يدوي / نموذج كامل / صيانة)
+   كل القواعد محصورة في .fleet-app.fleet-theme-dark، فلا تتأثر الأوضاع الدافئ
+   (emerald-light) والبرتقالي (warm-luxury) ولا الفاتح. والنموذج الكامل مُستثنى
+   (القواعد تخص .qc-* و.maintenance-inline فقط، مش .entry-form-section).
+   اللوحة: بترولي ليلي #0b1620 + زجاج غامق بحدود دهبي رفيعة + نصوص عاجية.
+   ========================================================================== */
+
+/* ---------- (1) الإدخال الذكي: خلفية بترولي ليلي ---------- */
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode {
+  background: linear-gradient(168deg, #0c1a24 0%, #08121a 46%, #0b1a26 100%);
+}
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .fleet-entry-modal { background: transparent; }
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-wrapper { background: transparent; }
+
+/* عناوين الأقسام 01 / 02: أزرق ثابت في كل الثيمات */
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .entry-section-title.qc-section-title {
+  --section-accent: #60a5fa;
+  --section-line: rgba(96, 165, 250, .3);
+}
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-section-opt,
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-strip-opt { color: rgba(168, 205, 224, .8); }
+
+/* لوحة بيانات العهدة: زجاج غامق بحد دهبي رفيع */
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-smart-strip {
+  border: 1px solid rgba(251, 191, 36, .3);
+  background: linear-gradient(180deg, rgba(24, 42, 54, .78) 0%, rgba(12, 25, 34, .84) 100%);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .4);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-strip-field {
+  border: 1.5px solid rgba(251, 191, 36, .16);
+  background: rgba(6, 15, 22, .62);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, .32);
+}
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-strip-field:focus-within {
+  border-color: #fbbf24;
+  box-shadow: 0 0 0 3px rgba(251, 191, 36, .22), 0 6px 18px rgba(0, 0, 0, .4);
+}
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-strip-field-label { color: #e7d6a8; }
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-strip-field-label svg {
+  background: linear-gradient(160deg, rgba(251, 191, 36, .3) 0%, rgba(232, 163, 61, .16) 100%);
+  color: #f7d79b;
+  box-shadow: none;
+}
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-strip-input,
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode input.qc-strip-input,
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode input[type="search"].qc-strip-input,
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode input[type="text"].qc-strip-input {
+  border: 1px solid rgba(251, 191, 36, .22);
+  background: rgba(4, 12, 18, .85);
+  color: #f6f2e9;
+}
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-strip-input::placeholder { color: #8aa0af; }
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-strip-input:focus {
+  border-color: #fbbf24;
+  outline: 2px solid rgba(251, 191, 36, .26);
+}
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-strip-input--error,
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode input.qc-strip-input--error {
+  border-color: #e05252;
+  background: rgba(60, 16, 16, .6);
+}
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-strip-drop {
+  border: 1.5px solid rgba(251, 191, 36, .3);
+  background: #0e1c26;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .5);
+}
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-strip-drop-item { color: #eef3f6; }
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-strip-drop-item:hover { background: rgba(251, 191, 36, .12); }
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-strip-date-error {
+  border-color: rgba(224, 82, 82, .5);
+  background: rgba(60, 16, 16, .85);
+  color: #ffb4ae;
+}
+
+/* لوحة المصاريف: زجاج غامق بحد دهبي رفيع */
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-expense-panel {
+  border: 1px solid rgba(251, 191, 36, .3);
+  background: linear-gradient(180deg, rgba(24, 42, 54, .78) 0%, rgba(12, 25, 34, .86) 100%);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, .45);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* صف الإدخال: المبلغ + بحث نوع المصروف غامقين بنص عاجي */
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-smart-amount {
+  border: 1.5px solid rgba(251, 191, 36, .26);
+  background: rgba(4, 12, 18, .85);
+  color: #f6f2e9;
+}
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-smart-amount::placeholder { color: #8aa0af; }
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-smart-amount:focus { border-color: #fbbf24; outline: 2px solid rgba(251, 191, 36, .26); }
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-smart-type-box {
+  border: 1px solid rgba(251, 191, 36, .22);
+  background: rgba(4, 12, 18, .85);
+}
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-smart-type-box:focus-within,
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-smart-type-box.is-open { border-color: #fbbf24; outline: 2px solid rgba(251, 191, 36, .24); }
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-smart-type-input { color: #f6f2e9; }
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-smart-type-input::placeholder { color: #8aa0af; }
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-smart-search-icon {
+  background: linear-gradient(160deg, rgba(251, 191, 36, .3) 0%, rgba(232, 163, 61, .16) 100%);
+  color: #f7d79b;
+}
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-smart-type-arrow { background: rgba(251, 191, 36, .16); color: #f7d79b; }
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-smart-type-sel-name { color: #f6f2e9; }
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-smart-type-sel-clear { background: rgba(255, 255, 255, .12); color: #f7d79b; }
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-smart-type-sel-clear:hover { background: rgba(255, 255, 255, .2); }
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-smart-dropdown {
+  border: 1.5px solid rgba(251, 191, 36, .3);
+  background: #0e1c26;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .5);
+}
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-smart-option { background: rgba(255, 255, 255, .05); color: #eef3f6; }
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-smart-option:hover { background: color-mix(in srgb, var(--exp-color, #fbbf24) 24%, #0e1c26); }
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-smart-option.is-highlighted,
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-smart-option.is-selected { background: color-mix(in srgb, var(--exp-color, #fbbf24) 30%, #0e1c26); }
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-smart-option-short { color: #f6f2e9; }
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-smart-empty { color: #9fb0bd; }
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-smart-other-input {
+  border: 1.5px solid rgba(251, 191, 36, .26);
+  background: rgba(4, 12, 18, .85);
+  color: #f6f2e9;
+}
+
+/* قائمة البنود: صفوف غامقة ملونة خفيف ونصها واضح */
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-smart-list {
+  border: 1px solid rgba(251, 191, 36, .2);
+  background: rgba(8, 18, 26, .62);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .34);
+}
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-smart-list-title { border-bottom: 1.5px solid rgba(251, 191, 36, .26); color: #f7d79b; }
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-smart-row {
+  background: color-mix(in srgb, var(--exp-color, #fbbf24) 18%, rgba(8, 18, 26, .92));
+  border: 1px solid color-mix(in srgb, var(--exp-color, #fbbf24) 42%, rgba(255, 255, 255, .06));
+}
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-smart-row-icon {
+  background: color-mix(in srgb, var(--exp-color, #fbbf24) 34%, #0b1620);
+  color: #fff;
+}
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-smart-row-label { color: #eef3f6; }
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-smart-row-amt { color: #f6f2e9; }
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-smart-row-del { background: rgba(192, 57, 43, .26); color: #ffb4ae; }
+
+/* حالة «لا توجد مصاريف» */
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-expense-empty {
+  border: 1px dashed rgba(251, 191, 36, .28);
+  background: rgba(8, 18, 26, .5);
+  color: #9fb0bd;
+}
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-expense-empty svg { color: #b99a5e; }
+
+/* كارت مصروف الوقود في الذكي */
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-smart-fuel-card {
+  background: rgba(46, 125, 50, .18);
+  border: 1.5px solid rgba(76, 175, 80, .5);
+}
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-smart-fuel-card.is-editing {
+  background: rgba(255, 152, 0, .16);
+  border-color: rgba(255, 152, 0, .6);
+}
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-smart-fuel-card-label,
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-smart-fuel-card-amt { color: #b6e6b8; }
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-smart-fuel-card.is-editing .qc-smart-fuel-card-label,
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-smart-fuel-card.is-editing .qc-smart-fuel-card-amt { color: #ffcc80; }
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-smart-fuel-card-icon { color: #8bd48f; }
+
+/* ملخص المصاريف: غامق دهبي */
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-smart-summary {
+  border: 1px solid rgba(251, 191, 36, .42);
+  background: linear-gradient(165deg, #2b2410 0%, #1b1709 100%);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, .42);
+}
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-smart-total-label,
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-smart-count-label { color: #d8b96a; }
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-smart-total-value {
+  background: linear-gradient(135deg, #ffe9b0 0%, #fbbf24 48%, #e0a33a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-smart-count-value { color: #f7d79b; }
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-smart-fuel-row { border-top-color: rgba(251, 191, 36, .22); color: #f7d79b; }
+
+/* الشريط اللي تحت: غامق + حفظ الحركة دهبي */
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-footer {
+  border: 1px solid rgba(251, 191, 36, .28);
+  background: rgba(11, 22, 31, .9);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .5);
+}
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-total-badge {
+  border: 1px solid rgba(251, 191, 36, .5);
+  background: linear-gradient(180deg, #10242f 0%, #0a171f 100%);
+}
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-total-badge-label { color: rgba(255, 255, 255, .78); }
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-total-badge-value { color: #f7d79b; }
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-footer .entry-cancel-button {
+  border: 1.5px solid rgba(251, 191, 36, .26);
+  background: rgba(255, 255, 255, .06);
+  color: #e6dfd2;
+}
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-footer .entry-clear-button {
+  border: 1.5px solid rgba(251, 191, 36, .5);
+  background: rgba(251, 191, 36, .1);
+  color: #f7d79b;
+}
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-footer .entry-clear-button:hover {
+  border-color: #fbbf24;
+  background: rgba(251, 191, 36, .2);
+  color: #ffe9b0;
+}
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-save-btn { color: #241a02; }
+
+/* ---------- (2) الإدخال اليدوي: لوحة وخلفية غامقة موحّدة ---------- */
+/* نفس البترولي الليلي للصفحة والمودال واللوحة — مفيش فراغ غامق منفصل تحت الكروت.
+   :has(.qc-wrapper) بيستثني النموذج الكامل، و:not(.qc-smart-mode) بيستثني الذكي. */
+.fleet-app.fleet-theme-dark .fleet-entry-page:not(.qc-smart-mode):has(.qc-wrapper),
+.fleet-app.fleet-theme-dark .fleet-entry-page:not(.qc-smart-mode):has(.qc-wrapper) .fleet-entry-modal { background: #0b1620; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-wrapper { background: #0b1620; }
+
+/* عنوان «بيانات العهدة» واضح */
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-section-title h3 { color: #f7d79b; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-section-title.entry-section-title { border-color: rgba(251, 191, 36, .3); }
+
+/* كروت الاختيار: غامقة ونصوصها عاجية والأيقونات البرتقالية زي ما هي */
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-card {
+  border: 1.5px solid rgba(251, 191, 36, .2);
+  background: rgba(255, 255, 255, .05);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, .32);
+}
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-card:hover { border-color: rgba(251, 191, 36, .5); box-shadow: 0 5px 16px rgba(0, 0, 0, .42); }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-card--active { border-color: #fbbf24; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-card--locked:hover { border-color: rgba(255, 255, 255, .12); box-shadow: 0 2px 6px rgba(0, 0, 0, .3); }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-card-label { color: #a7b6c2; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-card-value { color: #f6f2e9; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-card-value--empty { color: #8aa0af; }
+
+/* شريط القراءة السابقة/المسافة/اللترات: غامق وواضح */
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-info-line { box-shadow: inset 0 0 0 1px rgba(251, 191, 36, .22); }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-info-line span { color: rgba(255, 255, 255, .75); }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-info-line strong { color: #fff; }
+
+/* محررات الإدخال اليدوي (كروت/تقويم/مصاريف/اقتراحات) غامقة */
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-editor {
+  border: 1px solid rgba(251, 191, 36, .22);
+  background: rgba(14, 26, 36, .95);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, .38);
+}
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-editor-title { color: #f6f2e9; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-editor-hint { color: #9fb0bd; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-editor-input {
+  border-color: rgba(251, 191, 36, .24);
+  background: rgba(6, 15, 22, .85);
+  color: #f6f2e9;
+}
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-editor-input::placeholder { color: #8aa0af; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-editor-cancel { color: #cdd6dd; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-vehicle-empty { color: #9fb0bd; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-cal { border-color: rgba(251, 191, 36, .22); background: rgba(6, 15, 22, .7); }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-cal-title { color: #f7d79b; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-cal-nav { border-color: rgba(251, 191, 36, .22); background: rgba(255, 255, 255, .05); color: #f7d79b; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-cal-dow { color: #9fb0bd; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-cal-day { color: #f6f2e9; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-date-dayname { background: rgba(232, 106, 23, .16); color: #ffb27a; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-strip-prior-label { color: #d8b96a; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-fuel-next-btn { border-color: #E86A17; background: rgba(232, 106, 23, .12); color: #ffb27a; }
+
+/* كروت المصاريف اليدوي: الأنواع/الحاسبة/القائمة */
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-expense-panel-title { color: #f7d79b; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-expense-mode-toggle { border-color: rgba(251, 191, 36, .24); background: rgba(255, 255, 255, .05); }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-expense-mode-btn { color: #e7d6a8; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-expense-close { border-color: rgba(251, 191, 36, .24); background: rgba(255, 255, 255, .05); color: #f7d79b; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-expense-empty { background: rgba(8, 18, 26, .5); color: #9fb0bd; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-expense-row {
+  border: 1px solid color-mix(in srgb, var(--exp-color, #fbbf24) 40%, rgba(255, 255, 255, .08));
+  background: color-mix(in srgb, var(--exp-color, #fbbf24) 16%, rgba(8, 18, 26, .9));
+}
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-expense-row-label { color: #eef3f6; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-expense-row-amt { color: #f6f2e9; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-expense-total-line { background: rgba(255, 255, 255, .06); color: #d8b96a; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-expense-total-line strong { color: #f7d79b; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-expense-tile2 {
+  border-color: color-mix(in srgb, var(--exp-color, #8a8a8a) 55%, rgba(255, 255, 255, .1));
+  background: color-mix(in srgb, var(--exp-color, #8a8a8a) 22%, rgba(8, 18, 26, .9));
+  color: #f6f2e9;
+}
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-expense-calc { border-color: rgba(232, 106, 23, .7); background: rgba(232, 106, 23, .08); }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-expense-calc-label { color: #ffb27a; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-expense-calc .qc-expense-amount-input { border-color: rgba(232, 106, 23, .7); background: rgba(6, 15, 22, .85); color: #f6f2e9; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-expense-calc .qc-numpad-key { border-color: rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .06); color: #f6f2e9; box-shadow: none; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-expense-calc .qc-numpad-key--action { color: #ffb27a; background: rgba(255, 255, 255, .08); }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-expense-calc .qc-numpad-key--commit { border-color: #E86A17; background: #E86A17; color: #fff; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-expense-amount-input { border-color: rgba(251, 191, 36, .24); background: rgba(6, 15, 22, .85); color: #f6f2e9; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-expense-amount-input:disabled { background: rgba(255, 255, 255, .05); color: #8aa0af; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-numpad-key { border-color: rgba(255, 255, 255, .16); background: rgba(255, 255, 255, .06); color: #f6f2e9; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-numpad-key--action { color: #ffb27a; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-numpad-key--commit { border-color: #E86A17; background: #E86A17; color: #fff; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-numpad-key--commit-disabled,
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-numpad-key--commit:disabled { border-color: rgba(255, 255, 255, .14); color: #8aa0af; background: rgba(255, 255, 255, .05); }
+
+/* محرر السائق/خط السير (الاقتراحات) */
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-suggest-search-icon { color: #d8b96a; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-suggest-chip { border-color: rgba(251, 191, 36, .3); background: rgba(255, 255, 255, .05); color: #e7d6a8; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-suggest-chip:hover { background: rgba(251, 191, 36, .16); border-color: #fbbf24; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-suggest-filter { border-color: rgba(251, 191, 36, .3); background: rgba(255, 255, 255, .05); color: #e7d6a8; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-suggest-filter-count { background: rgba(0, 0, 0, .3); }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-suggest-del-unused { border-color: rgba(217, 83, 79, .6); background: rgba(217, 83, 79, .12); color: #ff9a95; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-suggest-add-input { border-color: rgba(251, 191, 36, .3); }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-name-usage { color: #9fb0bd; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-name-dup { background: rgba(232, 106, 23, .22); color: #ffb27a; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-name-act--merge { border-color: #c76a15; background: rgba(255, 255, 255, .05); color: #f0b46a; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-name-act--del { border-color: rgba(255, 255, 255, .18); background: rgba(255, 255, 255, .05); color: #cdd6dd; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-suggest-notice { border-color: rgba(76, 175, 80, .5); background: rgba(76, 175, 80, .14); color: #a5e0b0; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-editor-commit.qc-suggest-exists { border-color: rgba(76, 175, 80, .5); background: rgba(76, 175, 80, .16); color: #a5e0b0; }
+
+/* الشريط اللي تحت في اليدوي: غامق وواضح */
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-footer {
+  border-top: 1px solid rgba(251, 191, 36, .2);
+  background: #0e1a24;
+  box-shadow: 0 -6px 18px rgba(0, 0, 0, .4);
+}
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-footer .entry-cancel-button {
+  border: 1.5px solid rgba(255, 255, 255, .18);
+  background: rgba(255, 255, 255, .06);
+  color: #d7dde2;
+}
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-footer .entry-cancel-button:hover { border-color: rgba(255, 255, 255, .35); color: #fff; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-footer .entry-clear-button {
+  border: 1.5px solid rgba(232, 106, 23, .6);
+  background: rgba(232, 106, 23, .12);
+  color: #ffb27a;
+}
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-footer .entry-clear-button:hover { border-color: #E86A17; background: rgba(232, 106, 23, .22); color: #ffd0aa; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-total-badge { border: 1px solid rgba(251, 191, 36, .5); background: linear-gradient(180deg, #10242f 0%, #0a171f 100%); }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-total-badge-label { color: rgba(255, 255, 255, .78); }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-total-badge-value { color: #f7d79b; }
+
+/* ---------- (4) قسم الصيانة: لوحة غامقة بدل البيضاء ---------- */
+.fleet-app.fleet-theme-dark .fleet-entry-page .maintenance-inline { border: 1px solid rgba(251, 191, 36, .24); background: #0e1a24; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .maintenance-inline-body {
+  border: 1px solid rgba(251, 191, 36, .2);
+  background: #12202b;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, .35);
+}
+.fleet-app.fleet-theme-dark .fleet-entry-page .maintenance-inline-label { color: #f7d79b; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .maintenance-inline-vehicle-row input[type="search"],
+.fleet-app.fleet-theme-dark .fleet-entry-page .maintenance-inline-vehicle-row select {
+  border: 1px solid rgba(251, 191, 36, .24);
+  background: rgba(6, 15, 22, .8);
+  color: #f6f2e9;
+}
+.fleet-app.fleet-theme-dark .fleet-entry-page .maintenance-inline-vehicle-row input[type="search"]::placeholder { color: #8aa0af; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .maintenance-inline-combo-clear { color: #9fb0bd; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .maintenance-inline-combo-arrow { color: #9fb0bd; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .maintenance-inline-combo-drop {
+  border: 1.5px solid rgba(251, 191, 36, .3);
+  background: #0e1c26;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .5);
+}
+.fleet-app.fleet-theme-dark .fleet-entry-page .maintenance-inline-combo-item { color: #eef3f6; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .maintenance-inline-combo-item:hover { background: rgba(251, 191, 36, .1); }
+.fleet-app.fleet-theme-dark .fleet-entry-page .maintenance-inline-combo-item.is-highlighted { background: rgba(251, 191, 36, .16); }
+.fleet-app.fleet-theme-dark .fleet-entry-page .maintenance-inline-combo-item.is-selected { color: #f7d79b; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .maintenance-inline-combo-empty { color: #9fb0bd; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .maintenance-inline-amount-row .entry-amount-total {
+  border: 1px solid rgba(251, 191, 36, .28);
+  background: rgba(251, 191, 36, .08);
+}
+.fleet-app.fleet-theme-dark .fleet-entry-page .maintenance-inline-amount-row .entry-amount-total > span { color: #d8b96a; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .maintenance-inline-amount-row .entry-amount-total output { color: #fbbf24; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .maintenance-inline-amount-row .entry-amount-entry input {
+  border: 1px solid rgba(251, 191, 36, .24);
+  background: rgba(6, 15, 22, .8);
+  color: #f6f2e9;
+}
+.fleet-app.fleet-theme-dark .fleet-entry-page .maintenance-inline-amount-row .entry-amount-entry input::placeholder { color: #8aa0af; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .maintenance-inline .entry-amount-chip {
+  border: 1px solid rgba(232, 106, 23, .55);
+  background: rgba(232, 106, 23, .16);
+  color: #ffd9bd;
+}
+.fleet-app.fleet-theme-dark .fleet-entry-page .maintenance-inline .entry-amount-chip button { background: rgba(255, 255, 255, .14); color: #ffd9bd; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .maintenance-inline .maintenance-inline-save { background: #fbbf24; color: #241a02; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .maintenance-inline .maintenance-inline-save:hover { filter: brightness(.94); }
+.fleet-app.fleet-theme-dark .fleet-entry-page .maintenance-inline .maintenance-inline-save:disabled { background: rgba(255, 255, 255, .1); color: #8aa0af; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .maintenance-inline .maintenance-entry-help { background: rgba(255, 255, 255, .06); color: #cfd8de; }
+.fleet-app.fleet-theme-dark .maintenance-entry-help { background: var(--surface-soft); color: var(--ink-muted); }
+
+/* ==========================================================================
+   الوضع الداكن — استكمال محررات اليدوي + زرار إضافة الذكي + زرار مسح الصيانة
+   كلها محصورة في .fleet-app.fleet-theme-dark — الدافئ (emerald-light) والبرتقالي
+   (warm-luxury) والفاتح زي ما هما، والنموذج الكامل مُستثنى. نفس هوية اليدوي:
+   بترولي #0b1620/#0e1a24 + دهبي + نص عاجي واضح.
+   ========================================================================== */
+
+/* ---------- (1) محرر مصاريف اليدوي: اللوحة كلها غامقة ---------- */
+/* اللوحة الأم (كانت بيضاء #fff) — دي السبب الرئيسي إن المحرر باين فاتح والأرقام مختفية */
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-expense-panel {
+  border: 1px solid rgba(251, 191, 36, .22);
+  background: #0e1a24;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .42);
+}
+/* الحاسبة/لوحة الأرقام على اليمين: خلفية غامقة صلبة والأرقام عاجية واضحة */
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-expense-calc {
+  border-color: rgba(232, 106, 23, .8);
+  background: #12202b;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .4);
+}
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-expense-calc .qc-numpad-key {
+  border-color: rgba(255, 255, 255, .16);
+  color: #f6f2e9;
+  background: rgba(255, 255, 255, .06);
+  box-shadow: none;
+}
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-expense-calc .qc-numpad-key:hover {
+  border-color: #fbbf24;
+  background: rgba(251, 191, 36, .16);
+}
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-expense-calc .qc-numpad-key--action {
+  color: #ffb27a;
+  background: rgba(255, 255, 255, .08);
+}
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-expense-calc .qc-numpad-key--commit {
+  border-color: #E86A17;
+  color: #fff;
+  background: #E86A17;
+}
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-expense-calc .qc-numpad-key--commit:disabled,
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-expense-calc .qc-numpad-key--commit-disabled {
+  border-color: rgba(255, 255, 255, .14);
+  color: #8aa0af;
+  background: rgba(255, 255, 255, .05);
+}
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-expense-calc .qc-expense-amount-input {
+  border-color: rgba(232, 106, 23, .8);
+  background: rgba(6, 15, 22, .9);
+  color: #f6f2e9;
+}
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-expense-row-del { color: #cdd6dd; }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-expense-row-del:hover { background: rgba(232, 106, 23, .22); color: #ffb27a; }
+
+/* ---------- (2) باقي محررات اليدوي: صندوق الخطأ + أزرار إدارة الاقتراحات ---------- */
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-editor-error {
+  color: #ffb4ae;
+  background: rgba(179, 60, 44, .18);
+}
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-smgr-btn {
+  border-color: rgba(251, 191, 36, .3);
+  background: rgba(255, 255, 255, .05);
+  color: #e7d6a8;
+}
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-smgr-btn:hover { border-color: #fbbf24; background: rgba(251, 191, 36, .12); }
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-smgr-hidden-btn {
+  border-color: rgba(251, 191, 36, .4);
+  background: rgba(255, 255, 255, .05);
+  color: #e7d6a8;
+}
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-smgr-hidden-btn:hover { background: rgba(251, 191, 36, .12); }
+
+/* نوافذ إدارة اقتراحات السائق/خط السير (دمج/حذف) في الداكن */
+.fleet-app.fleet-theme-dark .suggest-merge-group { border-color: rgba(251, 191, 36, .22); background: #0e1a24; }
+.fleet-app.fleet-theme-dark .suggest-merge-group-title { color: #f7d79b; }
+.fleet-app.fleet-theme-dark .suggest-merge-group-count { color: #d8b96a; }
+.fleet-app.fleet-theme-dark .suggest-merge-variants label { border-color: rgba(251, 191, 36, .22); background: rgba(255, 255, 255, .05); color: #e7d6a8; }
+.fleet-app.fleet-theme-dark .suggest-merge-variants label.is-selected { border-color: #c76a15; background: rgba(232, 106, 23, .2); color: #ffd9bd; }
+.fleet-app.fleet-theme-dark .suggest-delete-warn { background: rgba(179, 60, 44, .18); color: #ffb4ae; }
+.fleet-app.fleet-theme-dark .suggest-delete-chip { background: rgba(255, 255, 255, .06); color: #e7d6a8; }
+
+/* ---------- (3) زرار إضافة في الذكي: دهبي متناسق مع «حفظ الحركة» ونص واضح ---------- */
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-smart-add-btn {
+  border: 1px solid rgba(251, 191, 36, .5);
+  color: #241a02;
+  background: linear-gradient(180deg, #f7cd7d 0%, #e39a2a 55%, #cb7a11 100%);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, .4), inset 0 1px 0 rgba(255, 255, 255, .4);
+}
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-smart-add-btn:hover:not(:disabled) { filter: brightness(1.05); }
+/* مقفول: دهبي هادي غامق بنص واضح — مش شمبين فاتح */
+.fleet-app.fleet-theme-dark .fleet-entry-page.qc-smart-mode .qc-smart-add-btn:disabled {
+  opacity: 1;
+  border-color: rgba(251, 191, 36, .3);
+  color: #d8b96a;
+  background: rgba(251, 191, 36, .12);
+  box-shadow: none;
+}
+
+/* ---------- (4) زرار «مسح» في شريط الصيانة: غامق بحدود ونص واضح ---------- */
+.fleet-app.fleet-theme-dark .fleet-entry-page .maintenance-inline-bar .maintenance-clear-draft-btn {
+  border: 1px solid rgba(251, 191, 36, .5);
+  background: rgba(251, 191, 36, .12);
+  color: #f7d79b;
+}
+.fleet-app.fleet-theme-dark .fleet-entry-page .maintenance-inline-bar .maintenance-clear-draft-btn:hover {
+  border-color: #fbbf24;
+  background: rgba(251, 191, 36, .22);
+  color: #ffe9b0;
+}
+
+/* ==========================================================================
+   الوضع البرتقالي (warm-luxury) — الهوية الخوخية الهادية
+   كل القواعد محصورة في .fleet-app.fleet-theme-warm، فلا تتأثر الأوضاع:
+   الدافئ (emerald-light) والداكن (dark-premium) ولا الفاتح.
+   الهوية: هيدر برتقالي غامق #c2410c/#9a3412 + خلفية ولوحات خوخي هادي #fbe9db
+   + كروت وخانات أفتح خوخي أبيض دافي #fffaf5 بحدود برتقالية خفيفة #f3d3b8
+   + عناوين برتقالي غامق #9a3412 + حفظ الحركة برتقالي قوي #ea580c
+   + إجمالي الحركة برتقالي محروق #9a3412.
+   ========================================================================== */
+
+/* ---------- (0) شريط الأوضاع = هيدر الصفحة: برتقالي غامق في الأوضاع الأربعة ---------- */
+.fleet-app.fleet-theme-warm .entry-mode-toggle {
+  border-bottom: 2px solid #e8802f;
+  background: linear-gradient(180deg, #c2410c 0%, #9a3412 100%);
+}
+.fleet-app.fleet-theme-warm .entry-mode-toggle button:hover { border-color: #ffd9bd; }
+.fleet-app.fleet-theme-warm .entry-mode-toggle button.is-active,
+.fleet-app.fleet-theme-warm .entry-mode-maintenance-btn[aria-expanded="true"] {
+  border-color: #ffd9bd;
+  color: #7c2d12;
+  background: linear-gradient(180deg, #fff3e9 0%, #ffdcc0 100%);
+  box-shadow: 0 3px 10px rgba(124, 45, 18, .35), inset 0 1px 0 rgba(255, 255, 255, .7);
+}
+.fleet-app.fleet-theme-warm .entry-mode-toggle .entry-mode-docsearch-btn:hover { border-color: #ffd9bd; }
+
+/* ---------- (1) الإدخال اليدوي + الأساس: خلفية ولوحات خوخي هادي وكروت أفتح ---------- */
+.fleet-app.fleet-theme-warm .fleet-entry-page .qc-wrapper { background: #fbe9db; }
+.fleet-app.fleet-theme-warm .fleet-entry-page .qc-grid { background: transparent; }
+.fleet-app.fleet-theme-warm .fleet-entry-page .qc-card {
+  border-color: #f3d3b8;
+  background: #fffaf5;
+  box-shadow: 0 3px 10px rgba(154, 52, 18, .08);
+}
+.fleet-app.fleet-theme-warm .fleet-entry-page .qc-card:hover {
+  border-color: #ea580c;
+  box-shadow: 0 5px 16px rgba(234, 88, 12, .18);
+}
+.fleet-app.fleet-theme-warm .fleet-entry-page .qc-card--active { border-color: #ea580c; }
+.fleet-app.fleet-theme-warm .fleet-entry-page .qc-card-icon { background: #ea580c; box-shadow: 0 3px 8px rgba(234, 88, 12, .35); }
+.fleet-app.fleet-theme-warm .fleet-entry-page .qc-card-label { color: #b08063; }
+.fleet-app.fleet-theme-warm .fleet-entry-page .qc-card-value { color: #7c2d12; }
+.fleet-app.fleet-theme-warm .fleet-entry-page .qc-card-value--empty { color: #c2a189; }
+/* شريط القراءة السابقة/المسافة/اللترات: برتقالي غامق بدل البترولي */
+.fleet-app.fleet-theme-warm .fleet-entry-page .qc-info-line { background: linear-gradient(180deg, #c2410c 0%, #9a3412 100%); }
+.fleet-app.fleet-theme-warm .fleet-entry-page .qc-editor { border-color: #f3d3b8; background: #fffaf5; }
+.fleet-app.fleet-theme-warm .fleet-entry-page .qc-editor-input { border-color: #f3d3b8; background: #fffcf9; color: #7c2d12; }
+.fleet-app.fleet-theme-warm .fleet-entry-page .qc-editor-input:focus { border-color: #ea580c; outline: 2px solid rgba(234, 88, 12, .22); }
+.fleet-app.fleet-theme-warm .fleet-entry-page .qc-expense-panel { border-color: #f3d3b8; background: #fdf1e6; box-shadow: 0 3px 12px rgba(154, 52, 18, .08); }
+.fleet-app.fleet-theme-warm .fleet-entry-page .qc-expense-panel-title { color: #9a3412; }
+.fleet-app.fleet-theme-warm .fleet-entry-page .qc-expense-mode-toggle { border-color: #f3d3b8; background: #fdeee2; }
+.fleet-app.fleet-theme-warm .fleet-entry-page .qc-expense-calc {
+  border-color: #ea580c;
+  background: #fffaf5;
+  box-shadow: 0 0 0 4px rgba(234, 88, 12, .14), 0 8px 24px rgba(234, 88, 12, .22);
+}
+.fleet-app.fleet-theme-warm .fleet-entry-page .qc-expense-calc .qc-numpad-key { border-color: #f3d3b8; background: #fff; }
+.fleet-app.fleet-theme-warm .fleet-entry-page .qc-expense-calc .qc-numpad-key:hover { border-color: #ea580c; background: #fdeee2; }
+.fleet-app.fleet-theme-warm .fleet-entry-page .qc-expense-calc .qc-numpad-key--action { color: #c2410c; background: #fde6d3; }
+.fleet-app.fleet-theme-warm .fleet-entry-page .qc-expense-calc .qc-numpad-key--commit { border-color: #ea580c; background: #ea580c; }
+.fleet-app.fleet-theme-warm .fleet-entry-page .qc-expense-calc .qc-numpad-key--commit:disabled { border-color: #f3d3b8; color: #b08063; background: #fdf1e6; }
+.fleet-app.fleet-theme-warm .fleet-entry-page .qc-expense-calc .qc-expense-amount-input { border-color: #ea580c; background: #fff; color: #7c2d12; }
+.fleet-app.fleet-theme-warm .fleet-entry-page .qc-expense-row { border-color: color-mix(in srgb, var(--exp-color, #f3d3b8) 30%, #f3d3b8); background: color-mix(in srgb, var(--exp-color, #fdf1e6) 16%, #fdf1e6); }
+.fleet-app.fleet-theme-warm .fleet-entry-page .qc-expense-total-line { background: #fbe4d3; color: #9a3412; }
+.fleet-app.fleet-theme-warm .fleet-entry-page .qc-expense-total-line strong { color: #7c2d12; }
+.fleet-app.fleet-theme-warm .fleet-entry-page .qc-expense-done-btn { background: #ea580c; box-shadow: 0 4px 12px rgba(234, 88, 12, .35); }
+.fleet-app.fleet-theme-warm .fleet-entry-page .qc-expense-empty { background: #fdf1e6; color: #b08063; }
+/* الشريط اللي تحت: خوخي فاتح */
+.fleet-app.fleet-theme-warm .fleet-entry-page .qc-footer { background: #fdf1e6; border-top-color: #f3d3b8; box-shadow: 0 -3px 12px rgba(154, 52, 18, .08); }
+/* إجمالي الحركة: برتقالي محروق */
+.fleet-app.fleet-theme-warm .fleet-entry-page .qc-total-badge { border-color: #c2410c; background: linear-gradient(180deg, #c2410c 0%, #9a3412 100%); box-shadow: 0 4px 12px rgba(154, 52, 18, .35); }
+.fleet-app.fleet-theme-warm .fleet-entry-page .qc-total-badge-value { color: #ffd9bd; }
+/* حفظ الحركة: برتقالي قوي */
+.fleet-app.fleet-theme-warm .fleet-entry-page .qc-save-btn {
+  border: 1px solid #f97316;
+  background: linear-gradient(180deg, #f97316 0%, #ea580c 55%, #c2410c 100%);
+  box-shadow: 0 6px 16px rgba(234, 88, 12, .4), inset 0 1px 0 rgba(255, 255, 255, .25);
+}
+.fleet-app.fleet-theme-warm .fleet-entry-page .qc-footer .entry-clear-button { border-color: #f3d3b8; background: #fffaf5; color: #c2410c; }
+.fleet-app.fleet-theme-warm .fleet-entry-page .qc-footer .entry-clear-button:hover { border-color: #ea580c; background: #fde6d3; color: #9a3412; }
+/* عناوين 01 / 02: أزرق ثابت في كل الثيمات (بدل البرتقالي الغامق هنا) */
+.fleet-app.fleet-theme-warm .qc-section-title,
+.fleet-app.fleet-theme-warm .qc-section-title--2 { --section-accent: #2563eb; --section-line: #cbdce9; }
+
+/* ---------- (2) الإدخال الذكي: معاينة خوخي هادي وكروت أفتح ---------- */
+.fleet-app.fleet-theme-warm .fleet-entry-page.qc-smart-mode {
+  background: linear-gradient(168deg, #fdeee2 0%, #fbe3d1 46%, #fdf0e5 100%);
+}
+.fleet-app.fleet-theme-warm .fleet-entry-page.qc-smart-mode .qc-wrapper { background: transparent; }
+.fleet-app.fleet-theme-warm .fleet-entry-page.qc-smart-mode .qc-smart-strip {
+  border-color: #f3d3b8;
+  background: linear-gradient(180deg, #fffaf5 0%, #fdeee0 100%);
+  box-shadow: 0 6px 18px rgba(154, 52, 18, .08);
+}
+.fleet-app.fleet-theme-warm .fleet-entry-page.qc-smart-mode .qc-strip-field {
+  border-color: #f3d3b8;
+  background: #fffcf9;
+  box-shadow: 0 3px 10px rgba(154, 52, 18, .07);
+}
+.fleet-app.fleet-theme-warm .fleet-entry-page.qc-smart-mode .qc-strip-field:focus-within {
+  border-color: #ea580c;
+  box-shadow: 0 0 0 3px rgba(234, 88, 12, .18), 0 6px 18px rgba(234, 88, 12, .15);
+}
+.fleet-app.fleet-theme-warm .fleet-entry-page.qc-smart-mode .qc-strip-field-label { color: #9a3412; }
+.fleet-app.fleet-theme-warm .fleet-entry-page.qc-smart-mode .qc-strip-field-label svg {
+  background: linear-gradient(160deg, #ffe3cc 0%, #ffcda8 100%);
+  color: #c2410c;
+}
+.fleet-app.fleet-theme-warm .fleet-entry-page.qc-smart-mode .qc-strip-input,
+.fleet-app.fleet-theme-warm .fleet-entry-page.qc-smart-mode input.qc-strip-input {
+  border-color: #f6dcc6;
+  background: #fff;
+  color: #7c2d12;
+}
+.fleet-app.fleet-theme-warm .fleet-entry-page.qc-smart-mode .qc-strip-input:focus { border-color: #ea580c; outline: 2px solid rgba(234, 88, 12, .2); }
+.fleet-app.fleet-theme-warm .fleet-entry-page.qc-smart-mode .qc-strip-input::placeholder { color: #c9a389; }
+.fleet-app.fleet-theme-warm .fleet-entry-page.qc-smart-mode .qc-expense-panel {
+  border-color: #f3d3b8;
+  background: linear-gradient(180deg, #fdf1e6 0%, #fbe6d6 100%);
+  box-shadow: 0 10px 26px rgba(154, 52, 18, .1);
+}
+.fleet-app.fleet-theme-warm .fleet-entry-page.qc-smart-mode .qc-smart-amount { border-color: #f3d3b8; background: #fff; color: #7c2d12; }
+.fleet-app.fleet-theme-warm .fleet-entry-page.qc-smart-mode .qc-smart-amount:focus { border-color: #ea580c; outline: 2px solid rgba(234, 88, 12, .22); }
+.fleet-app.fleet-theme-warm .fleet-entry-page.qc-smart-mode .qc-smart-amount::placeholder { color: #c9a389; }
+.fleet-app.fleet-theme-warm .fleet-entry-page.qc-smart-mode .qc-smart-type-box { border-color: #f6dcc6; background: #fff; }
+.fleet-app.fleet-theme-warm .fleet-entry-page.qc-smart-mode .qc-smart-type-box:focus-within,
+.fleet-app.fleet-theme-warm .fleet-entry-page.qc-smart-mode .qc-smart-type-box.is-open { border-color: #ea580c; outline: 2px solid rgba(234, 88, 12, .18); }
+.fleet-app.fleet-theme-warm .fleet-entry-page.qc-smart-mode .qc-smart-search-icon { background: linear-gradient(160deg, #ffe3cc 0%, #ffcda8 100%); color: #c2410c; }
+.fleet-app.fleet-theme-warm .fleet-entry-page.qc-smart-mode .qc-smart-type-input { color: #7c2d12; }
+.fleet-app.fleet-theme-warm .fleet-entry-page.qc-smart-mode .qc-smart-type-input::placeholder { color: #c9a389; }
+.fleet-app.fleet-theme-warm .fleet-entry-page.qc-smart-mode .qc-smart-add-btn {
+  border-color: #f97316;
+  color: #fff;
+  background: linear-gradient(180deg, #f97316 0%, #ea580c 55%, #c2410c 100%);
+  box-shadow: 0 5px 14px rgba(234, 88, 12, .38), inset 0 1px 0 rgba(255, 255, 255, .25);
+}
+.fleet-app.fleet-theme-warm .fleet-entry-page.qc-smart-mode .qc-smart-add-btn:disabled {
+  border-color: #f3d3b8;
+  color: #c9a389;
+  background: linear-gradient(180deg, #fdf1e6 0%, #f6dcc6 100%);
+  box-shadow: none;
+}
+.fleet-app.fleet-theme-warm .fleet-entry-page.qc-smart-mode .qc-expense-empty {
+  border-color: #f3d3b8;
+  background: linear-gradient(180deg, #fffaf5 0%, #fdeee0 100%);
+  color: #b08063;
+}
+.fleet-app.fleet-theme-warm .fleet-entry-page.qc-smart-mode .qc-expense-empty svg { color: #e0a882; }
+.fleet-app.fleet-theme-warm .fleet-entry-page.qc-smart-mode .qc-smart-list {
+  border-color: #f3d3b8;
+  background: #fffcf9;
+  box-shadow: 0 4px 14px rgba(154, 52, 18, .06);
+}
+.fleet-app.fleet-theme-warm .fleet-entry-page.qc-smart-mode .qc-smart-list-title { border-bottom-color: #f3d3b8; color: #9a3412; }
+.fleet-app.fleet-theme-warm .fleet-entry-page.qc-smart-mode .qc-smart-row-amt { color: #7c2d12; }
+/* ملخص المصاريف: خوخي فاتح */
+.fleet-app.fleet-theme-warm .fleet-entry-page.qc-smart-mode .qc-smart-summary {
+  border-color: #f3d3b8;
+  background: linear-gradient(165deg, #ffe9d6 0%, #fbd6b8 100%);
+  box-shadow: 0 6px 16px rgba(154, 52, 18, .12);
+}
+.fleet-app.fleet-theme-warm .fleet-entry-page.qc-smart-mode .qc-smart-total-label,
+.fleet-app.fleet-theme-warm .fleet-entry-page.qc-smart-mode .qc-smart-count-label { color: #b45309; }
+.fleet-app.fleet-theme-warm .fleet-entry-page.qc-smart-mode .qc-smart-total-value {
+  background: linear-gradient(135deg, #7c2d12 0%, #c2410c 45%, #ea580c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.fleet-app.fleet-theme-warm .fleet-entry-page.qc-smart-mode .qc-smart-count-value { color: #c2410c; }
+.fleet-app.fleet-theme-warm .fleet-entry-page.qc-smart-mode .qc-smart-fuel-row { color: #9a3412; }
+.fleet-app.fleet-theme-warm .fleet-entry-page.qc-smart-mode .qc-footer {
+  border-color: rgba(243, 211, 184, .9);
+  background: rgba(253, 241, 230, .9);
+  box-shadow: 0 10px 26px rgba(154, 52, 18, .16);
+}
+.fleet-app.fleet-theme-warm .fleet-entry-page.qc-smart-mode .qc-total-badge { border-color: #c2410c; background: linear-gradient(180deg, #c2410c 0%, #9a3412 100%); box-shadow: 0 6px 16px rgba(154, 52, 18, .32); }
+.fleet-app.fleet-theme-warm .fleet-entry-page.qc-smart-mode .qc-total-badge-value { color: #ffd9bd; }
+.fleet-app.fleet-theme-warm .fleet-entry-page.qc-smart-mode .qc-save-btn {
+  border-color: #f97316;
+  color: #fff;
+  background: linear-gradient(180deg, #f97316 0%, #ea580c 55%, #c2410c 100%);
+  box-shadow: 0 6px 16px rgba(234, 88, 12, .4), inset 0 1px 0 rgba(255, 255, 255, .25);
+}
+.fleet-app.fleet-theme-warm .fleet-entry-page.qc-smart-mode .qc-footer .entry-clear-button { border-color: #f3d3b8; background: #fffaf5; color: #c2410c; }
+
+/* ---------- (3) النموذج الكامل: أقسام خوخية هادية بدل الباستيل الملون ---------- */
+.fleet-app.fleet-theme-warm .fleet-entry-page .entry-form-section,
+.fleet-app.fleet-theme-warm .fleet-entry-page .entry-form-section.entry-fuel-section {
+  border-color: #f3d3b8;
+  background: #fdeee2;
+  --section-accent: #9a3412;
+  --section-tint: #fffaf5;
+  --section-line: #f3d3b8;
+}
+.fleet-app.fleet-theme-warm .fleet-entry-page .entry-form-section .entry-section-title > span { background: #9a3412; box-shadow: 0 3px 8px rgba(154, 52, 18, .18); }
+.fleet-app.fleet-theme-warm .fleet-entry-page .entry-form-section .entry-section-title h3 { color: #9a3412; }
+.fleet-app.fleet-theme-warm .fleet-entry-page .entry-form-section .entry-section-title { border-color: #f3d3b8; }
+.fleet-app.fleet-theme-warm .fleet-entry-page .entry-form-section .entry-field { --field-accent: #9a3412; --field-tint: #fffaf5; --field-line: #f3d3b8; }
+.fleet-app.fleet-theme-warm .fleet-entry-page .entry-form-section .entry-field input,
+.fleet-app.fleet-theme-warm .fleet-entry-page .entry-form-section .entry-field select { border-color: #f3d3b8; background: #fffcf9; color: #7c2d12; }
+.fleet-app.fleet-theme-warm .fleet-entry-page .entry-form-section .entry-field input[readonly] { color: #9a3412; background: #fdeee2; }
+.fleet-app.fleet-theme-warm .fleet-entry-page .entry-form-section .entry-field-label,
+.fleet-app.fleet-theme-warm .fleet-entry-page .entry-form-section .entry-field > span { color: #9a3412; }
+.fleet-app.fleet-theme-warm .fleet-entry-page .entry-form-section .entry-amount-total { border-color: #f3d3b8; color: #9a3412; background: #fffaf5; }
+.fleet-app.fleet-theme-warm .fleet-entry-page .entry-form-section .entry-amount-total output { color: #9a3412; }
+.fleet-app.fleet-theme-warm .fleet-entry-page .entry-form-section .entry-amount-add { border-color: #f3d3b8; color: #c2410c; background: #fde6d3; }
+.fleet-app.fleet-theme-warm .fleet-entry-page .entry-form-section .entry-amount-add:hover { border-color: #ea580c; background: #fdd7ba; }
+.fleet-app.fleet-theme-warm .fleet-entry-page .entry-form-section .entry-amount-chip { border-color: #ea580c; background: #ea580c; color: #fff; }
+.fleet-app.fleet-theme-warm .fleet-entry-page .entry-form-actions { border-top-color: #f3d3b8; background: #fdf1e6; box-shadow: 0 -5px 15px rgba(154, 52, 18, .06); }
+.fleet-app.fleet-theme-warm .fleet-entry-page .entry-form-actions > div strong { color: #9a3412; }
+.fleet-app.fleet-theme-warm .fleet-entry-page .entry-clear-button { border-color: #f3d3b8; background: #fffaf5; color: #c2410c; }
+.fleet-app.fleet-theme-warm .fleet-entry-page .entry-clear-button:hover { border-color: #ea580c; background: #fde6d3; color: #9a3412; }
+.fleet-app.fleet-theme-warm .fleet-entry-page .entry-save-button {
+  border: 1px solid #f97316;
+  color: #fff;
+  background: linear-gradient(120deg, #f97316, #ea580c 58%, #c2410c);
+  box-shadow: 0 8px 20px rgba(234, 88, 12, .22);
+}
+
+/* ---------- (4) الصيانة: لوحة خوخي هادي وخانات أفتح وزراير برتقالية ---------- */
+.fleet-app.fleet-theme-warm .fleet-entry-page .maintenance-inline { border-color: #f3d3b8; background: #fffaf5; }
+.fleet-app.fleet-theme-warm .fleet-entry-page .maintenance-inline-bar { background: linear-gradient(180deg, #c2410c 0%, #9a3412 100%); }
+.fleet-app.fleet-theme-warm .fleet-entry-page .maintenance-inline-body { border-color: #f3d3b8; background: #fdf1e6; box-shadow: 0 2px 10px rgba(154, 52, 18, .08); }
+.fleet-app.fleet-theme-warm .fleet-entry-page .maintenance-inline-label { color: #9a3412; }
+.fleet-app.fleet-theme-warm .fleet-entry-page .maintenance-inline-vehicle-row input[type="search"],
+.fleet-app.fleet-theme-warm .fleet-entry-page .maintenance-inline-vehicle-row select,
+.fleet-app.fleet-theme-warm .fleet-entry-page .maintenance-inline-amount-row .entry-amount-entry input { border-color: #f3d3b8; background: #fffcf9; color: #7c2d12; }
+.fleet-app.fleet-theme-warm .fleet-entry-page .maintenance-inline-amount-row .entry-amount-total { border-color: #f3d3b8; background: #fdeee2; }
+.fleet-app.fleet-theme-warm .fleet-entry-page .maintenance-inline-amount-row .entry-amount-total > span { color: #9a3412; }
+.fleet-app.fleet-theme-warm .fleet-entry-page .maintenance-inline-amount-row .entry-amount-total output { color: #ea580c; }
+.fleet-app.fleet-theme-warm .fleet-entry-page .maintenance-inline-amount-row .entry-amount-entry .entry-amount-add { background: #ea580c; }
+.fleet-app.fleet-theme-warm .fleet-entry-page .maintenance-inline .maintenance-inline-save { background: #ea580c; }
+.fleet-app.fleet-theme-warm .fleet-entry-page .maintenance-inline .maintenance-inline-save:hover { filter: brightness(.94); }
+.fleet-app.fleet-theme-warm .fleet-entry-page .maintenance-inline .maintenance-inline-save:disabled { background: #f6dcc6; color: #b08063; }
+.fleet-app.fleet-theme-warm .fleet-entry-page .maintenance-inline .maintenance-entry-help { background: #fdeee2; color: #9a3412; }
+.fleet-app.fleet-theme-warm .fleet-entry-page .maintenance-inline-combo-drop { border-color: #f3d3b8; background: #fffaf5; }
+.fleet-app.fleet-theme-warm .fleet-entry-page .maintenance-inline-combo-item { color: #7c2d12; }
+.fleet-app.fleet-theme-warm .fleet-entry-page .maintenance-inline-combo-item:hover { background: rgba(234, 88, 12, .08); }
+.fleet-app.fleet-theme-warm .fleet-entry-page .maintenance-inline-combo-item.is-highlighted { background: rgba(234, 88, 12, .14); }
+.fleet-app.fleet-theme-warm .fleet-entry-page .maintenance-inline-combo-item.is-selected { color: #c2410c; }
+/* زرار مسح المسودة في شريط الصيانة: فاتح واضح */
+.fleet-app.fleet-theme-warm .fleet-entry-page .maintenance-inline-bar .maintenance-clear-draft-btn { border: 1px solid #ffd9bd; background: #fffaf5; color: #9a3412; }
+.fleet-app.fleet-theme-warm .fleet-entry-page .maintenance-inline-bar .maintenance-clear-draft-btn:hover { background: #ffe9d6; color: #7c2d12; }
+
+/* ==========================================================================
+   توحيد ألوان الثيم على كل الصفحات (مش أوضاع الإدخال بس)
+   الرئيسية وسجل التعبئة ومنظومة سيارات الشركة ونظرة عامة وGPS والنوافذ والتنبيهات.
+   الألوان ذات المعنى (أنواع السيارات، الانحراف، التنبيهات) تفضل زي ما هي.
+   ========================================================================== */
+
+/* ---------- الثيم البرتقالي (warm-luxury): خوخي هادي وكروت أفتح وعناوين برتقالية غامقة ---------- */
+.fleet-app.fleet-theme-warm .fleet-intro { background: linear-gradient(120deg, #fbe9db, #fdeee2 60%, #fbe9db); }
+.fleet-app.fleet-theme-warm .fleet-intro h1 { color: #9a3412; }
+.fleet-app.fleet-theme-warm .fleet-subtitle,
+.fleet-app.fleet-theme-warm .fleet-kicker { color: #b08063; }
+.fleet-app.fleet-theme-warm .fleet-metric { border-top-color: #ea580c; background: #fffaf5; box-shadow: 0 6px 16px rgba(154, 52, 18, .07); }
+.fleet-app.fleet-theme-warm .fleet-metric > span { color: #b08063; }
+.fleet-app.fleet-theme-warm .fleet-metric strong { color: #7c2d12; }
+.fleet-app.fleet-theme-warm .fleet-metric p { color: #9a3412; }
+.fleet-app.fleet-theme-warm .fleet-section { border-top-color: #ea580c; background: #fdeee2; box-shadow: 0 8px 22px rgba(154, 52, 18, .07); }
+.fleet-app.fleet-theme-warm .fleet-section-heading h2 { color: #9a3412; }
+.fleet-app.fleet-theme-warm .fleet-section-heading .fleet-overline { color: #c2410c; }
+.fleet-app.fleet-theme-warm .fleet-table th { background: linear-gradient(180deg, #c2410c 0%, #9a3412 100%); }
+.fleet-app.fleet-theme-warm .fleet-table td { color: #7c2d12; border-bottom-color: #f3d3b8; }
+.fleet-app.fleet-theme-warm .fleet-table tbody tr:nth-child(even) { background: #fdf1e6; }
+.fleet-app.fleet-theme-warm .fleet-vehicle { border-color: #f3d3b8; background: #fffaf5; box-shadow: 0 4px 12px rgba(154, 52, 18, .06); }
+.fleet-app.fleet-theme-warm .fleet-search input,
+.fleet-app.fleet-theme-warm .fleet-global-rate input,
+.fleet-app.fleet-theme-warm .fleet-rate-value { border-color: #f3d3b8; background: #fffcf9; color: #7c2d12; }
+.fleet-app.fleet-theme-warm .fleet-tabs button { border-color: #f3d3b8; background: #fffaf5; color: #7c2d12; }
+.fleet-app.fleet-theme-warm .fleet-tabs button.is-active { border-color: #ea580c; color: #fff; background: linear-gradient(180deg, #ea580c 0%, #c2410c 100%); }
+.fleet-app.fleet-theme-warm .fleet-button-primary,
+.fleet-app.fleet-theme-warm .fleet-section-bar button { color: #7c2d12; }
+.fleet-app.fleet-theme-warm .ledger-titlebar { background: linear-gradient(110deg, #c2410c, #ea580c 62%, #9a3412); border-bottom-color: #f3a26f; }
+.fleet-app.fleet-theme-warm .ledger-report-titlebar { background: linear-gradient(115deg, #9a3412, #c2410c 62%, #ea580c); border-bottom-color: #f3a26f; }
+.fleet-app.fleet-theme-warm .monthly-summary-titlebar:not(.deviation-summary-titlebar) { background: linear-gradient(115deg, #c2410c, #ea580c 62%, #9a3412); border-bottom-color: #f3a26f; }
+.fleet-app.fleet-theme-warm .monthly-summary-sheet { border-top-color: #ea580c; }
+.fleet-app.fleet-theme-warm .ledger-sheet { background: #fffaf5; }
+.fleet-app.fleet-theme-warm .ledger-table th { color: #fff; border-color: #f3d3b8; background: #c2410c; }
+.fleet-app.fleet-theme-warm .ledger-table tbody tr:nth-child(even) { background: #fdf1e6; }
+.fleet-app.fleet-theme-warm .ledger-sheet .ledger-table tbody td:nth-child(n+4) { color: #7c2d12; }
+.fleet-app.fleet-theme-warm .ledger-filters,
+.fleet-app.fleet-theme-warm .ledger-filter-grid input,
+.fleet-app.fleet-theme-warm .ledger-filter-grid select,
+.fleet-app.fleet-theme-warm .ledger-period-controls button { border-color: #f3d3b8; color: #7c2d12; background: #fffcf9; }
+/* سجل التعبئة (بيان اليوم daily-stmt): لوحة خوخية فاتحة وراس جدول برتقالي غامق وصفوف أفتح بالتبادل */
+.fleet-app.fleet-theme-warm .daily-stmt-board,
+.fleet-app.fleet-theme-warm .daily-stmt-toolbar,
+.fleet-app.fleet-theme-warm .daily-stmt-toolbar input,
+.fleet-app.fleet-theme-warm .daily-stmt-toolbar select,
+.fleet-app.fleet-theme-warm .daily-stmt-table-wrap,
+.fleet-app.fleet-theme-warm .daily-stmt-card { border-color: #f3d3b8; background: #fdeee2; color: #7c2d12; }
+.fleet-app.fleet-theme-warm .daily-stmt-table thead th { color: #fff; border-color: #f3d3b8; background: #c2410c; }
+.fleet-app.fleet-theme-warm .daily-stmt-table tbody tr:nth-child(even) { background: #fdf1e6; }
+.fleet-app.fleet-theme-warm .daily-stmt-card { background: #fffaf5; box-shadow: 0 4px 12px rgba(154, 52, 18, .06); }
+.fleet-app.fleet-theme-warm .daily-stmt-card dt { color: #b08063; }
+.fleet-app.fleet-theme-warm .daily-stmt-card dd { color: #7c2d12; }
+.fleet-app.fleet-theme-dark .daily-stmt-board,
+.fleet-app.fleet-theme-dark .daily-stmt-card { border-color: var(--line); background: var(--surface); color: var(--ink); }
+.fleet-app.fleet-theme-dark .daily-stmt-table thead th { color: var(--ink); border-color: var(--line); background: var(--surface-soft); }
+.fleet-app.fleet-theme-dark .daily-stmt-table tbody tr:nth-child(even) { background: var(--surface-soft); }
+.fleet-app.fleet-theme-dark .daily-stmt-card dt { color: var(--ink-muted); }
+.fleet-app.fleet-theme-dark .daily-stmt-card dd { color: var(--ink); }
+/* GPS وأي نوافذ وتنبيهات داخلية تاخد الثيم */
+.fleet-app.fleet-theme-warm .fleet-modal,
+.fleet-app.fleet-theme-warm .fleet-confirm-dialog,
+.fleet-app.fleet-theme-warm .fleet-entry-modal { border-color: #f3d3b8; background: #fffaf5; color: #7c2d12; }
+.fleet-app.fleet-theme-warm .fleet-confirm-dialog h2,
+.fleet-app.fleet-theme-warm .fleet-modal h2 { color: #9a3412; }
+.fleet-app.fleet-theme-warm .gps-panel,
+.fleet-app.fleet-theme-warm .gps-card { border-color: #f3d3b8; background: #fdeee2; color: #7c2d12; }
+
+/* ---------- الثيم الدافئ (emerald-light): شمبين وبيج وبترولي ودهبي بنفس الفكرة عبر متغيرات الثيم،
+   وأي بقايا ألوان بترولي ثابتة تتوحد عبر متغيرات --surface/--accent (مغطاة بالفعل بالمتغيرات) ---------- */
+
+/* ---------- الثيم الداكن (dark-premium): لوحات وكروت وجداول غامقة ونصوص عاجية ---------- */
+.fleet-app.fleet-theme-dark .fleet-intro h1 { color: #f6f2e9; }
+.fleet-app.fleet-theme-dark .fleet-metric { border-top-color: var(--accent); background: var(--surface); }
+.fleet-app.fleet-theme-dark .fleet-metric strong { color: var(--ink); }
+.fleet-app.fleet-theme-dark .fleet-section { border-top-color: var(--accent); background: var(--surface); }
+.fleet-app.fleet-theme-dark .fleet-section-heading h2 { color: var(--ink); }
+.fleet-app.fleet-theme-dark .fleet-table th { background: var(--surface-soft); color: var(--ink); }
+.fleet-app.fleet-theme-dark .fleet-table td { color: var(--ink); border-bottom-color: var(--line); }
+.fleet-app.fleet-theme-dark .fleet-table tbody tr:nth-child(even) { background: var(--surface-soft); }
+.fleet-app.fleet-theme-dark .fleet-vehicle { border-color: var(--line); background: var(--surface); }
+.fleet-app.fleet-theme-dark .ledger-sheet { background: var(--surface); }
+.fleet-app.fleet-theme-dark .ledger-table th { color: var(--ink); border-color: var(--line); background: var(--surface-soft); }
+.fleet-app.fleet-theme-dark .ledger-sheet .ledger-table tbody td:nth-child(n+4) { color: var(--ink); }
+.fleet-app.fleet-theme-dark .fleet-modal,
+.fleet-app.fleet-theme-dark .fleet-confirm-dialog,
+.fleet-app.fleet-theme-dark .fleet-entry-modal { border-color: var(--line); background: var(--surface); color: var(--ink); }
+.fleet-app.fleet-theme-dark .fleet-confirm-dialog h2,
+.fleet-app.fleet-theme-dark .fleet-modal h2 { color: var(--ink); }
+.fleet-app.fleet-theme-dark .gps-panel,
+.fleet-app.fleet-theme-dark .gps-card { border-color: var(--line); background: var(--surface); color: var(--ink); }
