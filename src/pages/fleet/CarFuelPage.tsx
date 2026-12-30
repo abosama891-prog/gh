@@ -1359,6 +1359,8 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
   const [sbDateError, setSbDateError] = useState(false);
   const [entryDateMissing, setEntryDateMissing] = useState(false);
   const [sbVehicleError, setSbVehicleError] = useState(false);
+  // تأكيد حفظ فرق عداد كبير (> 5000 كم): فيه السابقة والحالية والفرق للعرض في نافذة التأكيد
+  const [pendingLargeDiffSave, setPendingLargeDiffSave] = useState<{ start: number; current: number; diff: number } | null>(null);
   const sbDocRef = useRef<HTMLInputElement>(null);
   const sbDateRef = useRef<HTMLInputElement>(null);
   const sbOdoRef = useRef<HTMLInputElement>(null);
@@ -5760,6 +5762,11 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
         : 'العداد الحالي يجب أن يكون أكبر من أو يساوي بداية العداد');
       return;
     }
+    // فرق كبير (> 5000 كم): يطلب تأكيد بالسابقة والحالية والفرق قبل الحفظ
+    if (current - start > ODOMETER_REVIEW_LIMIT_KM && !pendingLargeDiffSave) {
+      setPendingLargeDiffSave({ start, current, diff: current - start });
+      return;
+    }
     const fuelActualValue = parseAmountExpression(entryForm.fuelActualValue);
     const parsedExpenses = Object.fromEntries(expenseFields.map(({ key }) => [key, parseAmountExpression(entryForm.expenses[key])])) as Record<keyof ExpenseBreakdown, number | null>;
     if (fuelActualValue === null || Object.values(parsedExpenses).some((amount) => amount === null)) {
@@ -6130,6 +6137,26 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
   const entryOdometerSummary = enteredOdometer !== null && Number.isFinite(enteredOdometer)
     ? `العداد: ${numberFormat.format(enteredOdometer)} كم${entryDistance > 0 ? ` · الفجوة: ${numberFormat.format(entryDistance)} كم` : ''}`
     : null;
+  // --- فحص القراءة الحالية مقابل السابقة (لحظي، مشترك بين الذكي واليدوي والنموذج الكامل) ---
+  // الحساب بيأخذ المسودة الحية قبل التثبيت عشان الإنذار يظهر أثناء الكتابة مش بس عند التثبيت
+  const ODOMETER_REVIEW_LIMIT_KM = 5000;
+  const liveCurrentOdometer = (() => {
+    const draft = (quickCurrentOdometerDraft || '').trim();
+    if (draft && Number.isFinite(Number(draft))) return Number(draft);
+    return enteredOdometer;
+  })();
+  const priorOdometerValue = entryForm.startOdometer.trim() && Number.isFinite(Number(entryForm.startOdometer)) ? Number(entryForm.startOdometer) : null;
+  const odometerReadingState = (() => {
+    if (liveCurrentOdometer === null || priorOdometerValue === null) return null;
+    const diff = liveCurrentOdometer - priorOdometerValue;
+    if (diff < 0) return { kind: 'negative' as const, diff };
+    if (diff > ODOMETER_REVIEW_LIMIT_KM) return { kind: 'large' as const, diff };
+    return null;
+  })();
+  const odometerAlertText = odometerReadingState === null ? ''
+    : odometerReadingState.kind === 'negative'
+      ? `الحالية أقل من السابقة — الفرق ${numberFormat.format(odometerReadingState.diff)} كم. راجع القراءة`
+      : `فرق كبير: ${numberFormat.format(odometerReadingState.diff)} كم أكتر من ${numberFormat.format(ODOMETER_REVIEW_LIMIT_KM)} — راجع القراءة`;
   const fuelActualValuePreview = parseAmountExpression(entryForm.fuelActualValue);
   const expenseAmountPreviews = Object.fromEntries(expenseFields.map(({ key }) => [key, parseAmountExpression(entryForm.expenses[key])])) as Record<keyof ExpenseBreakdown, number | null>;
   const entryExpenseTotal = Math.round(Object.values(expenseAmountPreviews).reduce<number>((sum, amount) => sum + (amount ?? 0), 0));
@@ -7917,21 +7944,24 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                 const dv=isO?quickCurrentOdometerDraft:quickEditorDraft;
                 const sd=isO?setQuickCurrentOdometerDraft:setQuickEditorDraft;
                 return(
-                  <div className="qc-editor" key={quickActiveCard}>
+                  <div className={['qc-editor',isO&&odometerReadingState?'is-odometer-alert':''].filter(Boolean).join(' ')} key={quickActiveCard}>
                     <div className="qc-editor-header"><span className="qc-editor-title">{lbl[quickActiveCard]}</span>{hint[quickActiveCard]&&<span className={'qc-editor-hint'+(isO?' qc-editor-hint-strong':'')}>{hint[quickActiveCard]}</span>}</div>
-                    {quickCellError&&<div className="qc-editor-error">{quickCellError}</div>}
+                    {/* الإنذار بيظهر جوه الكارت تحت الخانة (بمكان سطر السابقة) — مفيش رسالة فوق */}
+                    {isO&&odometerAlertText
+                      ? <div className="qc-strip-prior-odo qc-editor-prior-odo is-odometer-alert" role="alert"><span className="qc-strip-prior-label qc-odometer-alert-text">{odometerAlertText}</span></div>
+                      : quickCellError&&<div className="qc-editor-error">{quickCellError}</div>}
                                         <div className="qc-editor-row">
-                      <input ref={quickEditorInputRef} type="text" inputMode={numericCard?'numeric':'text'} enterKeyHint="next" className={'qc-editor-input'+(isO?' qc-editor-input--odometer':'')} value={dv} onChange={e=>sd(e.target.value)} onFocus={e=>e.currentTarget.select()} placeholder={lbl[quickActiveCard]}
+                      <input ref={quickEditorInputRef} type="text" inputMode={numericCard?'numeric':'text'} enterKeyHint="next" className={'qc-editor-input'+(isO?' qc-editor-input--odometer':'')+(isO&&odometerReadingState?' is-odometer-alert':'')} value={dv} onChange={e=>sd(e.target.value)} onFocus={e=>e.currentTarget.select()} placeholder={lbl[quickActiveCard]}
                         onKeyDown={e=>{
                           if(e.key==='Enter'){e.preventDefault();if(commitEditorDraft(quickActiveCard))advanceToNextCard(quickActiveCard);}
                           else if(e.key==='Escape'){e.preventDefault();setQuickActiveCard(null);setQuickCellError('');}
                         }}/>
-                      {isO&&entryForm.startOdometer&&Number(entryForm.startOdometer)>0&&(
+                      {isO&&odometerAlertText?null:(isO&&entryForm.startOdometer&&Number(entryForm.startOdometer)>0&&(
                         <div className="qc-strip-prior-odo qc-editor-prior-odo">
                           <span className="qc-strip-prior-label">السابقة: {Number(entryForm.startOdometer).toLocaleString('ar-EG')}</span>
                           <button type="button" className="qc-strip-prior-btn" onClick={()=>{sd(String(entryForm.startOdometer));window.setTimeout(()=>{if(commitEditorDraft(quickActiveCard))advanceToNextCard(quickActiveCard);},0);}}>نفس السابقة</button>
                         </div>
-                      )}
+                      ))}
                       {!numericCard&&<button type="button" className="qc-editor-commit" onClick={()=>{if(commitEditorDraft(quickActiveCard))advanceToNextCard(quickActiveCard);}}>تثبيت</button>}
                       <button type="button" className="qc-editor-cancel" onClick={()=>{setQuickActiveCard(null);setQuickCellError('');}}>إلغاء</button>
                       {numericCard&&(()=>{const np=makeQuickNumpad({getInput:()=>quickEditorInputRef.current,getValue:()=>dv,setValue:(v)=>sd(v)});return <><QuickNumpad onKey={np.press} onBackspace={np.backspace} onClear={np.clear} onCommit={()=>{if(commitEditorDraft(quickActiveCard))advanceToNextCard(quickActiveCard);}} dotLabel="."/><button type="button" className="qc-editor-commit qc-editor-commit-mobile" onClick={()=>{if(commitEditorDraft(quickActiveCard))advanceToNextCard(quickActiveCard);}}>تثبيت وانتقل</button></>;})()}
@@ -8382,15 +8412,17 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                               />
                             </div>
                             {/* القراءة الحالية */}
-                            <div className="qc-strip-field">
+                            <div className={`qc-strip-field${odometerReadingState ? ' is-odometer-alert' : ''}`}>
                               <div className="qc-strip-field-label"><Gauge size={12}/> القراءة الحالية</div>
-                              <input ref={sbOdoRef} type="text" inputMode="numeric" className="qc-strip-input" value={quickCurrentOdometerDraft||entryForm.currentOdometer||''} placeholder={entryForm.vehicleId ? (entryForm.startOdometer || 'القراءة') : 'القراءة'}
+                              <input ref={sbOdoRef} type="text" inputMode="numeric" className={`qc-strip-input${odometerReadingState ? ' is-odometer-alert' : ''}`} value={quickCurrentOdometerDraft||entryForm.currentOdometer||''} placeholder={entryForm.vehicleId ? (entryForm.startOdometer || 'القراءة') : 'القراءة'}
                                 onChange={e=>{setQuickCurrentOdometerDraft(e.target.value);}}
                                 onFocus={e=>{setQuickCurrentOdometerDraft(entryForm.currentOdometer?String(entryForm.currentOdometer):'');e.currentTarget.select();}}
                                 onBlur={()=>{commitQuickCurrentOdometer();}}
                                 onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();commitQuickCurrentOdometer();smartAmountRef.current?.focus();}else if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();commitQuickCurrentOdometer();window.setTimeout(()=>{smartAmountRef.current?.focus();},0);}else if(e.key==='Escape'){setQuickCurrentOdometerDraft('');}else if(e.key==='='||e.key==='ArrowDown'){e.preventDefault();const p=entryForm.startOdometer;if(p&&Number(p)>0){updateCurrentOdometer(String(p));setQuickCurrentOdometerDraft('');window.setTimeout(()=>{smartAmountRef.current?.focus();smartAmountRef.current?.select();},0);}}}}
                               />
-                              {entryForm.startOdometer&&Number(entryForm.startOdometer)>0&&(
+                              {odometerAlertText
+                                ? <div className="qc-strip-prior-odo is-odometer-alert" role="alert"><span className="qc-strip-prior-label qc-odometer-alert-text">{odometerAlertText}</span></div>
+                                : entryForm.startOdometer&&Number(entryForm.startOdometer)>0&&(
                                 <div className="qc-strip-prior-odo">
                                   <span className="qc-strip-prior-label">السابقة: {Number(entryForm.startOdometer).toLocaleString()}</span>
                                   <button type="button" tabIndex={-1} className="qc-strip-prior-btn" onClick={()=>{const p=entryForm.startOdometer;if(p&&Number(p)>0){updateCurrentOdometer(String(p));setQuickCurrentOdometerDraft('');window.setTimeout(()=>{smartAmountRef.current?.focus();smartAmountRef.current?.select();},0);}}}>نفس السابقة</button>
@@ -9195,7 +9227,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                   </div>
                   {startOdometerEditError && <small className="entry-field-error" role="alert">{startOdometerEditError}</small>}
                 </div>
-                <label className="entry-field entry-field-primary entry-editable-field"><span>القراءة الحالية</span><input required type="number" min="0" value={entryForm.currentOdometer} onChange={(event) => { const currentOdometer = event.target.value; setEntryForm({ ...entryForm, currentOdometer, liters: calculateFuelLiters(entryForm.vehicleId, Number(entryForm.startOdometer), Number(currentOdometer)).toFixed(1) }); }} /></label>
+                <label className={`entry-field entry-field-primary entry-editable-field${odometerReadingState ? ' is-odometer-alert' : ''}`}><span>القراءة الحالية</span><input required type="number" min="0" value={entryForm.currentOdometer} onChange={(event) => { const currentOdometer = event.target.value; setEntryForm({ ...entryForm, currentOdometer, liters: calculateFuelLiters(entryForm.vehicleId, Number(entryForm.startOdometer), Number(currentOdometer)).toFixed(1) }); }} />{odometerAlertText && <small className="entry-odometer-alert" role="alert">{odometerAlertText}</small>}</label>
                 <div className="entry-distance"><span>المسافة</span><strong>{numberFormat.format(entryDistance)} <small>كم</small></strong></div>
                 <label className="entry-field entry-field-readonly"><span>التموين الفعلي (لتر)</span><input type="number" min="0" step="0.1" value={entryForm.liters} readOnly /><small className="entry-field-help">يُحسب من فرق العداد ومعدل استهلاك السيارة</small></label>
                 <label className="entry-field entry-field-readonly"><span>قيمة التموين وفقًا للتر (جنيه)</span><input type="number" min="0" step="1" value={calculateAllowanceValue(entryForm.vehicleId, calculateFuelLiters(entryForm.vehicleId, Number(entryForm.startOdometer), Number(entryForm.currentOdometer)), editingEntryAllowancePrice)} readOnly /><small className="entry-field-help">{rateFormat.format(editingEntryAllowancePrice)} جنيه لكل لتر لجميع السيارات</small></label>
@@ -9290,10 +9322,18 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
               })}</div>}
             </section>
           </div>
-          {entryFormError && <p className="entry-form-error" role="alert" aria-live="assertive">{entryFormError}</p>}
+          {/* تحذير القراءة بقت جوه كارت القراءة نفسها — رسايل النموذج التانية فوق زي ما هي */}
+          {entryFormError && !odometerReadingState && <p className="entry-form-error" role="alert" aria-live="assertive">{entryFormError}</p>}
           <footer className="entry-form-actions" style={entryMode==='quick'?{display:'none'}:undefined}><div><span>إجمالي الحركة</span><strong>{hasInvalidAmount ? 'راجع المبالغ' : hasUnaddedAmounts ? 'اضغط إضافة أولًا' : currencyFormat.format(entryCostPreview)}</strong></div>{!editingEntryId && hasEnteredEntryData && <button type="button" className="entry-clear-button" onClick={()=>clearEntryForm()}><RotateCcw size={15} aria-hidden="true" />مسح البيانات</button>}<button className="fleet-button fleet-button-primary entry-save-button" type="submit">{editingEntryId ? 'حفظ التعديل' : 'حفظ الحركة'}</button></footer>
         </form>
       </section>}
+      {pendingLargeDiffSave && <div className="fleet-confirm-backdrop" role="presentation"><div className="fleet-confirm-dialog odometer-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="odometer-confirm-title"><span className="fleet-confirm-icon">!</span><h2 id="odometer-confirm-title">فرق كبير في القراءة — تأكيد الحفظ</h2><p>القراءة السابقة <strong dir="ltr">{numberFormat.format(pendingLargeDiffSave.start)}</strong> والقراءة الحالية <strong dir="ltr">{numberFormat.format(pendingLargeDiffSave.current)}</strong> والفرق <strong dir="ltr">{numberFormat.format(pendingLargeDiffSave.diff)}</strong> كم — أكتر من {numberFormat.format(ODOMETER_REVIEW_LIMIT_KM)} كم. راجع القراءة أو أكّد الحفظ.</p><div><button type="button" className="fleet-confirm-cancel" onClick={() => {
+        // مراجعة القراءة: ترجع التركيز للخانة من غير مسح أي بيانات
+        setPendingLargeDiffSave(null);
+        if (entryMode === 'full') { window.setTimeout(() => { document.querySelector<HTMLInputElement>('.entry-fuel-grid input[type=number].entry-editable-field input, #entry-fuel-content label.entry-field-primary input')?.focus(); }, 0); }
+        else if (expenseInputMode === 'smart') { window.setTimeout(() => { sbOdoRef.current?.focus(); sbOdoRef.current?.select(); }, 0); }
+        else { window.setTimeout(() => { openCard('currentOdometer'); quickCurrentOdometerInputRef.current?.focus(); quickCurrentOdometerInputRef.current?.select(); }, 0); }
+      }}>مراجعة القراءة</button><button type="button" className="fleet-confirm-ok" onClick={() => { const pending = pendingLargeDiffSave; setPendingLargeDiffSave(null); if (pending) { setEntryForm(f => ({ ...f, currentOdometer: String(pending.current) })); window.setTimeout(() => { const form = document.querySelector<HTMLFormElement>('.fleet-entry-modal'); form?.requestSubmit(); }, 0); } }}>تأكيد الحفظ</button></div></div></div>}
       {pendingDeleteEntry && <div className="fleet-confirm-backdrop" role="presentation"><div className="fleet-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="delete-entry-title"><span className="fleet-confirm-icon">!</span><h2 id="delete-entry-title">تأكيد حذف السجل</h2><p>لحذف حركة التعبئة بتاريخ <strong>{formatDateArabic(pendingDeleteEntry.date)}</strong> اكتب كلمة <strong>موافق</strong> ثم اضغط تأكيد.</p><input className="fleet-confirm-input" aria-label="اكتب موافق للتأكيد" value={deleteConfirmationText} onChange={(event) => setDeleteConfirmationText(event.target.value)} autoFocus placeholder="اكتب: موافق" /><div><button type="button" className="fleet-confirm-cancel" onClick={cancelDeleteConfirmation}>إلغاء</button><button type="button" className="fleet-confirm-ok" disabled={deleteConfirmationText.trim() !== 'موافق'} onClick={confirmDeleteEntry}>تأكيد الحذف</button></div></div></div>}
       {isClearEntriesConfirmationOpen && canEditFleet && <div className="fleet-confirm-backdrop" role="presentation"><div className="fleet-confirm-dialog clear-entries-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="clear-entries-title">
         <span className="fleet-confirm-icon">!</span>

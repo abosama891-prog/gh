@@ -5800,3 +5800,110 @@ button.fleet-seq-dup-entry:hover { border-color: color-mix(in srgb, var(--accent
   .fleet-entry-page .maintenance-inline-field--save { flex: 0 0 auto; width: 100%; }
   .fleet-entry-page .maintenance-inline-field--save .maintenance-inline-label { display: none; }
 }
+
+/* ==========================================================================
+   تنبيه القراءة الحالية جوه الخانة نفسها (كل الأوضاع + كل الثيمات + كمبيوتر وتلفون)
+   الحالة: الحالية أقل من السابقة (sالب) أو الفرق أكبر من 5000 كم — كارت منوّر أحمر
+   ========================================================================== */
+
+/* --- الإدخال الذكي: خانة الشريط --- */
+.fleet-entry-page .qc-strip-field.is-odometer-alert {
+  border-color: #dc2626;
+  background: rgba(254, 226, 226, .55);
+  box-shadow: 0 0 0 2px rgba(220, 38, 38, .22), 0 0 12px rgba(220, 38, 38, .3);
+}
+.fleet-entry-page .qc-strip-field.is-odometer-alert .qc-strip-field-label { color: #b91c1c; }
+.fleet-entry-page .qc-strip-field.is-odometer-alert .qc-strip-field-label svg { color: #dc2626; }
+.fleet-entry-page .qc-strip-input.is-odometer-alert {
+  border-color: #dc2626;
+  color: #b91c1c;
+  font-weight: 800;
+  box-shadow: inset 0 0 0 1px rgba(220, 38, 38, .35);
+}
+.fleet-entry-page .qc-strip-prior-odo.is-odometer-alert .qc-odometer-alert-text {
+  color: #b91c1c;
+  font-weight: 800;
+  white-space: normal;
+  line-height: 1.4;
+}
+
+/* --- محرر اليدوي --- */
+.fleet-entry-page .qc-editor.is-odometer-alert {
+  border-color: #dc2626;
+  box-shadow: 0 0 0 2px rgba(220, 38, 38, .2), 0 0 14px rgba(220, 38, 38, .28);
+  background: rgba(254, 241, 241, .6);
+}
+.fleet-entry-page .qc-editor.is-odometer-alert .qc-editor-title { color: #b91c1c; }
+.fleet-entry-page .qc-editor-input.is-odometer-alert {
+  border-color: #dc2626;
+  color: #b91c1c;
+  font-weight: 800;
+  box-shadow: inset 0 0 0 1px rgba(220, 38, 38, .3);
+}
+
+/* --- النموذج الكامل: كارت القراءة الحالية --- */
+.fleet-entry-page .entry-field.is-odometer-alert {
+  border-color: #dc2626;
+  background: rgba(254, 226, 226, .5);
+  box-shadow: 0 0 0 2px rgba(220, 38, 38, .2), 0 0 12px rgba(220, 38, 38, .28);
+}
+.fleet-entry-page .entry-field.is-odometer-alert > span,
+.fleet-entry-page .entry-field.is-odometer-alert .entry-field-label { color: #b91c1c; }
+.fleet-entry-page .entry-field.is-odometer-alert input { color: #b91c1c; font-weight: 800; border-color: #dc2626; }
+.fleet-entry-page .entry-odometer-alert {
+  display: block;
+  margin-top: 4px;
+  color: #b91c1c;
+  font-weight: 700;
+  font-size: calc(10px * var(--fleet-font-scale, 1));
+  line-height: 1.4;
+}
+/* التنبيه الداخلي ما يزحزحش ترتيب الخانات: ارتفاع محفوظ في صف المسافة */
+.fleet-entry-page .entry-distance { align-self: start; }
+
+/* --- الثيم الداكن: نفس الإضاءة واضحة على الخلفية الغامقة --- */
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-strip-field.is-odometer-alert,
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-editor.is-odometer-alert,
+.fleet-app.fleet-theme-dark .fleet-entry-page .entry-field.is-odometer-alert {
+  background: rgba(220, 38, 38, .16);
+  border-color: #f87171;
+  box-shadow: 0 0 0 2px rgba(248, 113, 113, .25), 0 0 14px rgba(220, 38, 38, .35);
+}
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-strip-field.is-odometer-alert .qc-strip-field-label,
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-editor.is-odometer-alert .qc-editor-title,
+.fleet-app.fleet-theme-dark .fleet-entry-page .entry-field.is-odometer-alert > span,
+.fleet-app.fleet-theme-dark .fleet-entry-page .entry-field.is-odometer-alert .entry-field-label,
+.fleet-app.fleet-theme-dark .fleet-entry-page .entry-odometer-alert,
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-odometer-alert-text {
+  color: #fca5a5;
+}
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-strip-input.is-odometer-alert,
+.fleet-app.fleet-theme-dark .fleet-entry-page .qc-editor-input.is-odometer-alert,
+.fleet-app.fleet-theme-dark .fleet-entry-page .entry-field.is-odometer-alert input {
+  color: #fecaca;
+  border-color: #f87171;
+}
+
+/* --- الثيم الدافئ: نفس الإضاءة على الخلفية الخوخية --- */
+.fleet-app.fleet-theme-warm .fleet-entry-page .qc-strip-field.is-odometer-alert,
+.fleet-app.fleet-theme-warm .fleet-entry-page .qc-editor.is-odometer-alert,
+.fleet-app.fleet-theme-warm .fleet-entry-page .entry-field.is-odometer-alert {
+  background: rgba(254, 226, 226, .7);
+  border-color: #dc2626;
+}
+/* نفس قوة قواعد الثيم عشان العنوان والرقم يبقوا أحمر فعلًا */
+.fleet-app.fleet-theme-warm .fleet-entry-page .entry-form-section .entry-field.is-odometer-alert > span,
+.fleet-app.fleet-theme-warm .fleet-entry-page .entry-form-section .entry-field.is-odometer-alert .entry-field-label { color: #991b1b; }
+.fleet-app.fleet-theme-warm .fleet-entry-page .entry-form-section .entry-field.is-odometer-alert input { color: #991b1b; }
+.fleet-app.fleet-theme-warm .fleet-entry-page.qc-smart-mode .qc-strip-field.is-odometer-alert {
+  border-color: #dc2626;
+  background: rgba(254, 226, 226, .75);
+  box-shadow: 0 0 0 2px rgba(220, 38, 38, .25), 0 0 12px rgba(220, 38, 38, .32);
+}
+.fleet-app.fleet-theme-warm .fleet-entry-page.qc-smart-mode .qc-strip-field.is-odometer-alert .qc-strip-field-label { color: #991b1b; }
+.fleet-app.fleet-theme-warm .fleet-entry-page.qc-smart-mode .qc-strip-field.is-odometer-alert .qc-strip-field-label svg { color: #dc2626; background: #fee2e2; }
+.fleet-app.fleet-theme-warm .fleet-entry-page.qc-smart-mode .qc-strip-input.is-odometer-alert { color: #991b1b; }
+.fleet-app.fleet-theme-warm .fleet-entry-page .qc-editor.is-odometer-alert { border-color: #dc2626; background: rgba(254, 226, 226, .7); }
+.fleet-app.fleet-theme-warm .fleet-entry-page .qc-editor-input.is-odometer-alert { border-color: #dc2626; color: #991b1b; }
+.fleet-app.fleet-theme-warm .fleet-entry-page .entry-odometer-alert,
+.fleet-app.fleet-theme-warm .fleet-entry-page .qc-odometer-alert-text { color: #991b1b; }
