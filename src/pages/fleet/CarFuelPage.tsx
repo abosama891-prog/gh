@@ -1348,6 +1348,16 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
   const [sequenceSelected, setSequenceSelected] = useState<Set<number>>(() => new Set());
   const [sequenceExpandedDuplicates, setSequenceExpandedDuplicates] = useState<Set<number>>(() => new Set());
   const [sequenceExpandedNotes, setSequenceExpandedNotes] = useState<Set<number>>(() => new Set());
+  // لوحة "ناقص من غير ملاحظة" السريعة في شريط الإدخال (تحت الشريط — مش صفحة جديدة)
+  const [sequenceQuickPanelOpen, setSequenceQuickPanelOpen] = useState(false);
+  const [sequenceQuickKind, setSequenceQuickKind] = useState<SequenceNoteKind>('cancelled');
+  const [sequenceQuickBulkNote, setSequenceQuickBulkNote] = useState('');
+  const [sequenceQuickSelected, setSequenceQuickSelected] = useState<Set<number>>(() => new Set());
+  const [sequenceQuickDrafts, setSequenceQuickDrafts] = useState<Record<number, string>>({});
+  const sequenceQuickBadgeRef = useRef<HTMLButtonElement>(null);
+  const sequenceQuickPanelRef = useRef<HTMLDivElement>(null);
+  // مكان التركيز في التسجيل قبل فتح اللوحة — عشان يرجع لمكانه بعد القفل/الحفظ
+  const sequenceQuickReturnFocusRef = useRef<HTMLElement | null>(null);
   const [smartTypeQuery, setSmartTypeQuery] = useState('');
   const [smartTypeOpen, setSmartTypeOpen] = useState(false);
   const [smartTypeHighlight, setSmartTypeHighlight] = useState(0);
@@ -2852,7 +2862,8 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     return latest ? latest.slice(0, 7) : dateInputValue(new Date()).slice(0, 7);
   }, [data.entries]);
   const activeSequenceMonth = /^\d{4}-\d{2}$/.test(sequenceMonth) ? sequenceMonth : defaultSequenceMonth;
-  const sequenceCheck = useMemo(() => {
+  // فحص التسلسل لشهر معيّن — دالة مشتركة بين صفحة فحص التسلسل (activeSequenceMonth) وبادج الشريط العلوي (شهر تاريخ التسجيل)
+  const buildSequenceCheck = useCallback((month: string) => {
     // فرق أكبر من كده بين رقم ورقم = مستند بعيد عن تسلسل الشهر (ما يوسعش النطاق)
     const outlierGap = 30;
     const byNumber = new Map<number, { raw: string; date: string; dates: string[]; entries: FuelEntry[] }>();
@@ -2861,7 +2872,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
       const digits = raw.replace(/[^\d]/g, '');
       if (!digits) continue;
       const date = typeof entry.date === 'string' ? entry.date : '';
-      if (!date.startsWith(activeSequenceMonth)) continue;
+      if (!date.startsWith(month)) continue;
       const number = parseInt(digits, 10);
       if (!Number.isFinite(number)) continue;
       const existing = byNumber.get(number);
@@ -2878,7 +2889,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     for (const key of Object.keys(notes)) {
       const separator = key.lastIndexOf('_');
       if (separator < 0) continue;
-      if (key.slice(0, separator) !== activeSequenceMonth) continue;
+      if (key.slice(0, separator) !== month) continue;
       const noteDigits = key.slice(separator + 1);
       if (/^\d+$/.test(noteDigits)) notedNumbers.add(parseInt(noteDigits, 10));
     }
@@ -2916,7 +2927,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
       const info = mainSet.has(number) ? byNumber.get(number) : undefined;
       if (!info) {
         // الرقم الناقص: لو مفسّر بملاحظة (صيانة/ملغي) يبقى صف رمادي مش ناقص
-        const note = notes[sequenceNoteKey(activeSequenceMonth, number)];
+        const note = notes[sequenceNoteKey(month, number)];
         if (note) {
           rows.push({ number, raw: String(number), status: 'noted', dates: [], count: 0, entry: null, entries: [], noteKind: note.kind, noteText: note.note, noteLines: note.lines || [] });
         } else {
@@ -2957,7 +2968,8 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
       notedCount,
       duplicateCount: rows.filter((row) => row.status === 'duplicate').length,
     };
-  }, [data.entries, data.sequenceDocumentNotes, activeSequenceMonth]);
+  }, [data.entries, data.sequenceDocumentNotes]);
+  const sequenceCheck = useMemo(() => buildSequenceCheck(activeSequenceMonth), [buildSequenceCheck, activeSequenceMonth]);
   const sequenceVisibleRows = useMemo(() => {
     if (sequenceCheck.empty) return [];
     if (sequenceFilter === 'missing') return sequenceCheck.rows.filter((row) => row.status === 'missing');
@@ -2972,6 +2984,43 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
   );
   const sequenceAllVisibleSelected = sequenceVisibleMissingRows.length > 0
     && sequenceVisibleMissingRows.every((row) => sequenceSelected.has(row.number));
+
+  // ===== بادج "ناقص من غير ملاحظة" في شريط الإدخال =====
+  // نفس مصدر فحص التسلسل ونفس تخزين الملاحظات، لكن شهره مستقل عن شهر صفحة فحص التسلسل:
+  // شهر البادج = شهر تاريخ التسجيل المكتوب (يدوي/ذكي/النموذج الكامل)، ولو التاريخ فاضي أو مش مكتمل
+  // يرجع لشهر آخر رقم مستند الظاهر في الشريط العلوي (عشان تشوف الناقص قبل ما تكتب التاريخ)
+  const sequenceBadgeDateDraft = entryMode === 'full'
+    ? entryForm.date
+    : expenseInputMode === 'smart'
+      ? (sbDateDraft !== null ? sbDateDraft : entryForm.date)
+      : (quickDateDraft || entryForm.date);
+  const sequenceBadgeDraftMonth = useMemo(() => {
+    const iso = parseEntryDateInput(sequenceBadgeDateDraft);
+    return iso ? iso.slice(0, 7) : null;
+  }, [sequenceBadgeDateDraft]);
+  // شهر آخر رقم مستند معروض في الشريط (شهر حركة الرقم نفسه)
+  const lastDocumentMonth = useMemo(() => {
+    for (const entry of data.entries) {
+      if (entry.documentNumber && entry.documentNumber.trim()) {
+        const date = typeof entry.date === 'string' ? entry.date : '';
+        if (/^\d{4}-\d{2}-\d{2}$/.test(date)) return date.slice(0, 7);
+      }
+    }
+    return null;
+  }, [data.entries]);
+  const sequenceBadgeMonth = sequenceBadgeDraftMonth || lastDocumentMonth || defaultSequenceMonth;
+  const sequenceBadgeCheck = useMemo(() => buildSequenceCheck(sequenceBadgeMonth), [buildSequenceCheck, sequenceBadgeMonth]);
+  const sequenceLastNumberNumeric = useMemo(() => {
+    const parsed = parseInt((lastDocumentNumber || '').trim(), 10);
+    return Number.isFinite(parsed) ? parsed : null;
+  }, [lastDocumentNumber]);
+  const sequenceBadgeRows = useMemo(() => {
+    if (sequenceBadgeCheck.empty) return [] as SequenceRow[];
+    return sequenceBadgeCheck.rows
+      .filter((row) => row.status === 'missing' && (sequenceLastNumberNumeric === null || row.number <= sequenceLastNumberNumeric))
+      .slice()
+      .sort((a, b) => a.number - b.number);
+  }, [sequenceBadgeCheck, sequenceLastNumberNumeric]);
 
   const addSuggestion = useCallback((kind: 'driver'|'route', name: string) => {
     const trimmed = name.trim();
@@ -4644,6 +4693,20 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     setSequenceNoteTextDraft('');
   };
   const closeSequenceNoteEditor = () => setSequenceNoteTarget(null);
+  // الكتابة في مخزن ملاحظات التسلسل نفسه — نفس الصلاحيات ونفس حماية المزامنة
+  const persistSequenceNotes = (month: string, numbers: number[], kind: SequenceNoteKind, note: string, keepLines?: SequenceNoteLine[]) => {
+    if (!canEditFleet) { notifyAccessDenied(); return; }
+    if (numbers.length === 0) return;
+    setData((prev) => {
+      const notes: SequenceDocumentNotes = { ...(prev.sequenceDocumentNotes || {}) };
+      for (const number of numbers) {
+        notes[sequenceNoteKey(month, number)] = keepLines && keepLines.length > 0
+          ? { kind, note, lines: keepLines }
+          : { kind, note };
+      }
+      return { ...prev, sequenceDocumentNotes: notes };
+    });
+  };
   // حفظ الملاحظة (رقم واحد أو مجموعة) جوه بيانات الموقع لتتزامن وتدخل النسخة الاحتياطية
   const saveSequenceNote = () => {
     const target = sequenceNoteTarget;
@@ -4652,18 +4715,102 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     const note = sequenceNoteTextDraft.trim();
     const single = target.numbers.length === 1;
     const keepLines = single && kind === 'maintenance' ? target.existing?.lines : undefined;
-    setData((prev) => {
-      const notes: SequenceDocumentNotes = { ...(prev.sequenceDocumentNotes || {}) };
-      for (const number of target.numbers) {
-        notes[sequenceNoteKey(target.month, number)] = keepLines && keepLines.length > 0
-          ? { kind, note, lines: keepLines }
-          : { kind, note };
-      }
-      return { ...prev, sequenceDocumentNotes: notes };
-    });
+    persistSequenceNotes(target.month, target.numbers, kind, note, keepLines);
     setSequenceNoteTarget(null);
     setSequenceSelected(new Set());
   };
+
+  // ===== لوحة "ناقص من غير ملاحظة" السريعة في شريط الإدخال =====
+  // كل العمليات على حالة اللوحة ومخزن ملاحظات التسلسل بس — من غير أي مساس بالتسجيل الشغال
+  const resetSequenceQuickPanelState = useCallback(() => {
+    setSequenceQuickPanelOpen(false);
+    setSequenceQuickKind('cancelled');
+    setSequenceQuickSelected(new Set());
+    setSequenceQuickDrafts({});
+    setSequenceQuickBulkNote('');
+  }, []);
+  const closeSequenceQuickPanel = useCallback(() => {
+    resetSequenceQuickPanelState();
+    window.setTimeout(() => {
+      const back = sequenceQuickReturnFocusRef.current;
+      if (back && back.isConnected) { back.focus(); return; }
+      sequenceQuickBadgeRef.current?.focus();
+    }, 0);
+  }, [resetSequenceQuickPanelState]);
+  const toggleSequenceQuickPanel = () => {
+    if (sequenceQuickPanelOpen) { closeSequenceQuickPanel(); return; }
+    if (!canEditFleet) { notifyAccessDenied(); return; }
+    // نحفظ مكان التسجيل الحالي قبل ما ينتقل التركيز للبادج — يرجع لمكانه بعد القفل
+    const active = document.activeElement;
+    if (active instanceof HTMLElement && active !== sequenceQuickBadgeRef.current) sequenceQuickReturnFocusRef.current = active;
+    resetSequenceQuickPanelState();
+    setSequenceQuickPanelOpen(true);
+  };
+  const toggleSequenceQuickRow = (number: number) => {
+    setSequenceQuickSelected((current) => {
+      const next = new Set(current);
+      if (next.has(number)) next.delete(number); else next.add(number);
+      return next;
+    });
+  };
+  const sequenceQuickAllSelected = sequenceBadgeRows.length > 0 && sequenceBadgeRows.every((row) => sequenceQuickSelected.has(row.number));
+  const toggleSequenceQuickAll = () => {
+    setSequenceQuickSelected((current) => {
+      if (sequenceBadgeRows.length > 0 && sequenceBadgeRows.every((row) => current.has(row.number))) return new Set();
+      return new Set(sequenceBadgeRows.map((row) => row.number));
+    });
+  };
+  const setSequenceQuickDraft = (number: number, value: string) => {
+    setSequenceQuickDrafts((current) => ({ ...current, [number]: value }));
+  };
+  // حفظ ملاحظة رقم واحد من اللوحة — نفس الصلاحيات ونفس التخزين ونفس حماية المزامنة
+  const saveSequenceQuickRow = (number: number) => {
+    if (!canEditFleet) { notifyAccessDenied(); return; }
+    const note = (sequenceQuickDrafts[number] || '').trim();
+    persistSequenceNotes(sequenceBadgeMonth, [number], sequenceQuickKind, note);
+    setSequenceQuickSelected((current) => { const next = new Set(current); next.delete(number); return next; });
+    setSequenceQuickDrafts((current) => { const next = { ...current }; delete next[number]; return next; });
+  };
+  // حفظ ملاحظة واحدة لكل الأرقام المحددة (أو كل الناقص لو مفيش تحديد) — ملاحظة للكل
+  const saveSequenceQuickBulk = () => {
+    if (!canEditFleet) { notifyAccessDenied(); return; }
+    const note = sequenceQuickBulkNote.trim();
+    if (!note) return;
+    const targetRows = sequenceQuickSelected.size > 0
+      ? sequenceBadgeRows.filter((row) => sequenceQuickSelected.has(row.number))
+      : sequenceBadgeRows;
+    if (targetRows.length === 0) return;
+    persistSequenceNotes(sequenceBadgeMonth, targetRows.map((row) => row.number), sequenceQuickKind, note);
+    setSequenceQuickSelected(new Set());
+    setSequenceQuickDrafts({});
+    setSequenceQuickBulkNote('');
+  };
+  // اللوحة تقفل لوحدها لما ميبقاش فيه ناقص من غير ملاحظة (بعد حفظ الأرقام) والتركيز يرجع لمكانه
+  useEffect(() => {
+    if (sequenceQuickPanelOpen && sequenceBadgeRows.length === 0) closeSequenceQuickPanel();
+  }, [sequenceQuickPanelOpen, sequenceBadgeRows.length, closeSequenceQuickPanel]);
+  // Esc يقفل اللوحة ويرجع التركيز لمكانه، والنقر بره يقفلها
+  useEffect(() => {
+    if (!sequenceQuickPanelOpen) return undefined;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      closeSequenceQuickPanel();
+    };
+    const closeOnOutsideClick = (event: PointerEvent) => {
+      const target = event.target;
+      if (!(target instanceof Node)) return;
+      if (sequenceQuickBadgeRef.current?.contains(target)) return;
+      if (sequenceQuickPanelRef.current?.contains(target)) return;
+      closeSequenceQuickPanel();
+    };
+    document.addEventListener('keydown', closeOnEscape);
+    document.addEventListener('pointerdown', closeOnOutsideClick);
+    return () => {
+      document.removeEventListener('keydown', closeOnEscape);
+      document.removeEventListener('pointerdown', closeOnOutsideClick);
+    };
+  }, [sequenceQuickPanelOpen, closeSequenceQuickPanel]);
   // حذف الملاحظة: الرقم يرجع ناقص تاني
   const deleteSequenceNote = (number: number) => {
     if (!canEditFleet) { notifyAccessDenied(); return; }
@@ -7783,6 +7930,21 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
             {canEditFleet && <button type="button" className="entry-mode-maintenance-btn" onClick={toggleMaintenanceSection} aria-expanded={maintenanceSectionOpen}><Wrench size={15} aria-hidden="true" />صيانة</button>}
             <button type="button" className="entry-mode-home-btn" onClick={closeEntryPage} title="الرئيسية" aria-label="الرئيسية"><Home size={17} aria-hidden="true" /></button>
             <div className="entry-mode-docnum-group" ref={docSearchToolbarRef}>
+              {sequenceBadgeRows.length > 0 && <button type="button"
+                ref={sequenceQuickBadgeRef}
+                className={['entry-mode-seq-badge', sequenceQuickPanelOpen ? 'is-open' : ''].filter(Boolean).join(' ')}
+                onPointerDown={() => { const active = document.activeElement; if (active instanceof HTMLElement && active !== sequenceQuickBadgeRef.current) sequenceQuickReturnFocusRef.current = active; }}
+                onClick={toggleSequenceQuickPanel}
+                aria-expanded={sequenceQuickPanelOpen}
+                aria-label={`ناقص ${sequenceBadgeRows.length} من غير ملاحظة`}
+                title={`ناقص ${numberFormat.format(sequenceBadgeRows.length)}: ${sequenceBadgeRows.map((row) => row.raw).join('، ')} من غير ملاحظة`}
+              >
+                <AlertCircle size={15} aria-hidden="true" />
+                {/* الأرقام تظهر بس لو الناقص 3 أو أقل (زي ناقص 2: 600، 601)، وأكتر من 3 يعرض العدد بس (زي ناقص 36) — والأرقام كلها تفضل في اللوحة. على التلفون العدد بس دايمًا عبر CSS. */}
+                {sequenceBadgeRows.length <= 3
+                  ? <><span className="entry-mode-seq-badge-text">ناقص <bdi>{numberFormat.format(sequenceBadgeRows.length)}</bdi><span className="entry-mode-seq-badge-sep" aria-hidden="true">:</span></span><span className="entry-mode-seq-badge-nums" dir="ltr">{sequenceBadgeRows.map((row) => row.raw).join('، ')}</span></>
+                  : <span className="entry-mode-seq-badge-text">ناقص <bdi>{numberFormat.format(sequenceBadgeRows.length)}</bdi></span>}
+              </button>}
               {canEditFleet && <button type="button"
                 className={['entry-mode-docsearch-btn', docSearchOpen ? 'is-open' : ''].filter(Boolean).join(' ')}
                 title="بحث برقم المستند" aria-label="بحث برقم المستند"
@@ -7824,6 +7986,41 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
               </div>}
             </div>
           </div>
+          {/* لوحة "ناقص من غير ملاحظة" السريعة: تفتح تحت الشريط من غير ما تلمس التسجيل الشغال */}
+          {sequenceQuickPanelOpen && sequenceBadgeRows.length > 0 && <div
+            className="entry-mode-seq-panel"
+            ref={sequenceQuickPanelRef}
+            role="dialog"
+            aria-label="ناقص من غير ملاحظة"
+            onKeyDown={(e) => { if (e.key !== 'Escape') e.stopPropagation(); }}>
+            <div className="entry-mode-seq-panel-head">
+              <span className="entry-mode-seq-panel-title">ناقص من غير ملاحظة <small><CalendarDays size={12} aria-hidden="true" />{deviationMonthDisplayName(sequenceBadgeMonth)}</small></span>
+              <span className="entry-mode-seq-panel-kinds">
+                <button type="button" className={sequenceQuickKind === 'cancelled' ? 'is-active' : ''} onClick={() => setSequenceQuickKind('cancelled')}><X size={12} aria-hidden="true" />ملغي</button>
+                <button type="button" className={sequenceQuickKind === 'maintenance' ? 'is-active' : ''} onClick={() => setSequenceQuickKind('maintenance')}><Wrench size={12} aria-hidden="true" />صيانة</button>
+              </span>
+              <button type="button" className="entry-mode-seq-panel-close" onClick={closeSequenceQuickPanel} aria-label="إغلاق">×</button>
+            </div>
+            <div className="entry-mode-seq-panel-bulk">
+              <button type="button" className={['entry-mode-seq-bulk-select', sequenceQuickAllSelected ? 'is-active' : ''].filter(Boolean).join(' ')} onClick={toggleSequenceQuickAll} aria-pressed={sequenceQuickAllSelected}>{sequenceQuickAllSelected ? 'إلغاء تحديد الكل' : 'تحديد الكل'}</button>
+              <input type="text" className="entry-mode-seq-bulk-input" value={sequenceQuickBulkNote} placeholder="ملاحظة للكل — مثال: ملغي" aria-label="ملاحظة للكل"
+                onChange={(e) => setSequenceQuickBulkNote(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); saveSequenceQuickBulk(); } }} />
+              <button type="button" className="entry-mode-seq-bulk-save" disabled={!canEditFleet || sequenceQuickSelected.size === 0 || !sequenceQuickBulkNote.trim()} onClick={saveSequenceQuickBulk}><Save size={13} aria-hidden="true" />حفظ {sequenceQuickSelected.size > 0 ? `المحدد (${numberFormat.format(sequenceQuickSelected.size)})` : 'الكل'}</button>
+            </div>
+            <div className="entry-mode-seq-rows">
+              {sequenceBadgeRows.map((row) => <div className="entry-mode-seq-row" key={row.number}>
+                <label className="entry-mode-seq-row-select">
+                  <input type="checkbox" checked={sequenceQuickSelected.has(row.number)} onChange={() => toggleSequenceQuickRow(row.number)} />
+                  <bdi className="entry-mode-seq-row-num">{row.raw}</bdi>
+                </label>
+                <input type="text" className="entry-mode-seq-row-input" value={sequenceQuickDrafts[row.number] ?? ''} placeholder="ملاحظة" aria-label={`ملاحظة الرقم ${row.raw}`}
+                  onChange={(e) => setSequenceQuickDraft(row.number, e.target.value)}
+                  onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); saveSequenceQuickRow(row.number); } }} />
+                <button type="button" className="entry-mode-seq-row-save" disabled={!canEditFleet || !(sequenceQuickDrafts[row.number] || '').trim()} onClick={() => saveSequenceQuickRow(row.number)}>حفظ</button>
+              </div>)}
+            </div>
+          </div>}
           {/* قسم الصيانة المستقل: عند فتحه يظهر لوحده ويُخفى الإدخال تحته (ذكي/يدوي/نموذج كامل) */}
           {canEditFleet && (
             <section className={['maintenance-inline', maintenanceSectionOpen ? 'is-open' : ''].filter(Boolean).join(' ')} aria-label="إضافة صيانة - مصروف مستقل" onKeyDown={(e) => { if (e.ctrlKey && e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); saveMaintenanceInline(); } }}>

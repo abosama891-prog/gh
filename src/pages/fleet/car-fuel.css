@@ -5907,3 +5907,177 @@ button.fleet-seq-dup-entry:hover { border-color: color-mix(in srgb, var(--accent
 .fleet-app.fleet-theme-warm .fleet-entry-page .qc-editor-input.is-odometer-alert { border-color: #dc2626; color: #991b1b; }
 .fleet-app.fleet-theme-warm .fleet-entry-page .entry-odometer-alert,
 .fleet-app.fleet-theme-warm .fleet-entry-page .qc-odometer-alert-text { color: #991b1b; }
+
+/* ==========================================================================
+   بادج ولوحة "ناقص من غير ملاحظة" في شريط الإدخال
+   البادج جنب كبسولة آخر رقم مستند، ودوسة البادج تفتح لوحة صغيرة تحت الشريط (مش صفحة جديدة).
+   المصدر: نفس حساب فحص التسلسل ونفس مخزن ملاحظات التسلسل — من غير تمرير أفقي.
+   ========================================================================== */
+
+/* --- البادج: أولوية أعلى من قاعدة .entry-mode-toggle button عشان الارتفاع ما يتغيرش --- */
+.entry-mode-toggle .entry-mode-seq-badge {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 13px;
+  border: 1px solid #f2c886;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(247,205,125,.30), rgba(203,122,17,.34));
+  color: #ffe9c2;
+  font: inherit;
+  font-size: calc(13px * var(--fleet-font-scale, 1));
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+.entry-mode-toggle .entry-mode-seq-badge svg { flex: none; }
+.entry-mode-toggle .entry-mode-seq-badge:hover { border-color: #ffe4b0; background: linear-gradient(180deg, rgba(247,205,125,.5), rgba(203,122,17,.55)); }
+.entry-mode-toggle .entry-mode-seq-badge.is-open { border-color: #fff; color: #3b2404; background: linear-gradient(180deg, #f7cd7d 0%, #e39a2a 55%, #cb7a11 100%); }
+.entry-mode-seq-badge-text { font-weight: 800; }
+.entry-mode-seq-badge-nums { font-weight: 700; opacity: .92; }
+.entry-mode-seq-badge-sep { font-weight: 700; opacity: .92; }
+
+/* --- اللوحة الصغيرة تحت الشريط: عرض محدود على قد المحتوى + ارتفاع أقصى بتمرير داخلي --- */
+.entry-mode-seq-panel {
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: min(calc(100% - 28px), 520px);
+  margin-block: 6px 0;
+  margin-inline-start: auto;
+  margin-inline-end: 14px;
+  padding: 8px 10px;
+  max-height: min(58vh, 440px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line, #d7e0dc);
+  border-radius: 12px;
+  background: var(--surface, #ffffff);
+  color: var(--ink, #123B4F);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, .16);
+}
+.entry-mode-seq-panel-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.entry-mode-seq-panel-title { display: inline-flex; align-items: center; gap: 6px; font-size: calc(13px * var(--fleet-font-scale, 1)); font-weight: 800; color: var(--ink, #123B4F); }
+.entry-mode-seq-panel-title small { display: inline-flex; align-items: center; gap: 4px; font-size: calc(11px * var(--fleet-font-scale, 1)); font-weight: 700; color: var(--ink-muted, #64748b); }
+.entry-mode-seq-panel-kinds { display: inline-flex; gap: 6px; margin-inline-start: auto; }
+.entry-mode-seq-panel-kinds button { display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; border: 1px solid var(--line, #c8d4dc); border-radius: 999px; background: var(--surface-soft, #fff7ed); color: var(--ink-soft, #334155); font: inherit; font-size: calc(11.5px * var(--fleet-font-scale, 1)); font-weight: 800; cursor: pointer; }
+.entry-mode-seq-panel-kinds button.is-active { background: var(--accent, #E86A17); border-color: var(--accent-dark, #c2410c); color: #fff; }
+.entry-mode-seq-panel-close { flex: none; width: 28px; height: 28px; display: inline-grid; place-items: center; border: 1px solid var(--line, #c8d4dc); border-radius: 50%; background: var(--surface, #fff); color: var(--ink-soft, #334155); font: inherit; font-size: 16px; line-height: 1; cursor: pointer; }
+.entry-mode-seq-panel-close:hover { border-color: var(--accent, #E86A17); color: var(--accent-dark, #c2410c); }
+.entry-mode-seq-panel-bulk { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 6px; border: 1px solid var(--line, #e4e9ed); border-radius: 10px; background: color-mix(in srgb, var(--accent, #E86A17) 6%, var(--surface, #fff)); }
+.entry-mode-seq-bulk-select { flex: none; padding: 6px 10px; border: 1px solid var(--line, #c8d4dc); border-radius: 999px; background: var(--surface, #fff); color: var(--ink-soft, #334155); font: inherit; font-size: calc(11.5px * var(--fleet-font-scale, 1)); font-weight: 800; cursor: pointer; }
+.entry-mode-seq-bulk-select.is-active { background: var(--accent, #E86A17); border-color: var(--accent-dark, #c2410c); color: #fff; }
+.entry-mode-seq-bulk-input { flex: 1 1 120px; min-width: 0; height: 30px; padding: 0 9px; border: 1px solid var(--line, #c8d4dc); border-radius: 8px; background: var(--surface, #fff); color: var(--ink, #123B4F); font: inherit; font-size: calc(12px * var(--fleet-font-scale, 1)); }
+.entry-mode-seq-bulk-input:focus { outline: none; border-color: var(--accent, #E86A17); }
+.entry-mode-seq-bulk-save { flex: none; display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; border: 1px solid var(--accent-dark, #c2410c); border-radius: 8px; background: var(--accent, #E86A17); color: #fff; font: inherit; font-size: calc(11.5px * var(--fleet-font-scale, 1)); font-weight: 800; cursor: pointer; }
+.entry-mode-seq-bulk-save:disabled { opacity: .5; cursor: not-allowed; }
+.entry-mode-seq-rows { display: flex; flex-direction: column; gap: 5px; }
+.entry-mode-seq-row { display: flex; align-items: center; flex-wrap: nowrap; gap: 6px; padding: 2px 6px; border: 1px solid var(--line, #e4e9ed); border-radius: 9px; background: var(--surface, #fff); }
+.entry-mode-seq-row-select { display: inline-flex; align-items: center; gap: 5px; flex: none; cursor: pointer; }
+.entry-mode-seq-row-select input { width: 15px; height: 15px; accent-color: var(--accent, #E86A17); cursor: pointer; }
+.entry-mode-seq-row-num { min-width: 30px; display: inline-block; text-align: center; font-size: calc(13px * var(--fleet-font-scale, 1)); font-weight: 900; color: var(--accent-dark, #c2410c); }
+.entry-mode-seq-row-input { flex: 1 1 80px; min-width: 0; height: 28px; padding: 0 8px; border: 1px solid var(--line, #c8d4dc); border-radius: 8px; background: var(--surface, #fff); color: var(--ink, #123B4F); font: inherit; font-size: calc(12px * var(--fleet-font-scale, 1)); }
+.entry-mode-seq-row-input:focus { outline: none; border-color: var(--accent, #E86A17); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent, #E86A17) 22%, transparent); }
+.entry-mode-seq-row-save { flex: none; padding: 5px 10px; border: 1px solid var(--line, #c8d4dc); border-radius: 8px; background: var(--surface-soft, #fff7ed); color: var(--ink-soft, #334155); font: inherit; font-size: calc(11.5px * var(--fleet-font-scale, 1)); font-weight: 800; cursor: pointer; }
+.entry-mode-seq-row-save:hover { border-color: var(--accent, #E86A17); color: var(--accent-dark, #c2410c); }
+.entry-mode-seq-row-save:disabled { opacity: .5; cursor: not-allowed; }
+
+/* --- الثيم الدافئ: الشريط برتقالي فالبادج بلونه --- */
+.fleet-app.fleet-theme-warm .entry-mode-toggle .entry-mode-seq-badge { border-color: #ffd9bd; background: rgba(255, 255, 255, .18); color: #fff5ec; }
+.fleet-app.fleet-theme-warm .entry-mode-toggle .entry-mode-seq-badge:hover { border-color: #fff; background: rgba(255, 255, 255, .3); }
+.fleet-app.fleet-theme-warm .entry-mode-toggle .entry-mode-seq-badge.is-open { border-color: #fff; color: #7c2d12; background: linear-gradient(180deg, #fff3e9 0%, #ffdcc0 100%); }
+
+/* --- الثيم الداكن: وضوح اللوحة والبادج --- */
+.fleet-app.fleet-theme-dark .entry-mode-toggle .entry-mode-seq-badge { border-color: #fbbf24; background: rgba(251, 191, 36, .16); color: #fde68a; }
+.fleet-app.fleet-theme-dark .entry-mode-toggle .entry-mode-seq-badge.is-open { border-color: #fde68a; color: #111827; background: linear-gradient(180deg, #fde68a 0%, #f59e0b 100%); }
+.fleet-app.fleet-theme-dark .entry-mode-seq-panel-title small { color: var(--ink-muted, #94a3b8); }
+.fleet-app.fleet-theme-dark .entry-mode-seq-panel-kinds button.is-active { color: #111827; }
+.fleet-app.fleet-theme-dark .entry-mode-seq-row-num { color: #fcd34d; }
+
+/* --- التلفون: البادج يختصر لـ "ناقص 2" بس واللوحة تبقى قصيرة من غير تمرير أفقي --- */
+@media (max-width: 768px) {
+  .entry-mode-toggle .entry-mode-seq-badge { height: 32px; padding: 0 10px; gap: 5px; font-size: calc(12px * var(--fleet-font-scale, 1)); }
+  .entry-mode-seq-panel { width: min(calc(100% - 20px), 520px); margin-block: 5px 0; margin-inline-start: auto; margin-inline-end: 10px; padding: 7px 9px; max-height: 50vh; }
+}
+@media (max-width: 640px) {
+  .entry-mode-seq-badge-nums,
+  .entry-mode-seq-badge-sep { display: none; }
+  .entry-mode-seq-panel { width: min(calc(100% - 16px), 520px); margin-block: 5px 0; margin-inline-start: auto; margin-inline-end: 8px; padding: 7px 8px; max-height: 46vh; }
+  .entry-mode-seq-panel-bulk { gap: 5px; padding: 5px; }
+  .entry-mode-seq-bulk-select { padding: 6px 8px; font-size: calc(10.5px * var(--fleet-font-scale, 1)); }
+  .entry-mode-seq-bulk-input { flex: 1 1 70px; height: 28px; font-size: calc(11.5px * var(--fleet-font-scale, 1)); }
+  .entry-mode-seq-bulk-save { padding: 6px 8px; font-size: calc(10.5px * var(--fleet-font-scale, 1)); }
+  .entry-mode-seq-row { gap: 5px; padding: 2px 5px; }
+  .entry-mode-seq-row-input { flex: 1 1 60px; height: 28px; }
+}
+
+/* ==========================================================================
+   إصلاح أولوية — سبب المشكلة:
+   اللوحة جوه <form className="fleet-modal fleet-entry-modal">، فقواعد .fleet-modal
+   العامة (.fleet-modal label { display:block; flex:1; margin-bottom:13px } و
+   .fleet-modal input, .fleet-modal select { height:42px; display:block; margin-top:6px; width:100% })
+   تخصيصها (0,1,1) أعلى من قواعد صف اللوحة (0,1,0) فكانت بتتكسب وتخلي التحديد (checkbox)
+   فوق الرقم والصف طويل. وكمان قاعدة التلفون .fleet-app :is(button, input…, select, textarea)
+   { min-height:48px !important } كانت بتفرض 48px على خانة الملاحظة وزر الحفظ.
+   القواعد دي بتخصيص أعلى (0,2,0)/(0,3,0) تفك العائق من غير أي لمس لمنطق الشهر/الحفظ.
+   ========================================================================== */
+
+/* التحديد والرقم جنب بعض في نفس السطر ومتوسطين */
+.fleet-entry-page .entry-mode-seq-row-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  margin: 0;
+}
+/* خانة الملاحظة: قصيرة على قد الكتابة + ستايل اللوحة الخاص (مش ستايل الخانات العام) */
+.fleet-app .fleet-entry-page .entry-mode-seq-row-input {
+  display: block;
+  width: auto;
+  height: 28px;
+  min-height: 0 !important;
+  margin: 0;
+  padding: 0 8px;
+  border: 1px solid var(--line, #c8d4dc);
+  border-radius: 8px;
+  background: var(--surface, #fff);
+  color: var(--ink, #123B4F);
+  font: inherit;
+  font-size: calc(12px * var(--fleet-font-scale, 1));
+}
+.fleet-app .fleet-entry-page .entry-mode-seq-row-input:focus {
+  outline: none;
+  border-color: var(--accent, #E86A17);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent, #E86A17) 22%, transparent);
+}
+/* زر حفظ الرقم: على قد الكتابة */
+.fleet-app .fleet-entry-page .entry-mode-seq-row-save {
+  height: 28px;
+  min-height: 0 !important;
+  margin: 0;
+}
+/* خانة "ملاحظة للكل": نفس الإصلاح */
+.fleet-app .fleet-entry-page .entry-mode-seq-bulk-input {
+  display: block;
+  width: auto;
+  height: 30px;
+  min-height: 0 !important;
+  margin: 0;
+  padding: 0 9px;
+  border: 1px solid var(--line, #c8d4dc);
+  border-radius: 8px;
+  background: var(--surface, #fff);
+  color: var(--ink, #123B4F);
+  font: inherit;
+  font-size: calc(12px * var(--fleet-font-scale, 1));
+}
+/* باقي أزرار اللوحة: من غير فرض 48px من قاعدة التلفون العامة عشان اللوحة تبقى قصيرة */
+.fleet-app .fleet-entry-page .entry-mode-seq-panel :is(.entry-mode-seq-bulk-select, .entry-mode-seq-bulk-save, .entry-mode-seq-panel-close, .entry-mode-seq-panel-kinds button) {
+  min-height: 0 !important;
+}
+
