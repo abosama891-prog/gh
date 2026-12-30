@@ -435,6 +435,13 @@ const formatNotificationTimestamp = (value: string) => {
     : new Intl.DateTimeFormat('ar-EG', { dateStyle: 'short', timeStyle: 'short' }).format(timestamp);
 };
 
+/** رسالة تعارض موحّدة: تعرض وقت آخر تحديث سحابي ووقت آخر مزامنة على هذا الجهاز */
+const conflictNoticeText = (remoteUpdatedAt: string | undefined, localSyncTime: string | null, subject: string): string => {
+  const remoteTime = remoteUpdatedAt ? `آخر تحديث سحابي: ${formatNotificationTimestamp(remoteUpdatedAt)}` : 'آخر تحديث سحابي: غير معروف';
+  const localTime = localSyncTime ? `آخر مزامنة على هذا الجهاز: ${formatNotificationTimestamp(localSyncTime)}` : 'آخر مزامنة على هذا الجهاز: لم تتم بعد';
+  return `⚠️ تم إيقاف الحفظ السحابي لـ${subject} حمايةً لبياناتك: يوجد تحديث أحدث من جهاز آخر ونسخة هذا الجهاز مختلفة عنه. ${remoteTime}. ${localTime}. بياناتك المحلية محفوظة ولم تُمس، والسحابة لم تُكتب فوقها. صدّر نسخة احتياطية JSON ثم أعد تحميل الصفحة لاسترجاع النسخة الأحدث.`;
+};
+
 const isRouteEntry = (value: unknown): value is RouteEntry => {
   if (!value || typeof value !== 'object') return false;
   const entry = value as Partial<RouteEntry>;
@@ -1027,6 +1034,12 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
   // بصمة آخر نسخة تم تحميلها أو حفظها بنجاح من/إلى السحابة (مرجع للفحص)
   const cloudFleetFingerprintRef = useRef<string | null>(null);
   const cloudRoutesFingerprintRef = useRef<string | null>(null);
+  // وقت آخر مزامنة سحابية على هذا الجهاز (لعرضها في رسالة التعارض)
+  const latestFleetSyncTimeRef = useRef<string | null>(null);
+  const latestRouteSyncTimeRef = useRef<string | null>(null);
+  // وقت آخر تحديث سحابي معروف (يُعرض في رسالة التعارض)
+  const [conflictRemoteFleetTime, setConflictRemoteFleetTime] = useState<string | null>(null);
+  const [conflictRemoteRoutesTime, setConflictRemoteRoutesTime] = useState<string | null>(null);
   const [routeEntries, setRouteEntries] = useState<RouteEntry[]>(readRouteEntries);
   const latestRouteEntriesRef = useRef(routeEntries);
   latestRouteEntriesRef.current = routeEntries;
@@ -2604,16 +2617,17 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
       localStorage.setItem(ROUTE_STORAGE_KEY, JSON.stringify(nextEntries));
       if (isFirebaseConfigured) {
         if (!routesCloudAvailable) throw new Error('لا يتوفر اتصال Firestore حاليًا');
-        const result = await saveRouteEntriesWithConflictCheck(nextEntries, cloudRoutesFingerprintRef.current);
+        const result = await saveRouteEntriesWithConflictCheck(nextEntries);
         if (result.status === 'conflict') {
           setRoutesSyncState('conflict');
           setNoticeIsError(true);
-          setNotice(`⚠️ يوجد نسخة أحدث لخطوط السير على السحابة من جهاز آخر. لم يتم الحفظ. أعد تحميل الصفحة لاسترجاع النسخة الأحدث.`);
+          setNotice(conflictNoticeText(result.remoteUpdatedAt, latestRouteSyncTimeRef.current, 'خطوط السير'));
           return;
         }
         if (result.status === 'network-error') {
           throw result.error instanceof Error ? result.error : new Error(String(result.error));
         }
+        latestRouteSyncTimeRef.current = new Date().toISOString();
         cloudRoutesFingerprintRef.current = result.newFingerprint;
       }
       setNotice(`${isFirebaseConfigured ? 'تم حفظ' : 'تم حفظ محليًا'} بيان حركة سيارة ${vehicle.plate} بتاريخ ${formatDateArabic(routeDateFilter)}`);
@@ -3162,15 +3176,44 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     const nextFingerprint = fleetDataFingerprint(data);
     const previousFingerprint = lastSyncedFleetFingerprintRef.current;
     if (previousFingerprint === nextFingerprint) return;
-    void saveFleetDataWithConflictCheck(data, cloudFleetFingerprintRef.current).then((result) => {
+    void saveFleetDataWithConflictCheck(data).then((result) => {
       if (result.status === 'saved') {
         lastSyncedFleetFingerprintRef.current = nextFingerprint;
+        latestFleetSyncTimeRef.current = new Date().toISOString();
         cloudFleetFingerprintRef.current = result.newFingerprint;
       } else if (result.status === 'conflict') {
-        // وقف كل حفظ سحابي لاحق — البيانات المحلية سليمة
+        // سحب هادئ: لو نسخة هذا الجهاز مطابقة لآخر نسخة تمت مزامنتها
+        // (يعني مفيش تعديل محلي بعد آخر مزامنة) → نسحب نسخة السحابة الأحدث
+        // بهدوء ونكمل الحفظ، بدون إيقاف الحفظ السحابي.
+        // التعارض الإيقافي فقط لو فيه تعديلات محلية فعلية مختلفة عن السحابة.
+        const hasLocalDivergence = lastSyncedFleetFingerprintRef.current !== null
+          && fleetDataFingerprint(latestFleetDataRef.current) !== lastSyncedFleetFingerprintRef.current;
+        if (!hasLocalDivergence) {
+          void (async () => {
+            try {
+              const cloudData = await readCloudFleetDataStrict<FleetData>();
+              if (!cloudData) throw new Error('لم يتم العثور على نسخة حديثة من البيانات في السحابة.');
+              const resolvedData = normalizeFleetData(cloudData);
+              lastSyncedFleetFingerprintRef.current = fleetDataFingerprint(resolvedData);
+              cloudFleetFingerprintRef.current = cloudDocFingerprint(cloudData);
+              latestFleetSyncTimeRef.current = new Date().toISOString();
+              setCloudSyncState('ready');
+              setData(resolvedData);
+            } catch (pullError) {
+              console.error('Could not silently pull newer cloud data', pullError);
+              setCloudSyncState('conflict');
+              setConflictRemoteFleetTime(result.remoteUpdatedAt ?? null);
+              setNoticeIsError(true);
+              setNotice(conflictNoticeText(result.remoteUpdatedAt, latestFleetSyncTimeRef.current, 'البيانات'));
+            }
+          })();
+          return;
+        }
+        // تعارض حقيقي: تعديلات محلية مختلفة عن السحابة — وقف الحفظ السحابي حمايةً للبيانات
+        setConflictRemoteFleetTime(result.remoteUpdatedAt ?? null);
         setCloudSyncState('conflict');
         setNoticeIsError(true);
-        setNotice('⚠️ يوجد نسخة أحدث للبيانات على السحابة من جهاز آخر. تم إيقاف الحفظ السحابي حمايةً لبياناتك. أعد تحميل الصفحة لاسترجاع النسخة الأحدث.');
+        setNotice(conflictNoticeText(result.remoteUpdatedAt, latestFleetSyncTimeRef.current, 'البيانات'));
       } else {
         console.error('Could not save fleet data to the cloud', result.error);
         setNoticeIsError(true);
@@ -3188,13 +3231,40 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
       setNotice('تعذر حفظ سجلات خط السير على هذا الجهاز');
     }
     if (isFirebaseConfigured && firebaseAuthTokenReady && routesSyncState === 'ready' && canEditFleet) {
-      void saveRouteEntriesWithConflictCheck(routeEntries, cloudRoutesFingerprintRef.current).then((result) => {
+      void saveRouteEntriesWithConflictCheck(routeEntries).then((result) => {
         if (result.status === 'saved') {
+          latestRouteSyncTimeRef.current = new Date().toISOString();
           cloudRoutesFingerprintRef.current = result.newFingerprint;
         } else if (result.status === 'conflict') {
+          // سحب هادئ: مفيش تعديل محلي على خطوط السير بعد آخر مزامنة → نأخذ نسخة السحابة ونكمل
+          const localFingerprint = cloudDocFingerprint({ records: latestRouteEntriesRef.current });
+          const lastSyncedRoutesFingerprint = cloudRoutesFingerprintRef.current;
+          if (lastSyncedRoutesFingerprint === null || localFingerprint === lastSyncedRoutesFingerprint) {
+            void readCloudRouteEntries<RouteEntry>().then((cloudRoutes) => {
+              if (cloudRoutes) {
+                setRouteEntries(cloudRoutes.filter(isRouteEntry));
+                cloudRoutesFingerprintRef.current = cloudDocFingerprint({ records: cloudRoutes });
+                latestRouteSyncTimeRef.current = new Date().toISOString();
+                setRoutesSyncState('ready');
+              } else {
+                setRoutesSyncState('conflict');
+                setConflictRemoteRoutesTime(result.remoteUpdatedAt ?? null);
+                setNoticeIsError(true);
+                setNotice(conflictNoticeText(result.remoteUpdatedAt, latestRouteSyncTimeRef.current, 'خطوط السير'));
+              }
+            }).catch((pullError) => {
+              console.error('Could not silently pull newer route records', pullError);
+              setRoutesSyncState('conflict');
+              setConflictRemoteRoutesTime(result.remoteUpdatedAt ?? null);
+              setNoticeIsError(true);
+              setNotice(conflictNoticeText(result.remoteUpdatedAt, latestRouteSyncTimeRef.current, 'خطوط السير'));
+            });
+            return;
+          }
+          setConflictRemoteRoutesTime(result.remoteUpdatedAt ?? null);
           setRoutesSyncState('conflict');
           setNoticeIsError(true);
-          setNotice('⚠️ يوجد نسخة أحدث لخطوط السير على السحابة من جهاز آخر. تم إيقاف الحفظ السحابي لخطوط السير. أعد تحميل الصفحة لاسترجاع النسخة الأحدث.');
+          setNotice(conflictNoticeText(result.remoteUpdatedAt, latestRouteSyncTimeRef.current, 'خطوط السير'));
         } else {
           setRoutesCloudAvailable(false);
           setNoticeIsError(true);
@@ -3211,6 +3281,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
       if (cancelled) return;
       // بصمة النسخة الواصلة من السحابة = مرجع فحص التعارض عند أول كتابة لاحقة
       cloudFleetFingerprintRef.current = cloudDocFingerprint(cloudData ?? null);
+      latestFleetSyncTimeRef.current = new Date().toISOString();
       // نتبنى نسخة السحابة فقط لو مفيش تعديلات محلية حدثت قبل اكتمال التحميل
       const hasLocalEditsSinceStart = fleetDataFingerprint(latestFleetDataRef.current) !== initialLocalFleetFingerprintRef.current;
       if (cloudData && !hasLocalEditsSinceStart) {
@@ -3326,6 +3397,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
       const hasLocalEditsSinceStart = cloudDocFingerprint({ records: latestRouteEntriesRef.current }) !== initialLocalRoutesFingerprintRef.current;
       if (cloudRoutes && !hasLocalEditsSinceStart) setRouteEntries(cloudRoutes.filter(isRouteEntry));
       cloudRoutesFingerprintRef.current = cloudDocFingerprint(cloudRoutes ? { records: cloudRoutes } : null);
+      latestRouteSyncTimeRef.current = new Date().toISOString();
       setRoutesCloudAvailable(true);
       setRoutesCloudLoaded(true);
       setRoutesSyncState('ready');
@@ -3870,6 +3942,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
         const refreshedData = normalizeFleetData(cloudData);
         lastSyncedFleetFingerprintRef.current = fleetDataFingerprint(cloudData);
         cloudFleetFingerprintRef.current = cloudDocFingerprint(cloudData);
+        latestFleetSyncTimeRef.current = new Date().toISOString();
         setCloudSyncState('ready');
         setData(refreshedData);
       }
@@ -3905,6 +3978,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
       const refreshedData = normalizeFleetData(cloudData);
       lastSyncedFleetFingerprintRef.current = fleetDataFingerprint(cloudData);
       cloudFleetFingerprintRef.current = cloudDocFingerprint(cloudData);
+      latestFleetSyncTimeRef.current = new Date().toISOString();
       setCloudSyncState('ready');
       setData(refreshedData);
       dismissFleetNotification(notification);
@@ -5258,12 +5332,13 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
       const previousLocalData = localStorage.getItem(STORAGE_KEY);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(nextData));
       try {
-        const result = await saveFleetDataWithConflictCheck(nextData, cloudFleetFingerprintRef.current);
+        const result = await saveFleetDataWithConflictCheck(nextData);
         if (result.status === 'conflict') {
           if (previousLocalData === null) localStorage.removeItem(STORAGE_KEY);
           else localStorage.setItem(STORAGE_KEY, previousLocalData);
           setCloudSyncState('conflict');
-          throw new Error('يوجد نسخة أحدث للبيانات على السحابة من جهاز آخر. لم يتم الاستيراد. أعد تحميل الصفحة لاسترجاع النسخة الأحدث ثم حاول مجدداً.');
+          setConflictRemoteFleetTime(result.remoteUpdatedAt ?? null);
+          throw new Error('يوجد نسخة أحدث للبيانات على السحابة من جهاز آخر ونسختك مختلفة عنها. لم يتم الاستيراد ولم تُمس السحابة. صدّر نسخة احتياطية JSON ثم أعد تحميل الصفحة لاسترجاع النسخة الأحدث ثم حاول مجدداً.');
         }
         if (result.status === 'network-error') {
           if (previousLocalData === null) localStorage.removeItem(STORAGE_KEY);
@@ -5272,6 +5347,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
         }
         cloudFleetFingerprintRef.current = result.newFingerprint;
         lastSyncedFleetFingerprintRef.current = fleetDataFingerprint(nextData);
+        latestFleetSyncTimeRef.current = new Date().toISOString();
       } catch (error) {
         if (!(error instanceof Error && error.message.startsWith('يوجد نسخة أحدث'))) {
           if (previousLocalData === null) localStorage.removeItem(STORAGE_KEY);
@@ -5623,12 +5699,13 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
       const previousLocalData = localStorage.getItem(STORAGE_KEY);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(nextData));
       try {
-        const result = await saveFleetDataWithConflictCheck(nextData, cloudFleetFingerprintRef.current);
+        const result = await saveFleetDataWithConflictCheck(nextData);
         if (result.status === 'conflict') {
           if (previousLocalData === null) localStorage.removeItem(STORAGE_KEY);
           else localStorage.setItem(STORAGE_KEY, previousLocalData);
           setCloudSyncState('conflict');
-          throw new Error('يوجد نسخة أحدث للبيانات على السحابة من جهاز آخر. لم يتم الاستيراد. أعد تحميل الصفحة لاسترجاع النسخة الأحدث ثم حاول مجدداً.');
+          setConflictRemoteFleetTime(result.remoteUpdatedAt ?? null);
+          throw new Error('يوجد نسخة أحدث للبيانات على السحابة من جهاز آخر ونسختك مختلفة عنها. لم يتم الاستيراد ولم تُمس السحابة. صدّر نسخة احتياطية JSON ثم أعد تحميل الصفحة لاسترجاع النسخة الأحدث ثم حاول مجدداً.');
         }
         if (result.status === 'network-error') {
           if (previousLocalData === null) localStorage.removeItem(STORAGE_KEY);
@@ -5637,6 +5714,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
         }
         cloudFleetFingerprintRef.current = result.newFingerprint;
         lastSyncedFleetFingerprintRef.current = fleetDataFingerprint(nextData);
+        latestFleetSyncTimeRef.current = new Date().toISOString();
       } catch (error) {
         if (!(error instanceof Error && error.message.startsWith('يوجد نسخة أحدث'))) {
           if (previousLocalData === null) localStorage.removeItem(STORAGE_KEY);
@@ -5936,13 +6014,14 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
       previousLocalData = localStorage.getItem(STORAGE_KEY);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(nextData));
       localDataUpdated = true;
-      const result = await saveFleetDataWithConflictCheck(nextData, cloudFleetFingerprintRef.current);
+      const result = await saveFleetDataWithConflictCheck(nextData);
       if (result.status === 'conflict') {
         if (previousLocalData === null) localStorage.removeItem(STORAGE_KEY);
         else localStorage.setItem(STORAGE_KEY, previousLocalData);
         setCloudSyncState('conflict');
+        setConflictRemoteFleetTime(result.remoteUpdatedAt ?? null);
         setNoticeIsError(true);
-        setNotice('⚠️ يوجد نسخة أحدث للبيانات على السحابة من جهاز آخر. لم يتم المسح. أعد تحميل الصفحة لاسترجاع النسخة الأحدث.');
+        setNotice('⚠️ يوجد نسخة أحدث للبيانات على السحابة من جهاز آخر ونسختك مختلفة عنها. لم يتم المسح ولم تُمس السحابة. صدّر نسخة احتياطية JSON ثم أعد تحميل الصفحة لاسترجاع النسخة الأحدث.');
         return;
       }
       if (result.status === 'network-error') {
@@ -5950,6 +6029,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
       }
       cloudFleetFingerprintRef.current = result.newFingerprint;
       lastSyncedFleetFingerprintRef.current = fleetDataFingerprint(nextData);
+      latestFleetSyncTimeRef.current = new Date().toISOString();
       setData(nextData);
       setPendingDeleteEntry(null);
       setDeleteConfirmationText('');
@@ -6424,7 +6504,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
       {currentUser.role !== 'viewer' && isFirebaseConfigured && !firebaseAuthTokenReady && !firebaseAuthFailed && isSyncWaitTimedOut && <div className="fleet-sync-status is-delayed" role="status">المزامنة السحابية متأخرة أكثر من 10 ثوانٍ؛ التسجيل يعمل محليًا. تحقق من الاتصال بالإنترنت ثم اضغط إعادة المحاولة.{onRetryFirebaseAuth && <button type="button" className="fleet-sync-retry" onClick={onRetryFirebaseAuth}>إعادة المحاولة</button>}</div>}
       {currentUser.role !== 'viewer' && firebaseAuthFailed && <div className="fleet-sync-status is-error" role="alert">تعذر تسجيل الدخول السحابي: الحفظ يعمل محليًا فقط ولن تتم المزامنة. أعد تحميل الصفحة أو سجّل الدخول مرة أخرى للمحاولة.{onRetryFirebaseAuth && <button type="button" className="fleet-sync-retry" onClick={onRetryFirebaseAuth}>إعادة المحاولة</button>}</div>}
       {(cloudSyncState === 'conflict' || routesSyncState === 'conflict') && <div className="fleet-conflict-banner" role="alert">
-        <span>⚠️ توقف الحفظ السحابي — يوجد تحديث أحدث من جهاز آخر. بياناتك المحلية محفوظة ولم تُمسح.</span>
+        <span>⚠️ توقف الحفظ السحابي — يوجد تحديث أحدث من جهاز آخر ونسخة هذا الجهاز مختلفة عنه. بياناتك المحلية محفوظة ولم تُمسح، والسحابة لم تُكتب فوقها.{cloudSyncState === 'conflict' && ` آخر تحديث سحابي للبيانات: ${conflictRemoteFleetTime ? formatNotificationTimestamp(conflictRemoteFleetTime) : 'غير معروف'}؛ آخر مزامنة على هذا الجهاز: ${latestFleetSyncTimeRef.current ? formatNotificationTimestamp(latestFleetSyncTimeRef.current) : 'لم تتم'}.`}{routesSyncState === 'conflict' && ` آخر تحديث سحابي لخطوط السير: ${conflictRemoteRoutesTime ? formatNotificationTimestamp(conflictRemoteRoutesTime) : 'غير معروف'}؛ آخر مزامنة على هذا الجهاز: ${latestRouteSyncTimeRef.current ? formatNotificationTimestamp(latestRouteSyncTimeRef.current) : 'لم تتم'}.`}</span>
         <button type="button" className="fleet-conflict-export" onClick={exportLocalDataAsJson}>تصدير نسخة احتياطية JSON</button>
         <span className="fleet-conflict-hint">لاسترجاع النسخة السحابية: صدّر نسخة احتياطية أولاً ثم أعد تحميل الصفحة.</span>
       </div>}

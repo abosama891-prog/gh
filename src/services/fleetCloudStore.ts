@@ -7,6 +7,46 @@ let fleetSaveQueue: Promise<void> = Promise.resolve();
 let routeSaveQueue: Promise<void> = Promise.resolve();
 
 // ---------------------------------------------------------------------------
+// البصمة المرجعية الموثوقة تُدار هنا داخل الـ store (وليس في الصفحة):
+// تُحدَّث بعد نجاح كل حفظ وبعد كل تحميل، وتُقرأ داخل الـ queued task نفسه
+// لحظة التنفيذ — فلا يُرسل حفظ متراكم بصمة قديمة فيتذكر تحديثه هو تحديثًا
+// من جهاز آخر (سبب تكرار رسالة التعارض الكاذبة سابقًا).
+// عند التعارض لا تُحدَّث البصمة المرجعية عمدًا: الحفظ اللاحق يظل محظورًا
+// حتى يُعتمد أحد الطرفين صراحةً (سحب الأحدث أو إعادة تحميل).
+// ---------------------------------------------------------------------------
+
+let fleetKnownFingerprint: string | null = null;
+let routesKnownFingerprint: string | null = null;
+
+/** معرف الجلسة الحالية — للتشخيص فقط داخل syncMeta ولا يؤثر على التعارض */
+const clientSessionId = `session-${Math.random().toString(36).slice(2, 10)}`;
+
+export const markFleetCloudSynced = (fingerprint: string | null): void => {
+  fleetKnownFingerprint = fingerprint;
+};
+
+export const markRoutesCloudSynced = (fingerprint: string | null): void => {
+  routesKnownFingerprint = fingerprint;
+};
+
+/** حقل syncMeta يُخزَّن في المستند للتشخيص (وقت آخر كتابة ومعرف الجلسة) ولا يدخل في بصمة المحتوى */
+type SyncMeta = { updatedAt: string; client: string };
+const stripSyncMeta = (data: unknown): unknown => {
+  if (data !== null && typeof data === 'object' && !Array.isArray(data)) {
+    const { syncMeta: _ignored, ...rest } = data as Record<string, unknown>;
+    return rest;
+  }
+  return data;
+};
+const readSyncMeta = (data: unknown): SyncMeta | undefined => {
+  if (data !== null && typeof data === 'object' && !Array.isArray(data)) {
+    const meta = (data as Record<string, unknown>).syncMeta as SyncMeta | undefined;
+    if (meta && typeof meta.updatedAt === 'string') return meta;
+  }
+  return undefined;
+};
+
+// ---------------------------------------------------------------------------
 // بصمة deterministic: ترتيب المفاتيح ثابت، undefined تُحذف كـ JSON.stringify
 // لا نستخدم hash — المقارنة JSON نصية كاملة كافية هنا لأن
 // البيانات تُنتَج من نفس الكود على نفس الجهاز ومرتبة بنفس الطريقة.
@@ -35,8 +75,8 @@ const sortedStringify = (value: unknown): string => {
   return JSON.stringify(value, replacer);
 };
 
-/** بصمة مستند Firestore — نفس المبدأ لكلا المستندين */
-export const cloudDocFingerprint = (data: unknown): string => sortedStringify(data) ?? '';
+/** بصمة مستند Firestore — محتوى فقط، تتجاهل syncMeta (الوقت/الجهاز لا يُحدثان تعارضًا) */
+export const cloudDocFingerprint = (data: unknown): string => sortedStringify(stripSyncMeta(data)) ?? '';
 
 export type CloudSyncState =
   | 'pending'      // لم يتم التحميل السحابي بعد
@@ -53,7 +93,9 @@ export const readCloudFleetData = async <T>(): Promise<T | null> => {
   try {
     await firebaseReady;
     const snapshot = await getDoc(fleetDocument);
-    return snapshot.exists() ? snapshot.data() as T : null;
+    const data = snapshot.exists() ? snapshot.data() as T : null;
+    markFleetCloudSynced(cloudDocFingerprint(data));
+    return data;
   } catch (error) {
     console.error('Could not read fleet data from Firestore', error);
     return null;
@@ -64,7 +106,9 @@ export const readCloudFleetDataStrict = async <T>(): Promise<T | null> => {
   if (!isFirebaseConfigured || !fleetDocument) throw new Error('Firestore is not configured');
   await firebaseReady;
   const snapshot = await getDoc(fleetDocument);
-  return snapshot.exists() ? snapshot.data() as T : null;
+  const data = snapshot.exists() ? snapshot.data() as T : null;
+  markFleetCloudSynced(cloudDocFingerprint(data));
+  return data;
 };
 
 // ---------------------------------------------------------------------------
@@ -75,7 +119,9 @@ export const saveCloudFleetDataStrict = <T extends object>(data: T): Promise<voi
   if (!isFirebaseConfigured || !fleetDocument) return Promise.resolve();
   const save = fleetSaveQueue.then(async () => {
     await firebaseReady;
-    await setDoc(fleetDocument, data);
+    const syncMeta: SyncMeta = { updatedAt: new Date().toISOString(), client: clientSessionId };
+    await setDoc(fleetDocument, { ...data, syncMeta });
+    markFleetCloudSynced(cloudDocFingerprint(data));
   });
   fleetSaveQueue = save.catch(() => undefined);
   return save;
@@ -95,7 +141,7 @@ export const saveCloudFleetData = async <T extends object>(data: T): Promise<voi
 
 export type ConflictCheckResult =
   | { status: 'saved'; newFingerprint: string }
-  | { status: 'conflict'; remoteFingerprint: string }
+  | { status: 'conflict'; remoteFingerprint: string; remoteUpdatedAt?: string }
   | { status: 'network-error'; error: unknown };
 
 /**
@@ -108,12 +154,18 @@ export type ConflictCheckResult =
  *
  * الـ queue تضمن أن طلبات الحفظ المتراكمة تُنفَّذ واحداً تلو الآخر.
  * الطلبات الوسيطة لا تضيع: كل طلب يمرر نسخته الخاصة من البيانات، لكن
- * الـ queue تُسلسلها فلا يُرسَل إلى السحابة إلا بعد انتهاء الطلب السابق.
- * البصمة المرجعية تبقى ثابتة حتى تُحدَّث من الخارج بعد نجاح الـ transaction.
+ * الـ queue تُسلسلها فلا يُرسَل إلى السحابة إلا بعد انتهاء الطلب السابق،
+ * والبصمة المرجعية تُقرأ لحظة التنفيذ داخل الـ task نفسه (بعد تحديث الحفظ السابق).
+ *
+ * قواعد التعارض:
+ * - لو محتوى السحابة مطابق تمامًا لما سنكتبه → لا كتابة ولا تعارض حتى لو
+ *   كتبها جهاز/وقت مختلف (المحتوى هو الحكم، لا الوقت ولا معرف الجهاز).
+ * - لو اختلفت نسخة السحابة عن بصمتنا المرجعية → تعارض حقيقي:
+ *   لا كتابة فوق السحابة، والبصمة المرجعية لا تتغير.
+ * - الكتابة المتطابقة مع السحابة (no-op) لا ترفع رقم النسخة ولا تُحدّث syncMeta.
  */
 export const saveFleetDataWithConflictCheck = <T extends object>(
   data: T,
-  knownFingerprint: string | null,
 ): Promise<ConflictCheckResult> => {
   if (!isFirebaseConfigured || !fleetDocument || !firestore) {
     return Promise.resolve({ status: 'network-error', error: new Error('Firestore not configured') });
@@ -121,27 +173,45 @@ export const saveFleetDataWithConflictCheck = <T extends object>(
 
   const result = fleetSaveQueue.then(async (): Promise<ConflictCheckResult> => {
     await firebaseReady;
+    const knownFingerprint = fleetKnownFingerprint;
     try {
+      const contentFingerprint = cloudDocFingerprint(data);
       let newFingerprint = '';
       await runTransaction(firestore!, async (tx) => {
         const snapshot = await tx.get(fleetDocument!);
         const remoteData = snapshot.exists() ? snapshot.data() : null;
         const remoteFingerprint = cloudDocFingerprint(remoteData);
 
-        // لو المستند غير موجود في السحابة بعد، نقبل الكتابة بلا قيود
-        if (snapshot.exists() && knownFingerprint !== null && remoteFingerprint !== knownFingerprint) {
-          // إلغاء الـ transaction بخطأ مخصص
-          throw Object.assign(new Error('CONFLICT'), { isConflict: true, remoteFingerprint });
+        // المحتوى متطابق تمامًا → لا تعارض ولا كتابة بلا تغيير فعلي
+        if (snapshot.exists() && remoteFingerprint === contentFingerprint) {
+          newFingerprint = remoteFingerprint;
+          return;
         }
 
-        tx.set(fleetDocument!, data);
-        newFingerprint = cloudDocFingerprint(data);
+        // لو المستند غير موجود في السحابة بعد، نقبل الكتابة بلا قيود
+        if (snapshot.exists() && knownFingerprint !== null && remoteFingerprint !== knownFingerprint) {
+          // إلغاء الـ transaction بخطأ مخصص — دون تحديث البصمة المرجعية
+          throw Object.assign(new Error('CONFLICT'), {
+            isConflict: true,
+            remoteFingerprint,
+            remoteUpdatedAt: readSyncMeta(remoteData)?.updatedAt,
+          });
+        }
+
+        const syncMeta: SyncMeta = { updatedAt: new Date().toISOString(), client: clientSessionId };
+        tx.set(fleetDocument!, { ...data, syncMeta });
+        newFingerprint = contentFingerprint;
       });
+      fleetKnownFingerprint = newFingerprint;
       return { status: 'saved', newFingerprint };
     } catch (error) {
       if (error instanceof Error && (error as Error & { isConflict?: boolean }).isConflict) {
-        const remoteFingerprint = (error as Error & { remoteFingerprint?: string }).remoteFingerprint ?? '';
-        return { status: 'conflict', remoteFingerprint };
+        const conflictError = error as Error & { remoteFingerprint?: string; remoteUpdatedAt?: string };
+        return {
+          status: 'conflict',
+          remoteFingerprint: conflictError.remoteFingerprint ?? '',
+          remoteUpdatedAt: conflictError.remoteUpdatedAt,
+        };
       }
       return { status: 'network-error', error };
     }
@@ -161,6 +231,7 @@ export const readCloudRouteEntries = async <T>(): Promise<T[] | null> => {
   await firebaseReady;
   const snapshot = await getDoc(routeDocument);
   const records = snapshot.exists() ? snapshot.data().records : null;
+  markRoutesCloudSynced(cloudDocFingerprint({ records: Array.isArray(records) ? records : null }));
   return Array.isArray(records) ? records as T[] : null;
 };
 
@@ -168,7 +239,9 @@ export const saveCloudRouteEntries = async <T extends object>(records: T[]): Pro
   if (!isFirebaseConfigured || !routeDocument) return;
   const save = routeSaveQueue.then(async () => {
     await firebaseReady;
-    await setDoc(routeDocument, { records });
+    const syncMeta: SyncMeta = { updatedAt: new Date().toISOString(), client: clientSessionId };
+    await setDoc(routeDocument, { records, syncMeta });
+    markRoutesCloudSynced(cloudDocFingerprint({ records }));
   });
   routeSaveQueue = save.catch(() => undefined);
   await save;
@@ -176,7 +249,6 @@ export const saveCloudRouteEntries = async <T extends object>(records: T[]): Pro
 
 export const saveRouteEntriesWithConflictCheck = <T extends object>(
   records: T[],
-  knownFingerprint: string | null,
 ): Promise<ConflictCheckResult> => {
   if (!isFirebaseConfigured || !routeDocument || !firestore) {
     return Promise.resolve({ status: 'network-error', error: new Error('Firestore not configured') });
@@ -184,25 +256,43 @@ export const saveRouteEntriesWithConflictCheck = <T extends object>(
 
   const result = routeSaveQueue.then(async (): Promise<ConflictCheckResult> => {
     await firebaseReady;
+    const knownFingerprint = routesKnownFingerprint;
     try {
+      const contentFingerprint = cloudDocFingerprint({ records });
       let newFingerprint = '';
       await runTransaction(firestore!, async (tx) => {
         const snapshot = await tx.get(routeDocument!);
         const remoteData = snapshot.exists() ? snapshot.data() : null;
         const remoteFingerprint = cloudDocFingerprint(remoteData);
 
-        if (snapshot.exists() && knownFingerprint !== null && remoteFingerprint !== knownFingerprint) {
-          throw Object.assign(new Error('CONFLICT'), { isConflict: true, remoteFingerprint });
+        // المحتوى متطابق تمامًا → لا تعارض ولا كتابة بلا تغيير فعلي
+        if (snapshot.exists() && remoteFingerprint === contentFingerprint) {
+          newFingerprint = remoteFingerprint;
+          return;
         }
 
-        tx.set(routeDocument!, { records });
-        newFingerprint = cloudDocFingerprint({ records });
+        if (snapshot.exists() && knownFingerprint !== null && remoteFingerprint !== knownFingerprint) {
+          throw Object.assign(new Error('CONFLICT'), {
+            isConflict: true,
+            remoteFingerprint,
+            remoteUpdatedAt: readSyncMeta(remoteData)?.updatedAt,
+          });
+        }
+
+        const syncMeta: SyncMeta = { updatedAt: new Date().toISOString(), client: clientSessionId };
+        tx.set(routeDocument!, { records, syncMeta });
+        newFingerprint = contentFingerprint;
       });
+      routesKnownFingerprint = newFingerprint;
       return { status: 'saved', newFingerprint };
     } catch (error) {
       if (error instanceof Error && (error as Error & { isConflict?: boolean }).isConflict) {
-        const remoteFingerprint = (error as Error & { remoteFingerprint?: string }).remoteFingerprint ?? '';
-        return { status: 'conflict', remoteFingerprint };
+        const conflictError = error as Error & { remoteFingerprint?: string; remoteUpdatedAt?: string };
+        return {
+          status: 'conflict',
+          remoteFingerprint: conflictError.remoteFingerprint ?? '',
+          remoteUpdatedAt: conflictError.remoteUpdatedAt,
+        };
       }
       return { status: 'network-error', error };
     }
