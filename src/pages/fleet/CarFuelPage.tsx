@@ -92,20 +92,20 @@ type SequenceDocumentNotes = Record<string, SequenceDocumentNote>;
 const sequenceNoteKey = (month: string, number: number) => `${month}_${number}`;
 // نص الملاحظة المشتق من أسطر الصيانة (صيانة + اسم السيارة + المبلغ)
 const maintenanceNoteSummary = (lines: SequenceNoteLine[]) => lines.map((line) => `${line.vehicleName} ${numberFormat.format(line.amount)}`).join(' · ');
-// رقم مستند الصيانة التالي: آخر رقم مستند معروض + 1، ويتقدّم على أي ملاحظات تسلسل متصلة بعده مباشرة بس
-// (أي رقم أو ملاحظة بعيدة ما تقفزش بالرقم التالي)
+// رقم مستند الصيانة التالي: آخر رقم مستند معروض + 1، ويتخطى ملاحظات التسلسل المتصلة بعده مباشرة بس
+// (أي ملاحظة بعيدة ما تقفزش بالرقم التالي)
 const nextDocumentNumberAfter = (lastDisplayed: string | null, notes?: SequenceDocumentNotes, extraConsumed?: number): string => {
   if (!lastDisplayed) return '';
-  const base = parseInt(lastDisplayed, 10);
+  const base = parseInt(lastDisplayed.trim(), 10);
   if (!Number.isFinite(base)) return '';
-  const used = new Set<number>();
+  const noted = new Set<number>();
   for (const key of Object.keys(notes || {})) {
     const digits = key.slice(key.lastIndexOf('_') + 1);
-    if (/^\d+$/.test(digits)) used.add(parseInt(digits, 10));
+    if (/^\d+$/.test(digits)) noted.add(parseInt(digits, 10));
   }
-  if (typeof extraConsumed === 'number' && Number.isFinite(extraConsumed)) used.add(extraConsumed);
+  if (typeof extraConsumed === 'number' && Number.isFinite(extraConsumed)) noted.add(extraConsumed);
   let next = base + 1;
-  while (used.has(next)) next += 1;
+  while (noted.has(next)) next += 1;
   return String(next);
 };
 type SequenceRowStatus = 'entered' | 'missing' | 'duplicate' | 'noted';
@@ -2807,7 +2807,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     return !isNaN(n) ? String(n + 1) : lastDocumentNumber;
   }, [lastDocumentNumber]);
 
-  // رقم مستند الصيانة التالي: بعد آخر رقم مستند معروض + 1، ويتقدّم على الملاحظات المتصلة بعده مباشرة بس
+  // رقم مستند الصيانة التالي: آخر رقم مستند معروض + 1، مع تخطي ملاحظات التسلسل المتصلة بعده مباشرة
   const nextMaintenanceDocumentNumber = useMemo(
     () => nextDocumentNumberAfter(lastDocumentNumber, data.sequenceDocumentNotes),
     [lastDocumentNumber, data.sequenceDocumentNotes],
@@ -4268,17 +4268,20 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
       ?? (currentMaintenance ? String(currentMaintenance) : '');
     const savedAmount = effectiveExpression;
     // ===== ملاحظة تسلسل الصيانة (شهر يوم الحفظ بس، من غير أي تأثير على الصيانة أو آخر سجل) =====
-    const documentNumberRaw = (maintenanceForm.documentNumber || '').trim();
-    const documentNumberDigits = documentNumberRaw.replace(/[^\d]/g, '');
-    const documentNumber = documentNumberDigits ? parseInt(documentNumberDigits, 10) : NaN;
-    // لو الرقم مدخل كحركة تعبئة فعلية: تنبيه واضح والصيانة تتحفظ زي ما هي والملاحظة ما تتسجلش
-    const documentTakenByEntry = Number.isFinite(documentNumber)
+    // المطابقة رقمية نضيفة: النص بعد حذف المسافات من الطرفين لو كله أرقام بس يتقارن بقيمته
+    // (0589 = 589)، وأي رموز جوه الرقم زي 58/9 أو 589/1 بتخليه مش رقم نضيف (من غير شيل رموز ولزق أرقام)
+    const documentNumberText = (maintenanceForm.documentNumber || '').trim();
+    const isCleanDocumentNumber = /^\d+$/.test(documentNumberText);
+    const documentNumber = isCleanDocumentNumber ? parseInt(documentNumberText, 10) : NaN;
+    // الفحص على خانة رقم المستند في كل حركات التعبئة الفعلية (من غير استثناء آخر سجل)، بمطابقة الرقم
+    // كقيمته الرقمية النضيفة — ومن غير ملاحظات التسلسل ولا أسطر الصيانة (دول مش في data.entries)
+    const documentTakenByEntry = isCleanDocumentNumber
       ? data.entries.some((entry) => {
-          const digits = (entry.documentNumber || '').replace(/[^\d]/g, '');
-          return digits && parseInt(digits, 10) === documentNumber;
+          const entryText = (entry.documentNumber || '').trim();
+          return /^\d+$/.test(entryText) && parseInt(entryText, 10) === documentNumber;
         })
       : false;
-    const shouldRecordNote = Number.isFinite(documentNumber) && !documentTakenByEntry;
+    const shouldRecordNote = isCleanDocumentNumber && !documentTakenByEntry;
     const noteMonth = dateInputValue(new Date()).slice(0, 7);
     const existingNoteKey = shouldRecordNote ? sequenceNoteKey(noteMonth, documentNumber) : '';
     const existingNote = existingNoteKey ? data.sequenceDocumentNotes?.[existingNoteKey] : undefined;
@@ -4319,7 +4322,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     setMaintenanceVehicleHighlight(0);
     setMaintenanceVehicleSelected(false);
     setMaintenanceVehicleError('');
-    // تجهيز خانة رقم المستند بالرقم اللي بعده (آخر رقم مستند معروض + 1، مع تخطي الملاحظات المتصلة بعده)
+    // تجهيز خانة رقم المستند: آخر رقم معروض + 1 مع مراعاة ملاحظات التسلسل المتصلة (والرقم المسجَّل دلوقتي)
     const nextNumber = nextDocumentNumberAfter(
       lastDocumentNumber,
       data.sequenceDocumentNotes,
