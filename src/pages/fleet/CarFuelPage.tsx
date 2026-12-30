@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { onAuthStateChanged } from 'firebase/auth';
-import { Activity, ArrowRight, Bell, BusFront, CalendarDays, Calculator, Car, CarFront, CarTaxiFront, Check, CheckCheck, ChevronDown, ClipboardList, Disc, Download, Droplet, Droplets, Fuel, Gavel, Gauge, GitMerge, Home, KeyRound, LayoutDashboard, LogOut, MapPin, MapPinned, MoreHorizontal, MoreVertical, Palette, Pencil, Plus, PlusCircle, Receipt, RefreshCw, RotateCcw, Save, Search, Settings, Siren, Sparkles, Trash2, TrendingDown, TrendingUp, Truck, Upload, Users, Utensils, Wrench, X } from 'lucide-react';
+import { Activity, AlertCircle, ArrowRight, Bell, BusFront, CalendarDays, Calculator, Car, CarFront, CarTaxiFront, Check, CheckCheck, ChevronDown, ChevronLeft, ChevronRight, ClipboardList, Copy, Disc, Download, Droplet, Droplets, FileText, Fuel, Gavel, Gauge, GitMerge, Home, KeyRound, LayoutDashboard, ListOrdered, LogOut, MapPin, MapPinned, MoreHorizontal, MoreVertical, Palette, Pencil, Plus, PlusCircle, Receipt, RefreshCw, RotateCcw, Save, Search, Settings, Siren, Sparkles, Trash2, TrendingDown, TrendingUp, Truck, Upload, Users, Utensils, Wrench, X } from 'lucide-react';
 import { addGuest, addManager, changeManagerPassword, deleteGuest as deleteGuestFromCloud, deleteManager as deleteManagerFromCloud, readAdmins, setGuestActive, setManagerActive, subscribeToFleetManagers, subscribeToFleetUsers, updateGuest, updateManager } from '../../services/fleetUserStore';
 import type { FleetGuest, FleetManager, FleetUser } from '../../services/fleetUserStore';
 import { firestore, isFirebaseConfigured } from '../../services/firebase';
@@ -81,6 +81,76 @@ type FuelEntry = {
   expenses?: Partial<ExpenseBreakdown>;
   expenseExpressions?: Partial<Record<keyof ExpenseBreakdown, string>>;
 };
+
+// ملاحظات أرقام المستندات الناقصة (تُخزَّن مع بيانات الموقع وتتزامن وتدخل النسخة الاحتياطية)
+type SequenceNoteKind = 'maintenance' | 'cancelled';
+// سطر صيانة داخل الملاحظة: سيارة ومبلغها (رقم واحد ممكن يبقى صيانة لكذا سيارة)
+type SequenceNoteLine = { vehicleId: string; vehicleName: string; amount: number };
+type SequenceDocumentNote = { kind: SequenceNoteKind; note: string; lines?: SequenceNoteLine[] };
+type SequenceDocumentNotes = Record<string, SequenceDocumentNote>;
+// مفتاح الملاحظة: السنة والشهر (YYYY-MM) + رقم المستند
+const sequenceNoteKey = (month: string, number: number) => `${month}_${number}`;
+// نص الملاحظة المشتق من أسطر الصيانة (صيانة + اسم السيارة + المبلغ)
+const maintenanceNoteSummary = (lines: SequenceNoteLine[]) => lines.map((line) => `${line.vehicleName} ${numberFormat.format(line.amount)}`).join(' · ');
+// رقم مستند الصيانة التالي: آخر رقم مستند معروض + 1، ويتقدّم على أي ملاحظات تسلسل متصلة بعده مباشرة بس
+// (أي رقم أو ملاحظة بعيدة ما تقفزش بالرقم التالي)
+const nextDocumentNumberAfter = (lastDisplayed: string | null, notes?: SequenceDocumentNotes, extraConsumed?: number): string => {
+  if (!lastDisplayed) return '';
+  const base = parseInt(lastDisplayed, 10);
+  if (!Number.isFinite(base)) return '';
+  const used = new Set<number>();
+  for (const key of Object.keys(notes || {})) {
+    const digits = key.slice(key.lastIndexOf('_') + 1);
+    if (/^\d+$/.test(digits)) used.add(parseInt(digits, 10));
+  }
+  if (typeof extraConsumed === 'number' && Number.isFinite(extraConsumed)) used.add(extraConsumed);
+  let next = base + 1;
+  while (used.has(next)) next += 1;
+  return String(next);
+};
+type SequenceRowStatus = 'entered' | 'missing' | 'duplicate' | 'noted';
+type SequenceRow = {
+  number: number;
+  raw: string;
+  status: SequenceRowStatus;
+  dates: string[];
+  count: number;
+  entry: FuelEntry | null;
+  entries: FuelEntry[];
+  noteKind: SequenceNoteKind | null;
+  noteText: string;
+  noteLines: SequenceNoteLine[];
+};
+// تنظيف اختياري: البيانات القديمة من غير ملاحظات تشتغل زي ما هي من غير ترحيل ولا فقد
+const normalizeSequenceNoteLines = (lines?: SequenceNoteLine[]): SequenceNoteLine[] | undefined => {
+  if (!Array.isArray(lines)) return undefined;
+  const result: SequenceNoteLine[] = [];
+  for (const line of lines) {
+    if (!line || typeof line !== 'object') continue;
+    const amount = typeof line.amount === 'number' && Number.isFinite(line.amount) ? line.amount : 0;
+    const vehicleName = typeof line.vehicleName === 'string' ? line.vehicleName : '';
+    if (!vehicleName && amount === 0) continue;
+    result.push({ vehicleId: typeof line.vehicleId === 'string' ? line.vehicleId : '', vehicleName, amount });
+  }
+  return result.length > 0 ? result : undefined;
+};
+const normalizeSequenceDocumentNotes = (notes?: SequenceDocumentNotes): SequenceDocumentNotes | undefined => {
+  if (!notes || typeof notes !== 'object' || Array.isArray(notes)) return undefined;
+  const result: SequenceDocumentNotes = {};
+  for (const [key, value] of Object.entries(notes)) {
+    if (!value || typeof value !== 'object') continue;
+    const kind = (value as SequenceDocumentNote).kind;
+    if (kind !== 'maintenance' && kind !== 'cancelled') continue;
+    const lines = normalizeSequenceNoteLines((value as SequenceDocumentNote).lines);
+    result[key] = {
+      kind,
+      note: typeof (value as SequenceDocumentNote).note === 'string' ? (value as SequenceDocumentNote).note : '',
+      ...(lines ? { lines } : {}),
+    };
+  }
+  return Object.keys(result).length > 0 ? result : undefined;
+};
+const sequenceNoteKindLabel = (kind: SequenceNoteKind | null) => (kind === 'maintenance' ? 'صيانة' : kind === 'cancelled' ? 'ملغي' : 'ملاحظة');
 
 type RouteEntry = {
   id: string;
@@ -174,7 +244,7 @@ const readDetailColumnVisibility = (storageKey: string, legacyStorageKey: string
   }
 };
 
-type FleetData = { vehicles: Vehicle[]; entries: FuelEntry[]; allowancePricePerLiter?: number; vehicleTypeColors?: VehicleTypeColors; hiddenDeviationVehicleIds?: string[]; customDriverNames?: string[]; customRouteNames?: string[]; hiddenDriverNames?: string[]; hiddenRouteNames?: string[] };
+type FleetData = { vehicles: Vehicle[]; entries: FuelEntry[]; allowancePricePerLiter?: number; vehicleTypeColors?: VehicleTypeColors; hiddenDeviationVehicleIds?: string[]; customDriverNames?: string[]; customRouteNames?: string[]; hiddenDriverNames?: string[]; hiddenRouteNames?: string[]; sequenceDocumentNotes?: SequenceDocumentNotes };
 const STORAGE_KEY = 'company-fleet-fuel-v1';
 const ROUTE_STORAGE_KEY = 'company-fleet-routes-v1';
 const DEFAULT_ALLOWANCE_PRICE = 15.75;
@@ -293,6 +363,7 @@ const readData = (): FleetData => {
       hiddenDeviationVehicleIds: Array.isArray(parsed.hiddenDeviationVehicleIds)
         ? [...new Set(parsed.hiddenDeviationVehicleIds.filter((id): id is string => typeof id === 'string'))]
         : [],
+      sequenceDocumentNotes: normalizeSequenceDocumentNotes(parsed.sequenceDocumentNotes),
     };
   } catch {
     return initialData;
@@ -305,6 +376,7 @@ const normalizeFleetData = (data: FleetData): FleetData => migrateLegacyFuelEntr
   hiddenDeviationVehicleIds: Array.isArray(data.hiddenDeviationVehicleIds)
     ? [...new Set(data.hiddenDeviationVehicleIds.filter((id): id is string => typeof id === 'string'))]
     : [],
+  sequenceDocumentNotes: normalizeSequenceDocumentNotes(data.sequenceDocumentNotes),
 });
 const fleetDataFingerprint = (data: FleetData) => JSON.stringify({
   vehicles: data.vehicles,
@@ -312,6 +384,7 @@ const fleetDataFingerprint = (data: FleetData) => JSON.stringify({
   allowancePricePerLiter: data.allowancePricePerLiter,
   vehicleTypeColors: normalizeVehicleTypeColors(data.vehicleTypeColors),
   hiddenDeviationVehicleIds: data.hiddenDeviationVehicleIds || [],
+  sequenceDocumentNotes: data.sequenceDocumentNotes || {},
 });
 const isFleetUpdateNotification = (notification: FleetNotification): notification is FleetUpdateNotification => notification.kind === 'fleet-update';
 const normalizeVehicleSearchText = (value: string) => value
@@ -1084,7 +1157,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
   const [isSavingMaintenanceInline, setIsSavingMaintenanceInline] = useState(false);
   const maintenanceSectionVehicleSearchRef = useRef<HTMLInputElement>(null);
   const maintenanceAmountInputRef = useRef<HTMLInputElement>(null);
-  const [maintenanceForm, setMaintenanceForm] = useState({ vehicleId: '', amount: '', amountDraft: '' });
+  const [maintenanceForm, setMaintenanceForm] = useState({ vehicleId: '', amount: '', amountDraft: '', documentNumber: '' });
   const [maintenanceVehicleSearch, setMaintenanceVehicleSearch] = useState('');
   const [maintenanceVehicleOpen, setMaintenanceVehicleOpen] = useState(false);
   const [maintenanceVehicleHighlight, setMaintenanceVehicleHighlight] = useState(0);
@@ -1245,6 +1318,17 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
   });
   // صفحة الذكي مفتوحة مباشرة (من غير المرور على صفحة الكروت ثم كارت المصاريف)
   const [smartEntryOpen, setSmartEntryOpen] = useState(false);
+  // صفحة فحص تسلسل المستندات (من سجل التعبئة) — حساب للعرض فقط، من غير أي تغيير في البيانات
+  const [sequenceCheckOpen, setSequenceCheckOpen] = useState(false);
+  const [sequenceMonth, setSequenceMonth] = useState('');
+  const [sequenceFilter, setSequenceFilter] = useState<'all' | 'missing' | 'duplicate' | 'noted'>('all');
+  // محرر الملاحظة: رقم واحد أو تحديد جماعي + نوع سريع + نص
+  const [sequenceNoteTarget, setSequenceNoteTarget] = useState<{ month: string; numbers: number[]; raws: string[]; existing: SequenceDocumentNote | null } | null>(null);
+  const [sequenceNoteKindDraft, setSequenceNoteKindDraft] = useState<SequenceNoteKind>('maintenance');
+  const [sequenceNoteTextDraft, setSequenceNoteTextDraft] = useState('');
+  const [sequenceSelected, setSequenceSelected] = useState<Set<number>>(() => new Set());
+  const [sequenceExpandedDuplicates, setSequenceExpandedDuplicates] = useState<Set<number>>(() => new Set());
+  const [sequenceExpandedNotes, setSequenceExpandedNotes] = useState<Set<number>>(() => new Set());
   const [smartTypeQuery, setSmartTypeQuery] = useState('');
   const [smartTypeOpen, setSmartTypeOpen] = useState(false);
   const [smartTypeHighlight, setSmartTypeHighlight] = useState(0);
@@ -2723,6 +2807,130 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     return !isNaN(n) ? String(n + 1) : lastDocumentNumber;
   }, [lastDocumentNumber]);
 
+  // رقم مستند الصيانة التالي: بعد آخر رقم مستند معروض + 1، ويتقدّم على الملاحظات المتصلة بعده مباشرة بس
+  const nextMaintenanceDocumentNumber = useMemo(
+    () => nextDocumentNumberAfter(lastDocumentNumber, data.sequenceDocumentNotes),
+    [lastDocumentNumber, data.sequenceDocumentNotes],
+  );
+
+  // ===== فحص تسلسل المستندات =====
+  // الحساب من الحركات الموجودة بس (قراءة فقط) — من غير أي تعديل على البيانات أو النظام
+  const defaultSequenceMonth = useMemo(() => {
+    let latest = '';
+    for (const entry of data.entries) {
+      const date = typeof entry.date === 'string' ? entry.date : '';
+      if (/^\d{4}-\d{2}-\d{2}$/.test(date) && date > latest) latest = date;
+    }
+    return latest ? latest.slice(0, 7) : dateInputValue(new Date()).slice(0, 7);
+  }, [data.entries]);
+  const activeSequenceMonth = /^\d{4}-\d{2}$/.test(sequenceMonth) ? sequenceMonth : defaultSequenceMonth;
+  const sequenceCheck = useMemo(() => {
+    // فرق أكبر من كده بين رقم ورقم = مستند بعيد عن تسلسل الشهر (ما يوسعش النطاق)
+    const outlierGap = 30;
+    const byNumber = new Map<number, { raw: string; date: string; dates: string[]; entries: FuelEntry[] }>();
+    for (const entry of data.entries) {
+      const raw = (entry.documentNumber || '').trim();
+      const digits = raw.replace(/[^\d]/g, '');
+      if (!digits) continue;
+      const date = typeof entry.date === 'string' ? entry.date : '';
+      if (!date.startsWith(activeSequenceMonth)) continue;
+      const number = parseInt(digits, 10);
+      if (!Number.isFinite(number)) continue;
+      const existing = byNumber.get(number);
+      if (existing) {
+        existing.entries.push(entry);
+        if (!existing.dates.includes(date)) existing.dates.push(date);
+      } else {
+        byNumber.set(number, { raw, date, dates: [date], entries: [entry] });
+      }
+    }
+    const numbers = [...byNumber.keys()].sort((a, b) => a - b);
+    if (numbers.length === 0) {
+      return { empty: true, rows: [] as SequenceRow[], outliers: [], rangeFrom: 0, rangeTo: 0, enteredCount: 0, missingCount: 0, duplicateCount: 0, notedCount: 0, totalCount: 0 };
+    }
+    // تقسيم الأرقام لمجموعات متصلة، وأكبر مجموعة (بعدد الحركات) هي تسلسل الشهر
+    const groups: number[][] = [];
+    let currentGroup: number[] = [];
+    for (const number of numbers) {
+      if (currentGroup.length > 0 && number - currentGroup[currentGroup.length - 1] > outlierGap) {
+        groups.push(currentGroup);
+        currentGroup = [];
+      }
+      currentGroup.push(number);
+    }
+    if (currentGroup.length > 0) groups.push(currentGroup);
+    let mainGroup = groups[0];
+    let mainWeight = -1;
+    for (const group of groups) {
+      const weight = group.reduce((sum, number) => sum + (byNumber.get(number)?.entries.length || 0), 0);
+      if (weight > mainWeight) { mainWeight = weight; mainGroup = group; }
+    }
+    const mainSet = new Set(mainGroup);
+    const rangeFrom = mainGroup[0];
+    const rangeTo = mainGroup[mainGroup.length - 1];
+    const notes = data.sequenceDocumentNotes || {};
+    const rows: SequenceRow[] = [];
+    for (let number = rangeTo; number >= rangeFrom; number -= 1) {
+      const info = mainSet.has(number) ? byNumber.get(number) : undefined;
+      if (!info) {
+        // الرقم الناقص: لو مفسّر بملاحظة (صيانة/ملغي) يبقى صف رمادي مش ناقص
+        const note = notes[sequenceNoteKey(activeSequenceMonth, number)];
+        if (note) {
+          rows.push({ number, raw: String(number), status: 'noted', dates: [], count: 0, entry: null, entries: [], noteKind: note.kind, noteText: note.note, noteLines: note.lines || [] });
+        } else {
+          rows.push({ number, raw: String(number), status: 'missing', dates: [], count: 0, entry: null, entries: [], noteKind: null, noteText: '', noteLines: [] });
+        }
+      } else {
+        rows.push({
+          number,
+          raw: info.raw,
+          status: info.entries.length > 1 ? 'duplicate' : 'entered',
+          dates: info.dates,
+          count: info.entries.length,
+          entry: info.entries[0],
+          entries: info.entries,
+          noteKind: null,
+          noteText: '',
+          noteLines: [],
+        });
+      }
+    }
+    const outliers = numbers.filter((number) => !mainSet.has(number)).map((number) => {
+      const info = byNumber.get(number);
+      return { number, raw: info?.raw || String(number), date: info?.date || '', count: info?.entries.length || 0 };
+    });
+    const enteredCount = mainGroup.length;
+    const totalCount = rangeTo - rangeFrom + 1;
+    const missingCount = rows.filter((row) => row.status === 'missing').length;
+    const notedCount = rows.filter((row) => row.status === 'noted').length;
+    return {
+      empty: false,
+      rows,
+      outliers,
+      rangeFrom,
+      rangeTo,
+      enteredCount,
+      totalCount,
+      missingCount,
+      notedCount,
+      duplicateCount: rows.filter((row) => row.status === 'duplicate').length,
+    };
+  }, [data.entries, data.sequenceDocumentNotes, activeSequenceMonth]);
+  const sequenceVisibleRows = useMemo(() => {
+    if (sequenceCheck.empty) return [];
+    if (sequenceFilter === 'missing') return sequenceCheck.rows.filter((row) => row.status === 'missing');
+    if (sequenceFilter === 'noted') return sequenceCheck.rows.filter((row) => row.status === 'noted');
+    if (sequenceFilter === 'duplicate') return sequenceCheck.rows.filter((row) => row.status === 'duplicate');
+    return sequenceCheck.rows;
+  }, [sequenceCheck, sequenceFilter]);
+  // الصفوف الناقصة الظاهرة (للتحديد الجماعي) + هل كلها محددة
+  const sequenceVisibleMissingRows = useMemo(
+    () => (sequenceCheck.empty ? [] : sequenceCheck.rows.filter((row) => row.status === 'missing')),
+    [sequenceCheck],
+  );
+  const sequenceAllVisibleSelected = sequenceVisibleMissingRows.length > 0
+    && sequenceVisibleMissingRows.every((row) => sequenceSelected.has(row.number));
+
   const addSuggestion = useCallback((kind: 'driver'|'route', name: string) => {
     const trimmed = name.trim();
     if (!trimmed || !canEditFleet) return;
@@ -3920,6 +4128,8 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
         notifyAccessDenied();
         return;
       }
+      // تجهيز خانة رقم مستند الصيانة بالرقم التالي (قابلة للتعديل)
+      setMaintenanceForm((current) => ({ ...current, documentNumber: nextMaintenanceDocumentNumber }));
       setMaintenanceSectionOpen(true);
       return;
     }
@@ -3937,7 +4147,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     setMaintenanceVehicleHighlight(0);
     setMaintenanceVehicleSelected(false);
     setMaintenanceVehicleError('');
-    setMaintenanceForm({ vehicleId: '', amount: '', amountDraft: '' });
+    setMaintenanceForm({ vehicleId: '', amount: '', amountDraft: '', documentNumber: nextMaintenanceDocumentNumber });
     setNotice('');
     setNoticeIsError(false);
   };
@@ -4018,7 +4228,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     setMaintenanceVehicleHighlight(0);
     setMaintenanceVehicleSelected(false);
     setMaintenanceVehicleError('');
-    setMaintenanceForm({ vehicleId: '', amount: '', amountDraft: '' });
+    setMaintenanceForm({ vehicleId: '', amount: '', amountDraft: '', documentNumber: '' });
     setMaintenanceDialog(false);
     setMaintenanceSectionOpen(false);
     setNotice(`تمت إضافة الصيانة إلى آخر سجل لسيارة ${vehicle.name}`);
@@ -4057,9 +4267,24 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     const currentExpression = latestEntry.expenseExpressions?.maintenance
       ?? (currentMaintenance ? String(currentMaintenance) : '');
     const savedAmount = effectiveExpression;
-    setData((current) => ({
-      ...current,
-      entries: current.entries.map((entry) => entry.id === latestEntry.id
+    // ===== ملاحظة تسلسل الصيانة (شهر يوم الحفظ بس، من غير أي تأثير على الصيانة أو آخر سجل) =====
+    const documentNumberRaw = (maintenanceForm.documentNumber || '').trim();
+    const documentNumberDigits = documentNumberRaw.replace(/[^\d]/g, '');
+    const documentNumber = documentNumberDigits ? parseInt(documentNumberDigits, 10) : NaN;
+    // لو الرقم مدخل كحركة تعبئة فعلية: تنبيه واضح والصيانة تتحفظ زي ما هي والملاحظة ما تتسجلش
+    const documentTakenByEntry = Number.isFinite(documentNumber)
+      ? data.entries.some((entry) => {
+          const digits = (entry.documentNumber || '').replace(/[^\d]/g, '');
+          return digits && parseInt(digits, 10) === documentNumber;
+        })
+      : false;
+    const shouldRecordNote = Number.isFinite(documentNumber) && !documentTakenByEntry;
+    const noteMonth = dateInputValue(new Date()).slice(0, 7);
+    const existingNoteKey = shouldRecordNote ? sequenceNoteKey(noteMonth, documentNumber) : '';
+    const existingNote = existingNoteKey ? data.sequenceDocumentNotes?.[existingNoteKey] : undefined;
+    const appendedToExisting = shouldRecordNote && existingNote?.kind === 'maintenance';
+    setData((current) => {
+      const entries = current.entries.map((entry) => entry.id === latestEntry.id
         ? {
           ...entry,
           expenses: { ...entry.expenses, maintenance: currentMaintenance + amount },
@@ -4068,17 +4293,39 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
             maintenance: [currentExpression, effectiveExpression].filter(Boolean).join('+'),
           },
         }
-        : entry),
-    }));
+        : entry);
+      if (!shouldRecordNote) return { ...current, entries };
+      const notes: SequenceDocumentNotes = { ...(current.sequenceDocumentNotes || {}) };
+      const key = sequenceNoteKey(noteMonth, documentNumber);
+      const previous = notes[key];
+      const previousLines = previous?.kind === 'maintenance' ? (previous.lines || []) : [];
+      const lines = [...previousLines, { vehicleId: vehicle.id, vehicleName: vehicle.name, amount }];
+      notes[key] = { kind: 'maintenance', note: maintenanceNoteSummary(lines), lines };
+      return { ...current, entries, sequenceDocumentNotes: notes };
+    });
     recordAudit('edit', `صيانة ${vehicle.plate} - سجل ${formatDateArabic(latestEntry.date)}`);
-    setNotice(`تم إضافة الصيانة بمبلغ ${numberFormat.format(amount)} لآخر سجل سيارة ${vehicle.name}`);
-    setNoticeIsError(false);
+    if (documentTakenByEntry) {
+      setNotice(`تنبيه: الرقم ${numberFormat.format(documentNumber)} مسجل كحركة تعبئة فعلية، فتم حفظ الصيانة من غير تسجيل ملاحظة تسلسل`);
+      setNoticeIsError(true);
+    } else if (shouldRecordNote) {
+      setNotice(`تم إضافة الصيانة بمبلغ ${numberFormat.format(amount)} لآخر سجل سيارة ${vehicle.name}${appendedToExisting ? ` وأُضيف سطر جديد لملاحظة الرقم ${numberFormat.format(documentNumber)}` : ` وتسجيل الرقم ${numberFormat.format(documentNumber)} مفسّر صيانة`}`);
+      setNoticeIsError(false);
+    } else {
+      setNotice(`تم إضافة الصيانة بمبلغ ${numberFormat.format(amount)} لآخر سجل سيارة ${vehicle.name}`);
+      setNoticeIsError(false);
+    }
     setMaintenanceVehicleSearch('');
     setMaintenanceVehicleOpen(false);
     setMaintenanceVehicleHighlight(0);
     setMaintenanceVehicleSelected(false);
     setMaintenanceVehicleError('');
-    setMaintenanceForm({ vehicleId: '', amount: '', amountDraft: '' });
+    // تجهيز خانة رقم المستند بالرقم اللي بعده (آخر رقم مستند معروض + 1، مع تخطي الملاحظات المتصلة بعده)
+    const nextNumber = nextDocumentNumberAfter(
+      lastDocumentNumber,
+      data.sequenceDocumentNotes,
+      shouldRecordNote ? documentNumber : undefined,
+    );
+    setMaintenanceForm({ vehicleId: '', amount: '', amountDraft: '', documentNumber: nextNumber });
     window.setTimeout(() => {
       setIsSavingMaintenanceInline(false);
       maintenanceSectionVehicleSearchRef.current?.focus();
@@ -4190,6 +4437,183 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
       if (!confirmed) return;
     }
     invokeEntry(data.entries[0]);
+  };
+
+  // ===== فحص تسلسل المستندات: الفتح والتنقل والإجراءات =====
+  const openSequenceCheck = () => {
+    setSequenceFilter('all');
+    setSequenceMonth(defaultSequenceMonth);
+    setSequenceSelected(new Set());
+    setSequenceExpandedDuplicates(new Set());
+    setSequenceExpandedNotes(new Set());
+    setSequenceCheckOpen(true);
+  };
+  const shiftSequenceMonth = (delta: number) => {
+    setSequenceSelected(new Set());
+    setSequenceExpandedDuplicates(new Set());
+    setSequenceExpandedNotes(new Set());
+    setSequenceMonth((current) => {
+      const base = /^\d{4}-\d{2}$/.test(current) ? current : defaultSequenceMonth;
+      const [year, month] = base.split('-').map(Number);
+      const shifted = new Date(year, month - 1 + delta, 1);
+      return `${shifted.getFullYear()}-${String(shifted.getMonth() + 1).padStart(2, '0')}`;
+    });
+  };
+  // دوسة على رقم مدخل/مكرر: نجيب المستند في سجل التعبئة
+  const openSequenceEntry = (entry: FuelEntry) => {
+    if (!canEditFleet) { notifyAccessDenied(); return; }
+    setSequenceCheckOpen(false);
+    invokeEntry(entry);
+  };
+  // دوسة إدخال على رقم ناقص: إدخال جديد في الوضع الحالي برقم المستند جاهز والتاريخ فاضي
+  const openSequenceNewEntry = (documentNumber: string) => {
+    if (!canEditFleet) { notifyAccessDenied(); return; }
+    setSequenceCheckOpen(false);
+    entryDraftSuppressedRef.current = true;
+    setEditingEntryId(null);
+    setMaintenanceSectionOpen(false);
+    setIsFuelSectionExpanded(false);
+    setIsExpenseSectionExpanded(false);
+    setExpandedExpenseKey(null);
+    setEntryFormError('');
+    setFuelAmountDraft('');
+    setEntryPlateSearch('');
+    setExpenseAmountDrafts(emptyExpenseInputs());
+    setStartOdometerEditMode(false);
+    setStartOdometerEditDraft('');
+    setStartOdometerManuallySet(false);
+    setStartOdometerEditError('');
+    setQuickRouteManuallyEdited(false);
+    setQuickDocumentUserEdited(true);
+    setEntryDateMissing(false);
+    setEntryForm({ ...createEmptyEntryForm(), vehicleId: '', driver: '', startOdometer: '', liters: '0.0', pricePerLiter: '0', documentNumber, date: '' });
+    setEntryDialog(true);
+    if (expenseInputMode === 'smart') {
+      quickExpenseSnapshotRef.current = null;
+      setQuickActiveCard(null);
+      setQuickCellError('');
+      setSbVehicleDraft('');
+      setSbVehicleOpen(false);
+      setSbVehicleError(false);
+      setSbDriverDraft('');
+      setSbDriverOpen(false);
+      setSbRouteDraft('');
+      setSbRouteOpen(false);
+      setSbDateDraft(null);
+      setSbDateError(false);
+      setQuickCurrentOdometerDraft('');
+      setSmartAmountDraft('');
+      setSmartTypeQuery('');
+      setSmartSelectedType(null);
+      setSmartAmountError(false);
+      setSmartTypeError(false);
+      setSmartTypeOpen(false);
+      setSmartEntryOpen(true);
+    }
+  };
+  // ===== ملاحظات الأرقام الناقصة (صيانة/ملغي) =====
+  // اسم السيارة لعرض تفاصيل الحركات المكررة
+  const sequenceVehicleName = (vehicleId: string) => data.vehicles.find((vehicle) => vehicle.id === vehicleId)?.name || '—';
+  const sequenceEntryDriver = (entry: FuelEntry) => entry.driver?.trim() || data.vehicles.find((vehicle) => vehicle.id === entry.vehicleId)?.driver?.trim() || '—';
+  // فتح محرر الملاحظة لرقم ناقص واحد
+  const openSequenceNoteEditor = (row: SequenceRow) => {
+    if (!canEditFleet) { notifyAccessDenied(); return; }
+    const existing = data.sequenceDocumentNotes?.[sequenceNoteKey(activeSequenceMonth, row.number)];
+    setSequenceNoteTarget({ month: activeSequenceMonth, numbers: [row.number], raws: [row.raw], existing: existing || null });
+    setSequenceNoteKindDraft(row.noteKind || 'maintenance');
+    setSequenceNoteTextDraft(row.noteText || '');
+  };
+  // فتح محرر الملاحظة لكل الأرقام المحددة
+  const openSequenceBulkNoteEditor = () => {
+    if (!canEditFleet) { notifyAccessDenied(); return; }
+    if (sequenceSelected.size === 0) return;
+    const numbers = sequenceVisibleMissingRows.filter((row) => sequenceSelected.has(row.number));
+    if (numbers.length === 0) return;
+    setSequenceNoteTarget({ month: activeSequenceMonth, numbers: numbers.map((row) => row.number), raws: numbers.map((row) => row.raw), existing: null });
+    setSequenceNoteKindDraft('maintenance');
+    setSequenceNoteTextDraft('');
+  };
+  const closeSequenceNoteEditor = () => setSequenceNoteTarget(null);
+  // حفظ الملاحظة (رقم واحد أو مجموعة) جوه بيانات الموقع لتتزامن وتدخل النسخة الاحتياطية
+  const saveSequenceNote = () => {
+    const target = sequenceNoteTarget;
+    if (!target || !canEditFleet) return;
+    const kind = sequenceNoteKindDraft;
+    const note = sequenceNoteTextDraft.trim();
+    const single = target.numbers.length === 1;
+    const keepLines = single && kind === 'maintenance' ? target.existing?.lines : undefined;
+    setData((prev) => {
+      const notes: SequenceDocumentNotes = { ...(prev.sequenceDocumentNotes || {}) };
+      for (const number of target.numbers) {
+        notes[sequenceNoteKey(target.month, number)] = keepLines && keepLines.length > 0
+          ? { kind, note, lines: keepLines }
+          : { kind, note };
+      }
+      return { ...prev, sequenceDocumentNotes: notes };
+    });
+    setSequenceNoteTarget(null);
+    setSequenceSelected(new Set());
+  };
+  // حذف الملاحظة: الرقم يرجع ناقص تاني
+  const deleteSequenceNote = (number: number) => {
+    if (!canEditFleet) { notifyAccessDenied(); return; }
+    const month = activeSequenceMonth;
+    setData((prev) => {
+      const notes: SequenceDocumentNotes = { ...(prev.sequenceDocumentNotes || {}) };
+      delete notes[sequenceNoteKey(month, number)];
+      return { ...prev, sequenceDocumentNotes: notes };
+    });
+  };
+  // حذف سطر سيارة من ملاحظة الصيانة، ولو اتحذف آخر سطر الرقم يرجع ناقص
+  const deleteSequenceNoteLine = (number: number, index: number) => {
+    if (!canEditFleet) { notifyAccessDenied(); return; }
+    const month = activeSequenceMonth;
+    setData((prev) => {
+      const notes: SequenceDocumentNotes = { ...(prev.sequenceDocumentNotes || {}) };
+      const key = sequenceNoteKey(month, number);
+      const current = notes[key];
+      if (!current) return prev;
+      const lines = (current.lines || []).filter((_, lineIndex) => lineIndex !== index);
+      if (lines.length === 0) delete notes[key];
+      else notes[key] = { ...current, note: maintenanceNoteSummary(lines), lines };
+      return { ...prev, sequenceDocumentNotes: notes };
+    });
+  };
+  // فتح/قفل قائمة سيارات ملاحظة الصيانة
+  const toggleSequenceNoteExpanded = (number: number) => {
+    setSequenceExpandedNotes((prev) => {
+      const next = new Set(prev);
+      if (next.has(number)) next.delete(number); else next.add(number);
+      return next;
+    });
+  };
+  // التحديد الجماعي في فلتر الناقص
+  const toggleSequenceRowSelection = (number: number) => {
+    setSequenceSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(number)) next.delete(number); else next.add(number);
+      return next;
+    });
+  };
+  const toggleAllSequenceVisible = () => {
+    setSequenceSelected((prev) => {
+      if (sequenceAllVisibleSelected) {
+        const next = new Set(prev);
+        for (const row of sequenceVisibleMissingRows) next.delete(row.number);
+        return next;
+      }
+      const next = new Set(prev);
+      for (const row of sequenceVisibleMissingRows) next.add(row.number);
+      return next;
+    });
+  };
+  // فتح/قفل تفاصيل المكرر
+  const toggleSequenceDuplicate = (number: number) => {
+    setSequenceExpandedDuplicates((prev) => {
+      const next = new Set(prev);
+      if (next.has(number)) next.delete(number); else next.add(number);
+      return next;
+    });
   };
 
   // إلغاء التعديل والرجوع للمسودة أو حركة جديدة
@@ -6799,6 +7223,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                     </div>}
                   </div>}
               </div>}
+              {canEditFleet && <button type="button" className="doc-sequence-open-btn" title="فحص تسلسل المستندات" aria-label="فحص تسلسل المستندات" onClick={openSequenceCheck}><ListOrdered size={14} aria-hidden="true" /></button>}
             </div>
           </div>
           <div className="doc-summary-item"><span className="doc-summary-label">المستند السابق</span><strong className="doc-summary-value">{data.entries[1]?.documentNumber || '—'}</strong></div>
@@ -6891,6 +7316,197 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
           })}
           {latestEntries.length === 0 && <tr><td colSpan={visibleEntryColumns.length + (canEditFleet ? 1 : 0)} className="entries-pagination-empty">لا توجد حركات مسجلة.</td></tr>}
         </tbody></table></div>
+      </section>}
+
+      {sequenceCheckOpen && <section className="fleet-seq-page" aria-label="فحص تسلسل المستندات">
+        <div className="fleet-seq-modal">
+          <header className="fleet-seq-header">
+            <div className="fleet-seq-title-group">
+              <span className="fleet-seq-title-icon"><ListOrdered size={20} aria-hidden="true" /></span>
+              <div className="fleet-seq-title-copy">
+                <h2>فحص تسلسل المستندات</h2>
+                <p>التحقق من اكتمال أرقام مستندات التعبئة حسب الشهر</p>
+              </div>
+            </div>
+            <div className="fleet-seq-header-controls">
+              <div className="fleet-seq-month">
+                <button type="button" className="fleet-seq-month-nav" aria-label="الشهر السابق" onClick={() => shiftSequenceMonth(-1)}><ChevronRight size={16} aria-hidden="true" /></button>
+                <span className="fleet-seq-month-label"><CalendarDays size={14} aria-hidden="true" />{deviationMonthDisplayName(activeSequenceMonth)}</span>
+                <button type="button" className="fleet-seq-month-nav" aria-label="الشهر التالي" onClick={() => shiftSequenceMonth(1)}><ChevronLeft size={16} aria-hidden="true" /></button>
+              </div>
+              <button type="button" className="fleet-seq-back" aria-label="رجوع إلى سجل التعبئة" title="رجوع" onClick={() => setSequenceCheckOpen(false)}><ArrowRight size={18} aria-hidden="true" /></button>
+            </div>
+          </header>
+
+          {sequenceCheck.empty
+            ? <div className="fleet-seq-empty"><FileText size={26} aria-hidden="true" /><span>لا توجد مستندات في الشهر ده</span></div>
+            : <>
+              <div className="fleet-seq-summary">
+                <div className="fleet-seq-summary-item fleet-seq-summary-item--range">
+                  <span className="fleet-seq-summary-label">النطاق</span>
+                  <strong className="fleet-seq-summary-value">من {numberFormat.format(sequenceCheck.rangeFrom)} إلى {numberFormat.format(sequenceCheck.rangeTo)}</strong>
+                </div>
+                <div className="fleet-seq-summary-item is-entered">
+                  <span className="fleet-seq-summary-label">مدخل</span>
+                  <strong className="fleet-seq-summary-value">{numberFormat.format(sequenceCheck.enteredCount)}</strong>
+                </div>
+                <div className="fleet-seq-summary-item is-missing">
+                  <span className="fleet-seq-summary-label">ناقص</span>
+                  <strong className="fleet-seq-summary-value">{numberFormat.format(sequenceCheck.missingCount)}</strong>
+                </div>
+                <div className="fleet-seq-summary-item is-noted">
+                  <span className="fleet-seq-summary-label">مفسّر</span>
+                  <strong className="fleet-seq-summary-value">{numberFormat.format(sequenceCheck.notedCount)}</strong>
+                </div>
+                <div className="fleet-seq-summary-item is-duplicate">
+                  <span className="fleet-seq-summary-label">مكرر</span>
+                  <strong className="fleet-seq-summary-value">{numberFormat.format(sequenceCheck.duplicateCount)}</strong>
+                </div>
+              </div>
+
+              <div className="fleet-seq-filters">
+                <div className="fleet-seq-order-note">
+                  <AlertCircle size={13} aria-hidden="true" />
+                  <span>مرتبة من الأحدث إلى الأقدم ({numberFormat.format(sequenceCheck.rangeFrom)} ← {numberFormat.format(sequenceCheck.rangeTo)})</span>
+                </div>
+                <div className="fleet-seq-filter-chips">
+                  <button type="button" className={sequenceFilter === 'all' ? 'is-active' : ''} onClick={() => setSequenceFilter('all')}>الكل <span className="fleet-seq-chip-count">{numberFormat.format(sequenceCheck.totalCount)}</span></button>
+                  <button type="button" className={sequenceFilter === 'missing' ? 'is-missing is-active' : 'is-missing'} onClick={() => setSequenceFilter('missing')}>الناقص فقط <span className="fleet-seq-chip-count">{numberFormat.format(sequenceCheck.missingCount)}</span></button>
+                  <button type="button" className={sequenceFilter === 'noted' ? 'is-noted is-active' : 'is-noted'} onClick={() => setSequenceFilter('noted')}>ملاحظات <span className="fleet-seq-chip-count">{numberFormat.format(sequenceCheck.notedCount)}</span></button>
+                  <button type="button" className={sequenceFilter === 'duplicate' ? 'is-duplicate is-active' : 'is-duplicate'} onClick={() => setSequenceFilter('duplicate')}>المكرر فقط <span className="fleet-seq-chip-count">{numberFormat.format(sequenceCheck.duplicateCount)}</span></button>
+                </div>
+              </div>
+
+              {canEditFleet && sequenceFilter === 'missing' && sequenceVisibleMissingRows.length > 0 && <div className="fleet-seq-bulk-bar">
+                <label className="fleet-seq-bulk-selectall">
+                  <input type="checkbox" checked={sequenceAllVisibleSelected} onChange={toggleAllSequenceVisible} aria-label="تحديد كل الأرقام الناقصة الظاهرة" />
+                  <span>تحديد الكل الظاهر</span>
+                </label>
+                <span className="fleet-seq-bulk-count">محدد {numberFormat.format(sequenceSelected.size)} رقم</span>
+                <button type="button" className="fleet-seq-bulk-note-btn" disabled={sequenceSelected.size === 0} onClick={openSequenceBulkNoteEditor}><Pencil size={13} aria-hidden="true" />ملاحظة للكل</button>
+              </div>}
+
+              <div className="fleet-seq-body">
+                <div className="fleet-seq-rows">
+                  {sequenceVisibleRows.map((row) => {
+                    if (row.status === 'missing') {
+                      return <div className="fleet-seq-row is-missing" key={row.number}>
+                        {canEditFleet && <input type="checkbox" className="fleet-seq-select" checked={sequenceSelected.has(row.number)} onChange={() => toggleSequenceRowSelection(row.number)} aria-label={`تحديد الرقم ${row.raw}`} />}
+                        <span className="fleet-seq-badge"><AlertCircle size={12} aria-hidden="true" />ناقص</span>
+                        <strong className="fleet-seq-number">{row.raw}</strong>
+                        {canEditFleet && <span className="fleet-seq-row-actions">
+                          <button type="button" className="fleet-seq-note-btn" onClick={() => openSequenceNoteEditor(row)}><Pencil size={12} aria-hidden="true" />ملاحظة</button>
+                          <button type="button" className="fleet-seq-enter-btn" onClick={() => openSequenceNewEntry(row.raw)}>إدخال</button>
+                        </span>}
+                      </div>;
+                    }
+                    if (row.status === 'noted') {
+                      const noteLines = row.noteLines;
+                      // ملاحظة صيانة فيها أسطر سيارات: الصف يبان مرة واحدة بعدد السيارات ودوسه يفتح القائمة
+                      if (row.noteKind === 'maintenance' && noteLines.length > 0) {
+                        const noteExpanded = sequenceExpandedNotes.has(row.number);
+                        const noteTotal = noteLines.reduce((sum, line) => sum + line.amount, 0);
+                        return <div className={`fleet-seq-dup fleet-seq-note-group${noteExpanded ? ' is-open' : ''}`} key={row.number}>
+                          <button type="button" className="fleet-seq-row is-noted" onClick={() => toggleSequenceNoteExpanded(row.number)} aria-expanded={noteExpanded}>
+                            <span className="fleet-seq-badge is-noted"><Check size={12} aria-hidden="true" />مفسّر</span>
+                            <span className="fleet-seq-row-note">صيانة · {numberFormat.format(noteLines.length)} سيارة</span>
+                            <strong className="fleet-seq-number">{row.raw}</strong>
+                            <ChevronDown className={`fleet-seq-dup-caret${noteExpanded ? ' is-open' : ''}`} size={15} aria-hidden="true" />
+                          </button>
+                          {noteExpanded && <div className="fleet-seq-dup-details">
+                            {noteLines.map((line, index) => (
+                              <div className="fleet-seq-note-line" key={`${line.vehicleId || line.vehicleName}-${index}`}>
+                                <span className="fleet-seq-dup-index">{numberFormat.format(index + 1)}</span>
+                                <span className="fleet-seq-dup-text">{line.vehicleName || '—'}</span>
+                                <span className="fleet-seq-dup-amount">{numberFormat.format(line.amount)}</span>
+                                {canEditFleet && <button type="button" className="fleet-seq-note-delete" title="حذف السطر" aria-label={`حذف ${line.vehicleName}`} onClick={() => deleteSequenceNoteLine(row.number, index)}><Trash2 size={12} aria-hidden="true" /></button>}
+                              </div>
+                            ))}
+                            <div className="fleet-seq-note-total"><span>إجمالي المستند</span><strong>{numberFormat.format(noteTotal)}</strong></div>
+                          </div>}
+                        </div>;
+                      }
+                      return <div className="fleet-seq-row is-noted" key={row.number}>
+                        <span className="fleet-seq-badge is-noted"><Check size={12} aria-hidden="true" />مفسّر</span>
+                        <span className="fleet-seq-row-note">{sequenceNoteKindLabel(row.noteKind)}{row.noteText ? ` · ${row.noteText}` : ''}</span>
+                        <strong className="fleet-seq-number">{row.raw}</strong>
+                        {canEditFleet && <span className="fleet-seq-row-actions">
+                          <button type="button" className="fleet-seq-note-edit" title="تعديل الملاحظة" aria-label="تعديل الملاحظة" onClick={() => openSequenceNoteEditor(row)}><Pencil size={12} aria-hidden="true" /></button>
+                          <button type="button" className="fleet-seq-note-delete" title="حذف الملاحظة" aria-label="حذف الملاحظة" onClick={() => deleteSequenceNote(row.number)}><Trash2 size={12} aria-hidden="true" /></button>
+                        </span>}
+                      </div>;
+                    }
+                    const isDuplicate = row.status === 'duplicate';
+                    if (isDuplicate) {
+                      const expanded = sequenceExpandedDuplicates.has(row.number);
+                      return <div className={`fleet-seq-dup${expanded ? ' is-open' : ''}`} key={row.number}>
+                        <button type="button" className="fleet-seq-row is-duplicate" onClick={() => toggleSequenceDuplicate(row.number)} aria-expanded={expanded}>
+                          <span className="fleet-seq-badge is-duplicate"><Copy size={12} aria-hidden="true" />مكرر</span>
+                          <span className="fleet-seq-row-note">مكرر {numberFormat.format(row.count)} مرات · {row.dates.map((date) => formatEntryDateInput(date)).join(' · ')}</span>
+                          <strong className="fleet-seq-number">{row.raw}</strong>
+                          <ChevronDown className={`fleet-seq-dup-caret${expanded ? ' is-open' : ''}`} size={15} aria-hidden="true" />
+                        </button>
+                        {expanded && <div className="fleet-seq-dup-details">
+                          {row.entries.map((entry, index) => {
+                            const detail = <>
+                              <span className="fleet-seq-dup-index">{numberFormat.format(index + 1)}</span>
+                              <span className="fleet-seq-dup-date">{formatEntryDateInput(entry.date)}</span>
+                              <span className="fleet-seq-dup-text">{sequenceVehicleName(entry.vehicleId)}</span>
+                              <span className="fleet-seq-dup-text">{sequenceEntryDriver(entry)}</span>
+                              <span className="fleet-seq-dup-text">{entry.route?.trim() || '—'}</span>
+                              <span className="fleet-seq-dup-amount">{numberFormat.format(entryTotalCost(entry))}</span>
+                            </>;
+                            return canEditFleet
+                              ? <button type="button" className="fleet-seq-dup-entry" key={entry.id} onClick={() => openSequenceEntry(entry)}>{detail}</button>
+                              : <div className="fleet-seq-dup-entry" key={entry.id}>{detail}</div>;
+                          })}
+                        </div>}
+                      </div>;
+                    }
+                    const rowContent = <>
+                      <span className="fleet-seq-badge"><Check size={12} aria-hidden="true" />مدخل</span>
+                      <span className="fleet-seq-row-date">{formatEntryDateInput(row.dates[0] || '')}</span>
+                      <strong className="fleet-seq-number">{row.raw}</strong>
+                      <FileText className="fleet-seq-doc-icon" size={14} aria-hidden="true" />
+                    </>;
+                    return canEditFleet
+                      ? <button type="button" className="fleet-seq-row is-entered" key={row.number} onClick={() => row.entry && openSequenceEntry(row.entry)}>{rowContent}</button>
+                      : <div className="fleet-seq-row is-entered" key={row.number}>{rowContent}</div>;
+                  })}
+                  {sequenceVisibleRows.length === 0 && <div className="fleet-seq-rows-empty">لا توجد صفوف مطابقة للفلتر</div>}
+                </div>
+
+                {sequenceCheck.outliers.length > 0 && <div className="fleet-seq-outliers">
+                  <div className="fleet-seq-outliers-title">مستندات خارج التسلسل ({numberFormat.format(sequenceCheck.outliers.length)})</div>
+                  <div className="fleet-seq-outliers-list">
+                    {sequenceCheck.outliers.map((outlier) => <div className="fleet-seq-outlier" key={outlier.number}>
+                      <strong>{outlier.raw}</strong>
+                      <span>{outlier.date ? formatEntryDateInput(outlier.date) : '—'}</span>
+                    </div>)}
+                  </div>
+                </div>}
+              </div>
+            </>}
+
+          {sequenceNoteTarget && <div className="fleet-seq-note-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && closeSequenceNoteEditor()}>
+            <form className="fleet-seq-note-modal" role="dialog" aria-modal="true" aria-label="ملاحظة رقم مستند" onSubmit={(event) => { event.preventDefault(); saveSequenceNote(); }}>
+              <div className="fleet-seq-note-title">
+                {sequenceNoteTarget.numbers.length === 1
+                  ? <>ملاحظة الرقم <strong>{sequenceNoteTarget.raws[0]}</strong></>
+                  : <>ملاحظة <strong>{numberFormat.format(sequenceNoteTarget.numbers.length)}</strong> رقم</>}
+              </div>
+              <div className="fleet-seq-note-kinds">
+                <button type="button" className={sequenceNoteKindDraft === 'maintenance' ? 'is-active' : ''} onClick={() => setSequenceNoteKindDraft('maintenance')}><Wrench size={13} aria-hidden="true" />صيانة</button>
+                <button type="button" className={sequenceNoteKindDraft === 'cancelled' ? 'is-active' : ''} onClick={() => setSequenceNoteKindDraft('cancelled')}><X size={13} aria-hidden="true" />ملغي</button>
+              </div>
+              <textarea className="fleet-seq-note-input" value={sequenceNoteTextDraft} onChange={(event) => setSequenceNoteTextDraft(event.target.value)} placeholder="اكتب ملاحظة (اختياري)" rows={2} />
+              <div className="fleet-seq-note-actions">
+                <button type="submit" className="fleet-seq-note-save"><Save size={14} aria-hidden="true" />حفظ</button>
+                <button type="button" className="fleet-seq-note-cancel" onClick={closeSequenceNoteEditor}>إلغاء</button>
+              </div>
+            </form>
+          </div>}
+        </div>
       </section>}
 
       <footer className="fleet-footer"><div className="floating-text"><span><strong style={{ color: '#e67e22' }}>مراقبة</strong> <strong style={{ color: '#2980b9' }}>سيارات</strong> <strong style={{ color: '#27ae60' }}>شركة</strong> <strong style={{ color: '#c0392b' }}>أبو غالي</strong></span></div></footer>
@@ -7127,9 +7743,26 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                         <div className="maintenance-inline-amount-row">
                           <div className="entry-amount-entry"><input id="maintenance-inline-amount-input" ref={maintenanceAmountInputRef} dir="ltr" type="text" inputMode="decimal" value={maintenanceForm.amountDraft} onChange={(event) => setMaintenanceForm((current) => ({ ...current, amountDraft: event.target.value }))} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); addMaintenanceAmount(); } }} placeholder="أدخل مبلغًا" /><button type="button" className="entry-amount-add" onClick={addMaintenanceAmount}>إضافة</button></div>
                           <div className="entry-amount-total"><span>الإجمالي</span><output aria-live="polite">{numberFormat.format(parseAmountExpression(maintenanceForm.amount) ?? 0)}</output></div>
-                          <button className="fleet-button fleet-button-primary maintenance-inline-save" type="button" disabled={!data.vehicles.length||isSavingMaintenanceInline} onClick={saveMaintenanceInline}>حفظ صيانة</button>
                         </div>
                         {splitAmountExpression(maintenanceForm.amount).length > 0 && <div className="entry-amount-list" aria-label="مبالغ الصيانة المضافة">{splitAmountExpression(maintenanceForm.amount).map((amount, index) => <span className="entry-amount-chip" key={`${amount}-${index}`}><span dir="ltr">{amount}</span><button type="button" aria-label={`حذف مبلغ الصيانة ${amount}`} onClick={() => removeMaintenanceAmount(index)}>×</button></span>)}</div>}
+                      </div>
+                      <div className="maintenance-inline-field maintenance-inline-field--docnum">
+                        <span className="maintenance-inline-label">رقم مستند الصيانة</span>
+                        <input
+                          className="maintenance-inline-docnum-input"
+                          dir="ltr"
+                          type="text"
+                          inputMode="numeric"
+                          value={maintenanceForm.documentNumber}
+                          placeholder="اتركه فاضي من غير ملاحظة"
+                          aria-label="رقم مستند الصيانة"
+                          onChange={(event) => setMaintenanceForm((current) => ({ ...current, documentNumber: event.target.value }))}
+                        />
+                        <small className="maintenance-inline-docnum-help">جاهز بالرقم اللي بعد آخر رقم مستند — يسجل ملاحظة تسلسل صيانة وتحذفه من الناقص</small>
+                      </div>
+                      <div className="maintenance-inline-field maintenance-inline-field--save">
+                        <span className="maintenance-inline-label" aria-hidden="true">&nbsp;</span>
+                        <button className="fleet-button fleet-button-primary maintenance-inline-save" type="button" disabled={!data.vehicles.length||isSavingMaintenanceInline} onClick={saveMaintenanceInline}>حفظ صيانة</button>
                       </div>
                     </div>
                     <p className="maintenance-entry-help">سيُضاف المبلغ إلى بند الصيانة في آخر سجل للسيارة المختارة.</p>
