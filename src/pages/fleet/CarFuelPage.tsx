@@ -2851,8 +2851,18 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
         byNumber.set(number, { raw, date, dates: [date], entries: [entry] });
       }
     }
+    const notes = data.sequenceDocumentNotes || {};
+    // أرقام ملاحظات تسلسل نفس الشهر — بتوسّع نطاق التسلسل وتظهر في فلتر الملاحظات حتى لو بعد آخر رقم مدخل
+    const notedNumbers = new Set<number>();
+    for (const key of Object.keys(notes)) {
+      const separator = key.lastIndexOf('_');
+      if (separator < 0) continue;
+      if (key.slice(0, separator) !== activeSequenceMonth) continue;
+      const noteDigits = key.slice(separator + 1);
+      if (/^\d+$/.test(noteDigits)) notedNumbers.add(parseInt(noteDigits, 10));
+    }
     const numbers = [...byNumber.keys()].sort((a, b) => a - b);
-    if (numbers.length === 0) {
+    if (numbers.length === 0 && notedNumbers.size === 0) {
       return { empty: true, rows: [] as SequenceRow[], outliers: [], rangeFrom: 0, rangeTo: 0, enteredCount: 0, missingCount: 0, duplicateCount: 0, notedCount: 0, totalCount: 0 };
     }
     // تقسيم الأرقام لمجموعات متصلة، وأكبر مجموعة (بعدد الحركات) هي تسلسل الشهر
@@ -2866,16 +2876,20 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
       currentGroup.push(number);
     }
     if (currentGroup.length > 0) groups.push(currentGroup);
-    let mainGroup = groups[0];
+    let mainGroup = groups.length > 0 ? groups[0] : [];
     let mainWeight = -1;
     for (const group of groups) {
       const weight = group.reduce((sum, number) => sum + (byNumber.get(number)?.entries.length || 0), 0);
       if (weight > mainWeight) { mainWeight = weight; mainGroup = group; }
     }
     const mainSet = new Set(mainGroup);
-    const rangeFrom = mainGroup[0];
-    const rangeTo = mainGroup[mainGroup.length - 1];
-    const notes = data.sequenceDocumentNotes || {};
+    // النطاق: أول/آخر رقم مدخل، ويمتد ليشمل أقل/أعلى رقم عليه ملاحظة في نفس الشهر
+    let rangeFrom = mainGroup.length > 0 ? mainGroup[0] : Infinity;
+    let rangeTo = mainGroup.length > 0 ? mainGroup[mainGroup.length - 1] : -Infinity;
+    for (const notedNumber of notedNumbers) {
+      if (notedNumber < rangeFrom) rangeFrom = notedNumber;
+      if (notedNumber > rangeTo) rangeTo = notedNumber;
+    }
     const rows: SequenceRow[] = [];
     for (let number = rangeTo; number >= rangeFrom; number -= 1) {
       const info = mainSet.has(number) ? byNumber.get(number) : undefined;
