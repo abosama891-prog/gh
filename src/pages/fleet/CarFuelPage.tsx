@@ -1303,6 +1303,8 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
   const [quickDateDraft, setQuickDateDraft] = useState('');
   const [calendarViewMonth, setCalendarViewMonth] = useState<{ year: number; month: number } | null>(null);
   const [quickCurrentOdometerDraft, setQuickCurrentOdometerDraft] = useState('');
+  // المسودة نشطة = المستخدم فاتح خانة القراءة (كتابة أو مسح) — والمسودة الفاضية وقتها معناها فاضية فعلًا
+  const [odometerDraftActive, setOdometerDraftActive] = useState(false);
   const [quickCellError, setQuickCellError] = useState('');
   
   // --- بحث السيارة في الجدول (state منفصل عن بحث النموذج الكامل) ---
@@ -1640,6 +1642,8 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
   const commitQuickCurrentOdometer = useCallback((): boolean => {
     const val = quickCurrentOdometerDraft.trim();
     if (!val) {
+      // المستخدم مسح الخانة: القيمة المثبتة تتمسح كمان — مفيش رقم قديم يرجع
+      updateCurrentOdometer('');
       setQuickCurrentOdometerDraft('');
       return true;
     }
@@ -1853,6 +1857,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
     }
     quickExpenseSnapshotRef.current = null;
     setQuickActiveCard(null);
+    setOdometerDraftActive(false);
     setQuickExpensesMenuOpen(false);
     setQuickExpenseType(null);
     setQuickCellError('');
@@ -1890,7 +1895,7 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
       setQuickExpensesMenuOpen(true);
     }
     if (id === 'date') setQuickDateDraft(entryForm.date || '');
-    else if (id === 'currentOdometer') setQuickCurrentOdometerDraft(entryForm.currentOdometer ? String(entryForm.currentOdometer) : '');
+    else if (id === 'currentOdometer') { setOdometerDraftActive(true); setQuickCurrentOdometerDraft(entryForm.currentOdometer ? String(entryForm.currentOdometer) : ''); }
     else if (id === 'documentNumber') setQuickEditorDraft(entryForm.documentNumber || suggestedDocumentNumber);
     else if (id === 'driver') setQuickEditorDraft(entryForm.driver);
     else if (id === 'route') setQuickEditorDraft(entryForm.route);
@@ -6141,6 +6146,11 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
   // الحساب بيأخذ المسودة الحية قبل التثبيت عشان الإنذار يظهر أثناء الكتابة مش بس عند التثبيت
   const ODOMETER_REVIEW_LIMIT_KM = 5000;
   const liveCurrentOdometer = (() => {
+    // والمسودة نشطة (المستخدم بيحرر/بيمسح): الفاضي معناه فاضي — ما يرجعش للقيمة القديمة
+    if (odometerDraftActive) {
+      const draft = (quickCurrentOdometerDraft || '').trim();
+      return draft && Number.isFinite(Number(draft)) ? Number(draft) : null;
+    }
     const draft = (quickCurrentOdometerDraft || '').trim();
     if (draft && Number.isFinite(Number(draft))) return Number(draft);
     return enteredOdometer;
@@ -8414,10 +8424,10 @@ const CarFuelPage: React.FC<CarFuelPageProps> = ({ onLogout, currentUser, fireba
                             {/* القراءة الحالية */}
                             <div className={`qc-strip-field${odometerReadingState ? ' is-odometer-alert' : ''}`}>
                               <div className="qc-strip-field-label"><Gauge size={12}/> القراءة الحالية</div>
-                              <input ref={sbOdoRef} type="text" inputMode="numeric" className={`qc-strip-input${odometerReadingState ? ' is-odometer-alert' : ''}`} value={quickCurrentOdometerDraft||entryForm.currentOdometer||''} placeholder={entryForm.vehicleId ? (entryForm.startOdometer || 'القراءة') : 'القراءة'}
+                              <input ref={sbOdoRef} type="text" inputMode="numeric" className={`qc-strip-input${odometerReadingState ? ' is-odometer-alert' : ''}`} value={odometerDraftActive ? quickCurrentOdometerDraft : (entryForm.currentOdometer || '')} placeholder={entryForm.vehicleId ? (entryForm.startOdometer || 'القراءة') : 'القراءة'}
                                 onChange={e=>{setQuickCurrentOdometerDraft(e.target.value);}}
-                                onFocus={e=>{setQuickCurrentOdometerDraft(entryForm.currentOdometer?String(entryForm.currentOdometer):'');e.currentTarget.select();}}
-                                onBlur={()=>{commitQuickCurrentOdometer();}}
+                                onFocus={e=>{setOdometerDraftActive(true);setQuickCurrentOdometerDraft(entryForm.currentOdometer?String(entryForm.currentOdometer):'');e.currentTarget.select();}}
+                                onBlur={()=>{commitQuickCurrentOdometer();setOdometerDraftActive(false);}}
                                 onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();commitQuickCurrentOdometer();smartAmountRef.current?.focus();}else if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();commitQuickCurrentOdometer();window.setTimeout(()=>{smartAmountRef.current?.focus();},0);}else if(e.key==='Escape'){setQuickCurrentOdometerDraft('');}else if(e.key==='='||e.key==='ArrowDown'){e.preventDefault();const p=entryForm.startOdometer;if(p&&Number(p)>0){updateCurrentOdometer(String(p));setQuickCurrentOdometerDraft('');window.setTimeout(()=>{smartAmountRef.current?.focus();smartAmountRef.current?.select();},0);}}}}
                               />
                               {odometerAlertText
